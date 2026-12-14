@@ -18,6 +18,7 @@
 #'   .disattenuate                = args_default()$.disattenuate,
 #'   .dominant_indicators         = args_default()$.dominant_indicators,
 #'   .estimate_structural         = args_default()$.estimate_structural,
+#'   .GSCA_approach_cf            = args_default()$.GSCA_approach_cf,
 #'   .GSCA_modes                  = args_default()$.GSCA_modes,
 #'   .id                          = args_default()$.id,
 #'   .instruments                 = args_default()$.instruments,
@@ -51,6 +52,7 @@ foreman <- function(
   .disattenuate = args_default()$.disattenuate,
   .dominant_indicators = args_default()$.dominant_indicators,
   .estimate_structural = args_default()$.estimate_structural,
+  .GSCA_approach_cf = args_default()$.GSCA_approach_cf,
   .GSCA_modes = args_default()$.GSCA_modes,
   .id = args_default()$.id,
   .instruments = args_default()$.instruments,
@@ -265,7 +267,8 @@ foreman <- function(
           .conv_criterion = .conv_criterion,
           .iter_max = .iter_max,
           .tolerance = .tolerance,
-          .starting_values = .starting_values
+          .starting_values = .starting_values,
+          .GSCA_approach_cf = .GSCA_approach_cf
         )
       } else {
         stop2(
@@ -297,7 +300,8 @@ foreman <- function(
           .iter_max = .iter_max,
           .tolerance = .tolerance,
           .starting_values = .starting_values,
-          .GSCA_modes = .GSCA_modes
+          .GSCA_modes = .GSCA_modes,
+          .GSCA_approach_cf = .GSCA_approach_cf
         )
       } else {
         stop2(

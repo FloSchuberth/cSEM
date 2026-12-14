@@ -688,70 +688,102 @@ updateCB <-
 #' @param n_case Number of cases
 #' @param n_indicators Number of indicators
 #' @param .indicator_type Vector of whether each indicator corresponds to a common factor or composite
+#' @param .GSCA_approach_cf Character string. How the unique scores are obtained.
+#'   `"centered_qr"` (default) projects onto the null space of
+#'   `[1 | Eta_normed]`, forcing the unique scores to have mean 0; it is safe
+#'   under collinear constructs and when `n_case` is close to the number of
+#'   constructs. `"qr"` is the memory-efficient form of Hwang et al. (2017),
+#'   projecting onto the null space of `Eta_normed` alone, so the unique scores
+#'   are not forced to be centered and path estimates can be biased as the
+#'   number of indicators grows relative to `n_case`. `"complete_qr"` is the
+#'   original form of the same method and computes the complete N x N Q matrix
+#'   (O(N^2) memory). `"qr"` and `"complete_qr"` require `n_case > n_constructs`
+#'   and assume `Eta_normed` has full column rank.
 #' @returns List of 2 elements, normalized unique scores (`U`) and normalized unique loadings (`D`)
 #' 
 #' @references
 #'   \insertAllCited{}
 #' 
 #'
-updateUD <- function(D, Eta_normed, .indicator_type, n_constructs, n_case, n_indicators, Z_normed) {
+updateUD <- function(D, Eta_normed, .indicator_type, n_constructs, n_case, n_indicators, Z_normed,
+                     .GSCA_approach_cf = args_default()$.GSCA_approach_cf) {
 
-  # Alternative version of Hwang et al. (2017) for Obtaining Unique Scores--------------------------------------------------
-  # Author: Claude Fable 5 (Anthropic AI assistant) and revised by Michael S. Truong
-  #
-  # This alternative version forces U'1 = 0, so that the unique scores have a mean of 0,
-  # which makes the Construct scores have a mean of 0 and is needed or else Path estimates
-  # may be biased, especially as theta/n grows. By doing a QR decomposition of [1 | Eta_normed], it's ensured that 
-  # the n_constructs + 2 columns of the Q matrix are orthogonal to the ones column. Orthogonality to the ones column also
-  # means that the mean of each column is equal to 0.
-  # 
-  # When n_case is small relative to n_constructs and n_indicators, U may be under-identified and parameter bias may be much more apparent.
-  # Solutions to this problem are discussed in Hwang et al. (2017), citing Unkel and Trendafilo (2013) and Trendafilo and Unkel (2011). 
-  # It should be noted that likelihood-based covariance structured analysis has similar problems, but faces convergence problems earlier than IGSCA.
-  #
-  qr_eta <- qr(cbind(1, Eta_normed))
-  # The first `k` columns of the Q matrix of [1 | Eta_normed] is equal to the rank of [1 | Eta_normed]. 
-  # The full Q matrix is N x N. In the case that some of the constructs are collinear with each other, then indexing naively 
-  # Will cause an error, particular when n_case is less than (rank_eta + 1). So the below approach is taken instead
-  # Additionally, recall that the rank of [1 | Eta_normed] must always be either equal to or less than the number of rows or columns [1 | Eta_normed],
-  #  therefore m will never be equal to a negative number
-  rank_eta <- qr_eta$rank
-  m        <- n_case - rank_eta
-  if (m > 0) {
-    #   rank_eta + seq_len(m) should equal to `n_constructs + 2: n_case`, unless there is collinearity in [1 | Eta_normed]
-    svd_mx <- svd(tcrossprod(x = D, y = qr.qty(qr_eta, Z_normed)[rank_eta + seq_len(m), , drop = FALSE]))
-    # rank_eta should equal to 1 + n_constructs (number of columns of [1 | Eta_normed]), unless there is collinearity
-    # matrix(0, n_constructs, n_indicators) is zero-padding so that we take the matrix product of the parts of Q that we want.
-    U <- qr.qy(qr_eta, rbind(matrix(0, rank_eta, n_indicators), tcrossprod(x = svd_mx$v, y = svd_mx$u)))
-  } else if (m == 0) {
-    # See trendafilovExploratoryFactorAnalysis2011 regarding how the unique scores becomes 0
-    # Because the unique scores are 0, the unique loadings will also become zero --- meaning that GSCA-M converges to GSCA
-    U <- matrix(0, n_case, n_indicators)
-  } else if (m <= 0) {
-    stop2("Unique score computation failed, sample size is likely too small or there is an error in the algorithm. Please report to developers as you should not be able to see this error.")
+  # Callers relying on the default pass the full choice vector; resolve it here.
+  .GSCA_approach_cf <- match.arg(.GSCA_approach_cf, args_default(.choices = TRUE)$.GSCA_approach_cf)
+
+  # The two uncentered methods index the null space of Eta_normed by
+  # (n_constructs + 1):n_case, which is only meaningful when n_case > n_constructs.
+  if (.GSCA_approach_cf %in% c("qr", "complete_qr") && n_case <= n_constructs) {
+    stop2(
+      "`.GSCA_approach_cf = \"", .GSCA_approach_cf, "\"` requires more cases than ",
+      "constructs (n_case = ", n_case, ", n_constructs = ", n_constructs, "). ",
+      "Use `.GSCA_approach_cf = \"centered_qr\"` instead."
+    )
   }
 
-  # R Optimized version of Hwang et al. (2017) for Obtaining Unique Scores----------------------------------------------------
-  # qr_eta <- qr(Eta_normed)
-  # svd_mx <- svd(tcrossprod(x = D, y = qr.qty(qr_eta, Z_normed)[(n_constructs + 1):n_case, , drop = FALSE]))
-  ## Optimized Version of
-  ## QtZ_null <- qr.qty(qr_eta, Z_normed)[(n_constructs + 1):n_case, , drop = FALSE]
-  ## svd_mx <- svd(D %*% t(QtZ_null))
-  # U <- qr.qy(qr_eta, rbind(matrix(0, n_constructs, n_indicators),  tcrossprod(x= svd_mx$v, y = svd_mx$u)))
-  ## Optimized Version of
-  ## Utilde <- svd_mx$v %*% t(svd_mx$u)  # (N-P) × J
-  ## U <- qr.qy(qr_eta, rbind(matrix(0, n_constructs, n_indicators), svd_mx$v %*% t(svd_mx$u)))
+  U <- switch(.GSCA_approach_cf,
+    "centered_qr" = {
+      # Alternative version of Hwang et al. (2017) for Obtaining Unique Scores--------------------------------------------------
+      # Author: Claude Fable 5 (Anthropic AI assistant) and revised by Michael S. Truong
+      #
+      # This alternative version forces U'1 = 0, so that the unique scores have a mean of 0,
+      # which makes the Construct scores have a mean of 0 and is needed or else Path estimates
+      # may be biased, especially as theta/n grows. By doing a QR decomposition of [1 | Eta_normed], it's ensured that
+      # the n_constructs + 2 columns of the Q matrix are orthogonal to the ones column. Orthogonality to the ones column also
+      # means that the mean of each column is equal to 0.
+      #
+      # When n_case is small relative to n_constructs and n_indicators, U may be under-identified and parameter bias may be much more apparent.
+      # Solutions to this problem are discussed in Hwang et al. (2017), citing Unkel and Trendafilo (2013) and Trendafilo and Unkel (2011).
+      # It should be noted that likelihood-based covariance structured analysis has similar problems, but faces convergence problems earlier than IGSCA.
+      #
+      qr_eta <- qr(cbind(1, Eta_normed))
+      # The first `k` columns of the Q matrix of [1 | Eta_normed] is equal to the rank of [1 | Eta_normed].
+      # The full Q matrix is N x N. In the case that some of the constructs are collinear with each other, then indexing naively
+      # Will cause an error, particular when n_case is less than (rank_eta + 1). So the below approach is taken instead
+      # Additionally, recall that the rank of [1 | Eta_normed] must always be either equal to or less than the number of rows or columns [1 | Eta_normed],
+      #  therefore m will never be equal to a negative number
+      rank_eta <- qr_eta$rank
+      m        <- n_case - rank_eta
+      if (m > 0) {
+        #   rank_eta + seq_len(m) should equal to `n_constructs + 2: n_case`, unless there is collinearity in [1 | Eta_normed]
+        svd_mx <- svd(tcrossprod(x = D, y = qr.qty(qr_eta, Z_normed)[rank_eta + seq_len(m), , drop = FALSE]))
+        # rank_eta should equal to 1 + n_constructs (number of columns of [1 | Eta_normed]), unless there is collinearity
+        # matrix(0, n_constructs, n_indicators) is zero-padding so that we take the matrix product of the parts of Q that we want.
+        qr.qy(qr_eta, rbind(matrix(0, rank_eta, n_indicators), tcrossprod(x = svd_mx$v, y = svd_mx$u)))
+      } else if (m == 0) {
+        # See trendafilovExploratoryFactorAnalysis2011 regarding how the unique scores becomes 0
+        # Because the unique scores are 0, the unique loadings will also become zero --- meaning that GSCA-M converges to GSCA
+        matrix(0, n_case, n_indicators)
+      } else {
+        stop2("Unique score computation failed, sample size is likely too small or there is an error in the algorithm. Please report to developers as you should not be able to see this error.")
+      }
+    },
+    "qr" = {
+      # R Optimized version of Hwang et al. (2017) for Obtaining Unique Scores----------------------------------------------------
+      # Projects onto the null space of Eta_normed only (no intercept column), so U is not forced to be centered.
+      qr_eta <- qr(Eta_normed)
+      svd_mx <- svd(tcrossprod(x = D, y = qr.qty(qr_eta, Z_normed)[(n_constructs + 1):n_case, , drop = FALSE]))
+      ## Optimized Version of
+      ## QtZ_null <- qr.qty(qr_eta, Z_normed)[(n_constructs + 1):n_case, , drop = FALSE]
+      ## svd_mx <- svd(D %*% t(QtZ_null))
+      qr.qy(qr_eta, rbind(matrix(0, n_constructs, n_indicators), tcrossprod(x = svd_mx$v, y = svd_mx$u)))
+      ## Optimized Version of
+      ## Utilde <- svd_mx$v %*% t(svd_mx$u)  # (N-P) x J
+      ## U <- qr.qy(qr_eta, rbind(matrix(0, n_constructs, n_indicators), svd_mx$v %*% t(svd_mx$u)))
+    },
+    "complete_qr" = {
+      # Old method based on Hwang et al. (2017) for Obtaining Unique Scores -- O(N^2) memory and computation-----------------------
+      Eta_Q2 <- qr.Q(qr(Eta_normed), complete = TRUE)[,
+        (n_constructs + 1):n_case,
+        drop = FALSE
+      ]
+      svd_mx <- svd(D %*% t(Z_normed) %*% Eta_Q2)
+      Utilde <- svd_mx$v %*% t(svd_mx$u)
+      Eta_Q2 %*% Utilde
+    }
+  )
 
-  # Old method based on Hwang et al. (2017) for Obtaining Unique Scores — O(N^2) memory and computation-----------------------
-  # Eta_Q2 <- qr.Q(qr(Eta_normed), complete = TRUE)[,
-  #   (n_constructs + 1):n_case,
-  #   drop = FALSE
-  # ]
-  # svd_mx <- svd(D %*% t(Z_normed) %*% Eta_Q2)
-  # Utilde <- svd_mx$v %*% t(svd_mx$u)
-  # U <- Eta_Q2 %*% Utilde
-  
-  # U[, .indicator_type == "Composite"] <- 0
+  U[, .indicator_type == "Composite"] <- 0
 
   # Update Unique Loadings------------------------------------------------------------------------------------------------------
 

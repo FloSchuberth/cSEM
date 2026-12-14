@@ -200,6 +200,25 @@ Defaults to \code{TRUE}.}
 \item{.graph_attrs}{Character string. Additional attributes that should be passed
 to the DiagrammeR syntax, e.g., c("rankdir=LR", "ranksep=1.0"). Defaults to \emph{c("rankdir=LR")}.}
 
+\item{.GSCA_approach_cf}{Character string. Approach used to obtain the
+unique scores (and hence unique loadings) of common factors in GSCA_M and
+I-GSCA, i.e., when \code{.approach_weights = "GSCA"}, \code{.disattenuate = TRUE} and
+the model contains common factors. One of:
+"\emph{centered_qr}" (the default) projects onto the null space of the
+construct scores augmented by an intercept column, which forces the unique
+scores to have mean zero and handles collinear constructs and sample sizes
+close to the number of constructs;
+"\emph{qr}", the memory-efficient QR implementation of
+\insertCite{Hwang2017;textual}{cSEM}, which projects onto the null space of
+the construct scores only, so the unique scores are not forced to be
+centered and path estimates can be biased as the number of indicators
+grows relative to the sample size; or
+"\emph{complete_qr}", the original implementation of the same method, which
+builds the complete (N x N) Q matrix and therefore needs O(N^2) memory.
+"\emph{qr}" and "\emph{complete_qr}" require more observations than constructs.
+Passed to \code{\link[=calculateWeightsGSCAm]{calculateWeightsGSCAm()}} and
+\code{\link[=calculateWeightsIGSCA]{calculateWeightsIGSCA()}}. Defaults to "\emph{centered_qr}".}
+
 \item{.GSCA_modes}{Either a named list specifying the mode that should be
 used for each composite in the form \code{"composite_name" = mode}, a single
 character string giving the mode that should be used for all composites.

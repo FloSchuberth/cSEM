@@ -644,7 +644,8 @@ calculateWeightsGSCA <- function(
 #'   .conv_criterion              = args_default()$.conv_criterion,
 #'   .iter_max                    = args_default()$.iter_max,
 #'   .starting_values             = args_default()$.starting_values,
-#'   .tolerance                   = args_default()$.tolerance
+#'   .tolerance                   = args_default()$.tolerance,
+#'   .GSCA_approach_cf            = args_default()$.GSCA_approach_cf
 #'    )
 #'    
 #' @inheritParams csem_arguments
@@ -671,7 +672,8 @@ calculateWeightsGSCAm <- function(
   .conv_criterion              = args_default()$.conv_criterion,
   .iter_max                    = args_default()$.iter_max,
   .starting_values             = args_default()$.starting_values,
-  .tolerance                   = args_default()$.tolerance
+  .tolerance                   = args_default()$.tolerance,
+  .GSCA_approach_cf            = args_default()$.GSCA_approach_cf
 ) {
   ## Notes
   # - If disattenuate = TRUE we have Z = Z - UD. Everywhere else in the 
@@ -768,7 +770,8 @@ calculateWeightsGSCAm <- function(
       n_constructs = P,
       n_indicators = J,
       n_case = N,
-      Z_normed = Z
+      Z_normed = Z,
+      .GSCA_approach_cf = .GSCA_approach_cf
     )
 
   U <- list_UD[["U"]]
@@ -899,7 +902,8 @@ calculateWeightsGSCAm <- function(
       n_constructs = P,
       n_indicators = J,
       n_case = N,
-      Z_normed = Z
+      Z_normed = Z,
+      .GSCA_approach_cf = .GSCA_approach_cf
     )
 
     U <- list_UD[["U"]]
@@ -1050,7 +1054,8 @@ calculateWeightsIGSCA <- function(
   .GSCA_modes = args_default()$.GSCA_modes,
   .iter_max = args_default()$.iter_max,
   .tolerance = args_default()$.tolerance,
-  .starting_values = args_default()$.starting_values
+  .starting_values = args_default()$.starting_values,
+  .GSCA_approach_cf = args_default()$.GSCA_approach_cf
 ) {
   ## Initialize Computational Variables -----------------------------------------------------
   csemify <- parseModel(.model = .csem_model)
@@ -1178,7 +1183,8 @@ calculateWeightsIGSCA <- function(
     n_constructs = n_constructs,
     n_indicators = n_indicators,
     n_case = n_case,
-    Z_normed = Z
+    Z_normed = Z,
+    .GSCA_approach_cf = .GSCA_approach_cf
   )
 
   U <- list_UD[["U"]]
@@ -1362,7 +1368,8 @@ calculateWeightsIGSCA <- function(
       n_constructs = n_constructs,
       n_indicators = n_indicators,
       n_case = n_case,
-      Z_normed = Z
+      Z_normed = Z,
+      .GSCA_approach_cf = .GSCA_approach_cf
     )
 
     U <- list_UD[["U"]]

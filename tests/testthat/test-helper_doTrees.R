@@ -674,3 +674,10 @@ test_that("argmax_split() splits an unordered factor multiway, without the kerne
   expect_false(called)
   expect_identical(partykit::index_split(sp), c(1L, 2L, 3L, 3L))
 })
+
+# Influence functions --------------------------------------------------------
+test_that("influence_resid() keeps residuals raw and influence_mat() squares them", {
+  E <- matrix(c(-2, 0.5, 1, -0.25, 3, -1), nrow = 3)
+  expect_identical(influence_resid(E), E)
+  expect_identical(influence_mat(E), E^2)
+})

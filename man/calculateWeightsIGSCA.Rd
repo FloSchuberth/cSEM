@@ -12,7 +12,8 @@ calculateWeightsIGSCA(
   .GSCA_modes = args_default()$.GSCA_modes,
   .iter_max = args_default()$.iter_max,
   .tolerance = args_default()$.tolerance,
-  .starting_values = args_default()$.starting_values
+  .starting_values = args_default()$.starting_values,
+  .GSCA_approach_cf = args_default()$.GSCA_approach_cf
 )
 }
 \arguments{
@@ -65,6 +66,25 @@ which \code{n} sets of starting weights are sampled via \code{\link[stats:runif]
 Forms (2) and (3) require \code{.approach_weights = "GSCA"}; for multigroup data
 the selection of best FIT is performed per group, as opposed to the overall
 multigroup FIT. Defaults to \code{NULL}.}
+
+\item{.GSCA_approach_cf}{Character string. Approach used to obtain the
+unique scores (and hence unique loadings) of common factors in GSCA_M and
+I-GSCA, i.e., when \code{.approach_weights = "GSCA"}, \code{.disattenuate = TRUE} and
+the model contains common factors. One of:
+"\emph{centered_qr}" (the default) projects onto the null space of the
+construct scores augmented by an intercept column, which forces the unique
+scores to have mean zero and handles collinear constructs and sample sizes
+close to the number of constructs;
+"\emph{qr}", the memory-efficient QR implementation of
+\insertCite{Hwang2017;textual}{cSEM}, which projects onto the null space of
+the construct scores only, so the unique scores are not forced to be
+centered and path estimates can be biased as the number of indicators
+grows relative to the sample size; or
+"\emph{complete_qr}", the original implementation of the same method, which
+builds the complete (N x N) Q matrix and therefore needs O(N^2) memory.
+"\emph{qr}" and "\emph{complete_qr}" require more observations than constructs.
+Passed to \code{\link[=calculateWeightsGSCAm]{calculateWeightsGSCAm()}} and
+\code{\link[=calculateWeightsIGSCA]{calculateWeightsIGSCA()}}. Defaults to "\emph{centered_qr}".}
 }
 \value{
 List of 4 matrices that make up a fitted I-GSCA Model:

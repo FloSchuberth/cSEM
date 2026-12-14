@@ -7,9 +7,13 @@
 #'
 #' `.influence` chooses the statistic that will be permuted (the
 #' conditional-inference or COIN procedure) to find which covariate is
-#' significantly associated with the transformed 'Y' variable. Currently only
-#' `"mat"` is supported: the transformed 'Y' is the casewise GSCA
-#' squared-residual matrix \insertCite{Hwang2021a}{cSEM}.
+#' significantly associated with the transformed 'Y' variable. Two choices are
+#' available:
+#' * `"mat"` (default): the transformed 'Y' is the casewise GSCA
+#'   squared-residual matrix \insertCite{Hwang2021a}{cSEM}, so selected covariates are
+#'   sensitive to the size of the residuals.
+#' * `"resid"`: the transformed 'Y' is the raw casewise GSCA residual matrix (unsquared), 
+#'   so selected covariates are sensitive to the sign of the residuals.
 #'
 #' `.splitter` then chooses the cutpoint within the selected covariate.
 #' `"native"` is the [partykit::ctree()] default, which maximizes the influence
@@ -17,7 +21,12 @@
 #' on every candidate partition and maximize either the FIT *difference*, or
 #' the `"DLi"`/`"DGi"` matrix *distance*, between the pooled and multigroup
 #' model-implied covariance matrices.
-#' 
+#'
+#' Note that `"FIT"`, `"DLi"` and `"DGi"` always end with a warning:
+#' [csem()] standardizes the data of each group separately, so the selected
+#' statistic computed on the multigroup fit and on the pooled fit are not on a
+#' common scale, and comparing them may be invalid. `"native"` is unaffected.
+#'
 #' @param .object A single-group `cSEMResults` object, as returned by [csem()].
 #'   Its data must contain the `.covariates` columns; [csem()] ignores
 #'   non-indicator columns, so they can simply ride along in the original call.
@@ -27,8 +36,11 @@
 #'   surrogate splits, [partykit::ctree()] assigns such a row by a random
 #'   draw that is not repeated between growing the tree and recording its
 #'   fitted partition. Impute or subset before fitting `.object`.
-#' @param .influence Node statistic driving variable selection.
+#' @param .influence Node statistic driving variable selection. One of "mat"
+#'   (squared residuals) or "resid" (raw residuals). Defaults to "mat".
 #' @param .splitter Cutpoint rule. One of "native", "FIT", "DLi" or "DGi".
+#'   "FIT", "DLi" and "DGi" warn that groupwise standardization may make their
+#'   multigroup-versus-pooled comparison invalid; see Details.
 #' @param .control Tuning parameters, see [igsca_tree_control()].
 #'
 #' @return A tree of class `c("igsca_tree", "constparty", "party")`, carrying the
@@ -41,7 +53,7 @@
 doTrees <- function(
   .object,
   .covariates,
-  .influence = "mat",
+  .influence = c("mat", "resid"),
   .splitter = c("native", "FIT", "DLi", "DGi"),
   .control = igsca_tree_control()
 ) {
@@ -73,8 +85,9 @@ doTrees <- function(
 
   influence_fn <- switch(
     influence,
-    mat = influence_mat #,
-    # vec = influence_vec  # Extension point: a second influence function plugs in here
+    mat = influence_mat,
+    resid = influence_resid
+    # vec = influence_vec  # Extension point: a further influence function plugs in here
   )
   
   ytrafo <- function(data, weights, control) {
@@ -216,6 +229,7 @@ doTrees <- function(
   class(ret) <- c("igsca_tree", class(ret))
 
   warn_dead_splitter(collector, splitter) # For FIT, DLi or DGi paths. Just throws a warning if all the scans at the candidate split points don't work
+  warn_standardized_splitter(splitter) # For FIT, DLi or DGi paths. Always warns: groupwise standardization makes MGA-vs-pooled comparisons questionable
   
   # partykit only calls ytrafo at nodes it attempts to split, so a node stopped
   # by minbucket/maxdepth carries no csem object, while one stopped by a failed

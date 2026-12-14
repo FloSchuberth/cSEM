@@ -364,6 +364,19 @@ influence_mat <- function(E) {
 }
 
 
+#' Casewise GSCA residual matrix (N x (J + P), multivariate) -- the "resid" influence.
+#'
+#' The signed residuals of N cases by (J indicators + P constructs)
+#' Whereas `influence_mat()` responds to covariates associated with the
+#' magnitude of the residuals, this is sensitive to covariates
+#' associated with their location (sign/mean shifts).
+#'
+#' @noRd
+influence_resid <- function(E) {
+  E
+}
+
+
 #' Refit the tree's model on a subset of the data
 #'
 #' Replays the argument list of the [csem()] call [doTrees()] was given, with
@@ -561,6 +574,26 @@ warn_dead_splitter <- function(collector, splitter) {
     "be chosen from it and the tree was grown as if no split were admissible. ",
     cause
   ))
+  invisible(NULL)
+}
+
+
+#' Warn that a refit-based splitter compares differently standardized fits
+#'
+#' The FIT/DLi/DGi kernels compare a statistic from a two-group (multigroup)
+#' refit against the pooled fit. csem() standardizes each group's data
+#' separately, so the two fits are on different scales and the comparison may
+#' not be meaningful. Fires on every non-native call, whether or not a split
+#' was made.
+#' @noRd
+warn_standardized_splitter <- function(splitter) {
+  if (splitter %in% c("FIT", "DLi", "DGi")) {
+    warning2(
+      "The selected splitter may be invalid due to groupwise standardization ",
+      "of the data making comparisons between the selected statistic computed ",
+      "on the multigroup versus pooled data invalid."
+    )
+  }
   invisible(NULL)
 }
 

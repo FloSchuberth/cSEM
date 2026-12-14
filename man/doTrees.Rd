@@ -7,7 +7,7 @@
 doTrees(
   .object,
   .covariates,
-  .influence = "mat",
+  .influence = c("mat", "resid"),
   .splitter = c("native", "FIT", "DLi", "DGi"),
   .control = igsca_tree_control()
 )
@@ -24,9 +24,12 @@ surrogate splits, \code{\link[partykit:ctree]{partykit::ctree()}} assigns such a
 draw that is not repeated between growing the tree and recording its
 fitted partition. Impute or subset before fitting \code{.object}.}
 
-\item{.influence}{Node statistic driving variable selection.}
+\item{.influence}{Node statistic driving variable selection. One of "mat"
+(squared residuals) or "resid" (raw residuals). Defaults to "mat".}
 
-\item{.splitter}{Cutpoint rule. One of "native", "FIT", "DLi" or "DGi".}
+\item{.splitter}{Cutpoint rule. One of "native", "FIT", "DLi" or "DGi".
+"FIT", "DLi" and "DGi" warn that groupwise standardization may make their
+multigroup-versus-pooled comparison invalid; see Details.}
 
 \item{.control}{Tuning parameters, see \code{\link[=igsca_tree_control]{igsca_tree_control()}}.}
 }
@@ -44,9 +47,15 @@ tree are those of the fit it was given.
 \details{
 \code{.influence} chooses the statistic that will be permuted (the
 conditional-inference or COIN procedure) to find which covariate is
-significantly associated with the transformed 'Y' variable. Currently only
-\code{"mat"} is supported: the transformed 'Y' is the casewise GSCA
-squared-residual matrix \insertCite{Hwang2021a}{cSEM}.
+significantly associated with the transformed 'Y' variable. Two choices are
+available:
+\itemize{
+\item \code{"mat"} (default): the transformed 'Y' is the casewise GSCA
+squared-residual matrix \insertCite{Hwang2021a}{cSEM}, so selected covariates are
+sensitive to the size of the residuals.
+\item \code{"resid"}: the transformed 'Y' is the raw casewise GSCA residual matrix (unsquared),
+so selected covariates are sensitive to the sign of the residuals.
+}
 
 \code{.splitter} then chooses the cutpoint within the selected covariate.
 \code{"native"} is the \code{\link[partykit:ctree]{partykit::ctree()}} default, which maximizes the influence
@@ -54,6 +63,11 @@ statistic. \code{"FIT"}, \code{"DLi"} and \code{"DGi"} instead refit a two-group
 on every candidate partition and maximize either the FIT \emph{difference}, or
 the \code{"DLi"}/\code{"DGi"} matrix \emph{distance}, between the pooled and multigroup
 model-implied covariance matrices.
+
+Note that \code{"FIT"}, \code{"DLi"} and \code{"DGi"} always end with a warning:
+\code{\link[=csem]{csem()}} standardizes the data of each group separately, so the selected
+statistic computed on the multigroup fit and on the pooled fit are not on a
+common scale, and comparing them may be invalid. \code{"native"} is unaffected.
 }
 \references{
 \insertAllCited{}

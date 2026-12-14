@@ -42,12 +42,22 @@ ctl_mixed <- igsca_tree_control(R_test = 9999L, maxdepth = 2L)
 
 grow_tree <- function(influence, splitter, control, object = res,
                       covariates = covs) {
-  doTrees(
-    .object = object,
-    .covariates = covariates,
-    .influence = influence,
-    .splitter = splitter,
-    .control = control
+  # FIT/DLi/DGi always warn about groupwise standardization (pinned by its own
+  # test below). Muffle only that warning so the other tests still see, and can
+  # assert on, every other warning doTrees() raises.
+  withCallingHandlers(
+    doTrees(
+      .object = object,
+      .covariates = covariates,
+      .influence = influence,
+      .splitter = splitter,
+      .control = control
+    ),
+    warning = function(w) {
+      if (grepl("groupwise standardization", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
   )
 }
 
@@ -117,6 +127,31 @@ test_that("a dead split kernel is reported, not silently a stump", {
   expect_identical(info$n_fail_split, info$n_split_scan)
   # The tree really is the stump the diagnostic is warning about
   expect_equal(partykit::width(partykit::node_party(tr)), 1)
+})
+
+test_that("FIT/DLi/DGi warn about groupwise standardization; native does not", {
+  for (sp in c("FIT", "DLi", "DGi")) {
+    expect_warning(
+      warn_standardized_splitter(sp),
+      "The selected splitter may be invalid due to groupwise standardization",
+      fixed = TRUE
+    )
+  }
+  expect_no_warning(warn_standardized_splitter("native"))
+  # And doTrees() itself raises it at the end of a non-native run
+  set.seed(11)
+  expect_warning(
+    doTrees(res, covs, .influence = "mat", .splitter = "DLi", .control = ctl_mixed),
+    "groupwise standardization",
+    fixed = TRUE
+  )
+})
+
+test_that("the raw-residual influence grows a tree", {
+  set.seed(12353)
+  tr <- grow_tree(influence = "resid", splitter = "native", control = ctl_mixed)
+  expect_s3_class(tr, "igsca_tree")
+  expect_identical(attr(tr, "igsca_info")$n_fail_full, 0L)
 })
 
 test_that("a working split kernel records scans but no failures", {

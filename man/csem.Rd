@@ -22,6 +22,7 @@ csem(
 .id                    = NULL,
 .instruments           = NULL,
 .iter_max              = 100,
+.GSCA_approach_cf      = c("centered_qr", "qr", "complete_qr"),
 .GSCA_modes            = NULL,
 .normality             = FALSE,
 .PLS_approach_cf       = c("dist_squared_euclid", "dist_euclid_weighted", 
@@ -116,6 +117,25 @@ instruments for themselves. Defaults to \code{NULL}.}
 If \code{iter_max = 1} and \code{.approach_weights = "PLS-PM"} one-step weights are returned.
 If the algorithm exceeds the specified number, weights of iteration step
 \code{.iter_max - 1}  will be returned with a warning. Defaults to \code{100}.}
+
+\item{.GSCA_approach_cf}{Character string. Approach used to obtain the
+unique scores (and hence unique loadings) of common factors in GSCA_M and
+I-GSCA, i.e., when \code{.approach_weights = "GSCA"}, \code{.disattenuate = TRUE} and
+the model contains common factors. One of:
+"\emph{centered_qr}" (the default) projects onto the null space of the
+construct scores augmented by an intercept column, which forces the unique
+scores to have mean zero and handles collinear constructs and sample sizes
+close to the number of constructs;
+"\emph{qr}", the memory-efficient QR implementation of
+\insertCite{Hwang2017;textual}{cSEM}, which projects onto the null space of
+the construct scores only, so the unique scores are not forced to be
+centered and path estimates can be biased as the number of indicators
+grows relative to the sample size; or
+"\emph{complete_qr}", the original implementation of the same method, which
+builds the complete (N x N) Q matrix and therefore needs O(N^2) memory.
+"\emph{qr}" and "\emph{complete_qr}" require more observations than constructs.
+Passed to \code{\link[=calculateWeightsGSCAm]{calculateWeightsGSCAm()}} and
+\code{\link[=calculateWeightsIGSCA]{calculateWeightsIGSCA()}}. Defaults to "\emph{centered_qr}".}
 
 \item{.GSCA_modes}{Either a named list specifying the mode that should be
 used for each composite in the form \code{"composite_name" = mode}, a single

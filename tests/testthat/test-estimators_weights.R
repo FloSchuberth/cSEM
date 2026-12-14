@@ -1582,3 +1582,77 @@ test_that("multi-start skips candidates that fail to fit, with a warning", {
   expect_equal(ms$n_candidates, 2)
   expect_true(is.na(ms$FIT_candidates[2]))
 })
+
+# .GSCA_approach_cf: switchable unique-score computation in updateUD() ----------
+test_that(".GSCA_approach_cf switches the unique-score method for GSCA_M and IGSCA", {
+  HS.model_csem <- ' visual  =~ x1 + x2 + x3
+                textual =~ x4 + x5 + x6
+                speed   =~ x7 + x8 + x9
+                visual ~~ textual
+                speed ~~ textual
+                visual ~~ speed'
+  fit_m <- function(...) {
+    csem(
+      .data = lavaan::HolzingerSwineford1939,
+      .model = HS.model_csem,
+      .approach_weights = "GSCA",
+      .disattenuate = TRUE,
+      ...
+    )
+  }
+  fit_i <- function(...) {
+    csem(
+      .data = LeDang2022,
+      .model = tutorial_igsca_model,
+      .approach_weights = "GSCA",
+      .tolerance = 0.0001,
+      .conv_criterion = "sum_diff_absolute",
+      .GSCA_modes = "NCMP",
+      .iter_max = 600,
+      ...
+    )
+  }
+  for (fit in list(fit_m, fit_i)) {
+    default  <- fit()
+    centered <- fit(.GSCA_approach_cf = "centered_qr")
+    qr       <- fit(.GSCA_approach_cf = "qr")
+    complete <- fit(.GSCA_approach_cf = "complete_qr")
+
+    # The default is the centered method, and is stored resolved
+    expect_identical(default$Information$Arguments$.GSCA_approach_cf, "centered_qr")
+    expect_identical(qr$Information$Arguments$.GSCA_approach_cf, "qr")
+    expect_equal(default$Estimates, centered$Estimates)
+
+    for (r in list(centered, qr, complete)) {
+      expect_true(r$Information$Weight_info$Convergence_status)
+    }
+    # "qr" and "complete_qr" are two implementations of the same method
+    expect_equal(qr$Estimates$Path_estimates, complete$Estimates$Path_estimates,
+                 tolerance = 1e-6)
+    expect_equal(qr$Estimates$Loading_estimates, complete$Estimates$Loading_estimates,
+                 tolerance = 1e-6)
+    # Only the centered method forces the unique scores to have mean zero
+    expect_true(all(abs(colMeans(centered$Estimates$Unique_scores)) < 1e-8))
+  }
+  expect_error(fit_m(.GSCA_approach_cf = "bogus"), "should be one of")
+})
+
+test_that("updateUD() refuses the uncentered methods when n_case <= n_constructs", {
+  set.seed(1)
+  Z <- matrix(rnorm(3 * 4), 3, 4)
+  Eta <- matrix(rnorm(3 * 3), 3, 3)
+  for (cf in c("qr", "complete_qr")) {
+    expect_error(
+      updateUD(D = diag(4), Eta_normed = Eta, .indicator_type = rep("Common factor", 4),
+               n_constructs = 3, n_case = 3, n_indicators = 4, Z_normed = Z,
+               .GSCA_approach_cf = cf),
+      "requires more cases than constructs"
+    )
+  }
+  # The full choice vector (an unresolved default) resolves to "centered_qr"
+  expect_no_error(
+    updateUD(D = diag(4), Eta_normed = Eta, .indicator_type = rep("Common factor", 4),
+             n_constructs = 3, n_case = 3, n_indicators = 4, Z_normed = Z,
+             .GSCA_approach_cf = c("centered_qr", "qr", "complete_qr"))
+  )
+})

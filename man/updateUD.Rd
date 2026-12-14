@@ -11,7 +11,8 @@ updateUD(
   n_constructs,
   n_case,
   n_indicators,
-  Z_normed
+  Z_normed,
+  .GSCA_approach_cf = args_default()$.GSCA_approach_cf
 )
 }
 \arguments{
@@ -28,6 +29,18 @@ updateUD(
 \item{n_indicators}{Number of indicators}
 
 \item{Z_normed}{Normalized data}
+
+\item{.GSCA_approach_cf}{Character string. How the unique scores are obtained.
+\code{"centered_qr"} (default) projects onto the null space of
+\verb{[1 | Eta_normed]}, forcing the unique scores to have mean 0; it is safe
+under collinear constructs and when \code{n_case} is close to the number of
+constructs. \code{"qr"} is the memory-efficient form of Hwang et al. (2017),
+projecting onto the null space of \code{Eta_normed} alone, so the unique scores
+are not forced to be centered and path estimates can be biased as the
+number of indicators grows relative to \code{n_case}. \code{"complete_qr"} is the
+original form of the same method and computes the complete N x N Q matrix
+(O(N^2) memory). \code{"qr"} and \code{"complete_qr"} require \code{n_case > n_constructs}
+and assume \code{Eta_normed} has full column rank.}
 }
 \value{
 List of 2 elements, normalized unique scores (\code{U}) and normalized unique loadings (\code{D})

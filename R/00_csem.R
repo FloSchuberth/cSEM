@@ -219,6 +219,7 @@
 #' .id                    = NULL,
 #' .instruments           = NULL,
 #' .iter_max              = 100,
+#' .GSCA_approach_cf      = c("centered_qr", "qr", "complete_qr"),
 #' .GSCA_modes            = NULL,
 #' .normality             = FALSE,
 #' .PLS_approach_cf       = c("dist_squared_euclid", "dist_euclid_weighted", 
@@ -326,6 +327,7 @@ csem <- function(
   .id                    = NULL,
   .instruments           = NULL,
   .iter_max              = 100,
+  .GSCA_approach_cf      = c("centered_qr", "qr", "complete_qr"),
   .GSCA_modes            = NULL,
   .normality             = FALSE,
   .PLS_approach_cf       = c("dist_squared_euclid", "dist_euclid_weighted", 
@@ -357,6 +359,7 @@ csem <- function(
   .approach_weights     <- match.arg(.approach_weights)
   .conv_criterion       <- match.arg(.conv_criterion)
   .eval_plan            <- match.arg(.eval_plan)
+  .GSCA_approach_cf     <- match.arg(.GSCA_approach_cf)
   .handle_inadmissibles <- match.arg(.handle_inadmissibles)
   .PLS_approach_cf      <- match.arg(.PLS_approach_cf)
   .PLS_weight_scheme_inner <- match.arg(.PLS_weight_scheme_inner)
