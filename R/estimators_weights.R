@@ -763,6 +763,14 @@ calculateWeightsGSCAm <- function(
   # Normalized Gamma
   Gamma <- Z %*% W
   
+  # GSCAm is only used for pure common factor models, so all J indicators count
+  warnFewCasesUD(
+    .n_case = N,
+    .n_constructs = P,
+    .n_cf_indicators = J,
+    .GSCA_approach_cf = .GSCA_approach_cf
+  )
+
   list_UD <- updateUD(
       D = diag(J),
       Eta_normed = Gamma,
@@ -1173,6 +1181,13 @@ calculateWeightsIGSCA <- function(
 
   # Create Initial Normalized Construct Scores Matrix
   Eta <- Z %*% W
+
+  warnFewCasesUD(
+    .n_case = n_case,
+    .n_constructs = n_constructs,
+    .n_cf_indicators = sum(indicator_type == "Common factor"),
+    .GSCA_approach_cf = .GSCA_approach_cf
+  )
 
   # Initalize unique loadings
 

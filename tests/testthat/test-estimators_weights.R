@@ -1656,3 +1656,46 @@ test_that("updateUD() refuses the uncentered methods when n_case <= n_constructs
              .GSCA_approach_cf = c("centered_qr", "qr", "complete_qr"))
   )
 })
+
+test_that("GSCA_M and IGSCA warn once when there are too few cases for orthonormal unique scores", {
+  few <- "Too few cases for the unique scores"
+
+  # 6 common factor indicators + 2 constructs (+ 1 intercept if centered)
+  expect_warning(warnFewCasesUD(8, 2, 6, "centered_qr"), few)
+  expect_no_warning(warnFewCasesUD(9, 2, 6, "centered_qr"))
+  for (cf in c("qr", "complete_qr")) {
+    expect_warning(warnFewCasesUD(7, 2, 6, cf), few)
+    expect_no_warning(warnFewCasesUD(8, 2, 6, cf))
+  }
+  # Unique scores are not used for composites
+  expect_no_warning(warnFewCasesUD(5, 2, 0, "centered_qr"))
+
+  models <- list(
+    GSCA_M = "
+      EXPE ~ IMAG
+      IMAG =~ imag1 + imag2 + imag3
+      EXPE =~ expe1 + expe2 + expe3",
+    IGSCA = "
+      EXPE ~ IMAG
+      IMAG <~ imag1 + imag2 + imag3
+      EXPE =~ expe1 + expe2 + expe3"
+  )
+  # Smallest sample sizes that do not warn: 6 + 2 + 1 and 3 + 2 + 1
+  n_min <- c(GSCA_M = 9, IGSCA = 6)
+
+  count_warnings <- function(model, n) {
+    count <- 0
+    withCallingHandlers(
+      try(csem(satisfaction[seq_len(n), ], model, .approach_weights = "GSCA"), silent = TRUE),
+      warning = function(w) {
+        count <<- count + grepl(few, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    count
+  }
+  for (type in names(models)) {
+    expect_equal(count_warnings(models[[type]], n_min[[type]] - 1), 1)
+    expect_equal(count_warnings(models[[type]], n_min[[type]]), 0)
+  }
+})

@@ -673,6 +673,38 @@ updateCB <-
   }
 
 
+#' Warn if there are too few cases for orthonormal unique scores
+#'
+#' The unique scores of the common factor indicators can only satisfy U'U = I if
+#' the null space they are drawn from has at least as many dimensions as there
+#' are common factor indicators. Composite indicators do not count, as their
+#' unique loadings are 0. Called once per estimation rather than in `updateUD()`,
+#' which runs in every iteration of the alternating least squares algorithm.
+#'
+#' @param .n_case Number of cases
+#' @param .n_constructs Number of constructs
+#' @param .n_cf_indicators Number of common factor indicators
+#' @param .GSCA_approach_cf See `updateUD()`
+#' @returns `NULL`, invisibly. Called for its warning.
+#' @noRd
+warnFewCasesUD <- function(.n_case, .n_constructs, .n_cf_indicators,
+                           .GSCA_approach_cf = args_default()$.GSCA_approach_cf) {
+  .GSCA_approach_cf <- match.arg(.GSCA_approach_cf, args_default(.choices = TRUE)$.GSCA_approach_cf)
+
+  # "centered_qr" loses one additional dimension to the intercept column
+  n_required <- .n_cf_indicators + .n_constructs + (.GSCA_approach_cf == "centered_qr")
+
+  if (.n_cf_indicators > 0 && .n_case < n_required) {
+    warning2(
+      "Too few cases for the unique scores to be orthonormal (n_case = ", .n_case,
+      ", but at least ", n_required, " are needed for ", .n_cf_indicators,
+      " common factor indicators and ", .n_constructs, " constructs). ",
+      "Unique loadings and other parameter estimates may be unreliable."
+    )
+  }
+  invisible(NULL)
+}
+
 #' Update unique scores and unique loadings
 #' 
 #' Intended to be used within the alternating least squares algorithm for either GSCA_M or IGSCA. Assumes that the construct scores and data are normalized.
