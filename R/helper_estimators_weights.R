@@ -758,10 +758,8 @@ updateUD <- function(D, Eta_normed, .indicator_type, n_constructs, n_case, n_ind
       # Alternative version of Hwang et al. (2017) for Obtaining Unique Scores--------------------------------------------------
       # Author: Claude Fable 5 (Anthropic AI assistant) and revised by Michael S. Truong
       #
-      # This alternative version forces U'1 = 0, so that the unique scores have a mean of 0,
-      # which makes the Construct scores have a mean of 0 and is needed or else Path estimates
-      # may be biased, especially as theta/n grows. By doing a QR decomposition of [1 | Eta_normed], it's ensured that
-      # the n_constructs + 2 columns of the Q matrix are orthogonal to the ones column. Orthogonality to the ones column also
+      # This alternative version forces U'1 = 0, so that the unique scores have a mean of 0, to satisfy model assumptions, especially as theta/n grows. 
+      # By doing a QR decomposition of [1 | Eta_normed], it's ensured that the n_constructs + 2 columns of the Q matrix are orthogonal to the ones column. Orthogonality to the ones column also
       # means that the mean of each column is equal to 0.
       #
       # When n_case is small relative to n_constructs and n_indicators, U may be under-identified and parameter bias may be much more apparent.
