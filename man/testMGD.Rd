@@ -109,7 +109,7 @@ If \code{.output_type = "structured"} a tibble (data frame) with the following c
 \item{\code{Comparision}}{The parameter that was compared across groups. If "overall"
 the overall fit of the model was compared.}
 \item{\verb{alpha\%}}{The test decision for a given "alpha" level. If \code{TRUE} the null
-hypotheses was rejected; if FALSE it was not rejected.}
+hypothesis is not rejected; if \code{FALSE} it is rejected.}
 \item{\code{p-value_correction}}{The p-value correction.}
 \item{\code{CI_type}}{Only for the "CI_para" and the "CI_overlap" test. Which confidence interval was used.}
 \item{\code{Distance_metric}}{Only for Test = "Klesel". Which distance metric was used.}
