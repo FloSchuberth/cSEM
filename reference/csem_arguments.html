@@ -82,12 +82,6 @@ Defaults to <code>TRUE</code>.</p></dd>
 second-order constructs. One of: "<em>2stage</em>", or "<em>mixed</em>". Defaults to "<em>2stage</em>".</p></dd>
 
 
-<dt id="arg--approach-alpha-adjust">.approach_alpha_adjust<a class="anchor" aria-label="anchor" href="#arg--approach-alpha-adjust"></a></dt>
-<dd><p>Character string. Approach used to adjust the
-significance level to accommodate multiple testing.
-One of "<em>none</em>" or "<em>bonferroni</em>". Defaults to "<em>none</em>".</p></dd>
-
-
 <dt id="arg--approach-cor-robust">.approach_cor_robust<a class="anchor" aria-label="anchor" href="#arg--approach-cor-robust"></a></dt>
 <dd><p>Character string. Approach used to obtain a robust
 indicator correlation matrix. One of: "<em>none</em>" in which case the standard
@@ -462,10 +456,6 @@ be assumed in the nonlinear model? See (Dijkstra and Schermelleh-Engel 2014)
 Defaults to <code>FALSE</code>. Ignored if the model is not nonlinear.</p></dd>
 
 
-<dt id="arg--nr-comparisons">.nr_comparisons<a class="anchor" aria-label="anchor" href="#arg--nr-comparisons"></a></dt>
-<dd><p>Integer. The number of comparisons. Defaults to <code>NULL</code>.</p></dd>
-
-
 <dt id="arg--null-model">.null_model<a class="anchor" aria-label="anchor" href="#arg--null-model"></a></dt>
 <dd><p>Logical. Should the degrees of freedom for the null model
 be computed? Defaults to <code>FALSE</code>.</p></dd>
@@ -831,14 +821,6 @@ measured in standard deviations. Defaults to <code>c(-2, -1, 0, 1, 2)</code>.</p
 <dd><p>Logical. Should the asymptotic variance-covariance matrix be used, i.e.,
 VCV(b0) - VCV(b1)= VCV(b1-b0), or should VCV(b1-b0) be computed directly?
 Defaults to <code>FALSE</code>.</p></dd>
-
-
-<dt id="arg--vector-">.vector1<a class="anchor" aria-label="anchor" href="#arg--vector-"></a></dt>
-<dd><p>A vector of numeric values.</p></dd>
-
-
-<dt id="arg--vector-">.vector2<a class="anchor" aria-label="anchor" href="#arg--vector-"></a></dt>
-<dd><p>A vector of numeric values.</p></dd>
 
 
 <dt id="arg--w">.W<a class="anchor" aria-label="anchor" href="#arg--w"></a></dt>

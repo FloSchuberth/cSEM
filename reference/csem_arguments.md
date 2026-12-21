@@ -31,12 +31,6 @@ To list all arguments and their possible choices, use
   Character string. Approach used for models containing second-order
   constructs. One of: "*2stage*", or "*mixed*". Defaults to "*2stage*".
 
-- .approach_alpha_adjust:
-
-  Character string. Approach used to adjust the significance level to
-  accommodate multiple testing. One of "*none*" or "*bonferroni*".
-  Defaults to "*none*".
-
 - .approach_cor_robust:
 
   Character string. Approach used to obtain a robust indicator
@@ -422,10 +416,6 @@ To list all arguments and their possible choices, use
   \epsilon\]\\ be assumed in the nonlinear model? See (Dijkstra and
   Schermelleh-Engel 2014) for details. Defaults to `FALSE`. Ignored if
   the model is not nonlinear.
-
-- .nr_comparisons:
-
-  Integer. The number of comparisons. Defaults to `NULL`.
 
 - .null_model:
 
@@ -817,14 +807,6 @@ To list all arguments and their possible choices, use
   Logical. Should the asymptotic variance-covariance matrix be used,
   i.e., VCV(b0) - VCV(b1)= VCV(b1-b0), or should VCV(b1-b0) be computed
   directly? Defaults to `FALSE`.
-
-- .vector1:
-
-  A vector of numeric values.
-
-- .vector2:
-
-  A vector of numeric values.
 
 - .W:
 

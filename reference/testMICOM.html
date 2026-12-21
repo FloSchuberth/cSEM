@@ -161,7 +161,11 @@ and the test decisions are returned. <code>.alpha</code> does not affect the tes
 statistics or the p-values.</p>
 <p>As <code>testMICOM()</code> requires at least two groups, <code>.object</code> must be of
 class <code>cSEMResults_multi</code>. As of version 0.2.0 of the package, <code>testMICOM()</code>
-does not support models containing second-order constructs.</p>
+does not support models containing second-order constructs. <code>testMICOM()</code> is
+not applicable if categorical indicators are involved, i.e.,
+if polychoric or polyserial correlations are used (e.g., OrdPLS), as the
+weights then refer to the latent response variables underlying the
+categorical indicators.</p>
 <p>It is possible to compare more than two groups, however, multiple-testing
 issues arise in this case. To adjust p-values in this case several p-value
 adjustments are available via the <code>.approach_p_adjust</code> argument.</p>

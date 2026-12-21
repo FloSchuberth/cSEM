@@ -131,7 +131,10 @@ affect the test statistics or the p-values.
 As `testMICOM()` requires at least two groups, `.object` must be of
 class `cSEMResults_multi`. As of version 0.2.0 of the package,
 `testMICOM()` does not support models containing second-order
-constructs.
+constructs. `testMICOM()` is not applicable if categorical indicators
+are involved, i.e., if polychoric or polyserial correlations are used
+(e.g., OrdPLS), as the weights then refer to the latent response
+variables underlying the categorical indicators.
 
 It is possible to compare more than two groups, however,
 multiple-testing issues arise in this case. To adjust p-values in this
