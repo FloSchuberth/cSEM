@@ -3,7 +3,6 @@
 source("test-main.R")
 # source("tests/testthat/test-main.R")
 
-# Note: tests on the row order of .id data sets are in test-testMICOM-id-order.R
 
 # ==============================================================================
 # Errors and basic functionality
@@ -205,4 +204,65 @@ test_that("print.cSEMTestMICOM() shows the Step 2 quantile and the Step 3 note",
   expect_output(print(out_3), "5% quantile")
   expect_output(print(out_3), "Only interpret Step 3")
   expect_output(print(out_3), "Young_Middle")
+})
+
+## 5. Row order of .id data sets -----------------------------------------------
+# testMICOM() pools the group data in group order. For .id-built objects, the 
+# rows of the original data need not be sorted by group. The results must not 
+# depend on the row order of the .id data set.
+
+set.seed(20240101)
+shuffle_idx <- sample(seq_len(nrow(threecommonfactors_id)))
+threecommonfactors_id_unordered <- threecommonfactors_id[shuffle_idx, ]
+rownames(threecommonfactors_id_unordered) <- NULL
+res_multi_id_linear_unordered <- csem(threecommonfactors_id_unordered, model_linear,
+                                      .id = "Group_id")
+
+test_that("sanity check: the shuffled id data set is actually unsorted by Group_id", {
+  expect_true(is.unsorted(threecommonfactors_id_unordered$Group_id))
+})
+
+test_that("csem() per-group estimates are unaffected by row order in the .id data set", {
+  expect_equal(
+    lapply(res_multi_id_linear, function(x) x$Estimates$Path_estimates),
+    lapply(res_multi_id_linear_unordered, function(x) x$Estimates$Path_estimates),
+    tolerance = 1e-8
+  )
+})
+
+test_that("testMICOM() Step 2 and Step 3 statistics are unaffected by row order in the .id data set", {
+  out_ordered   <- testMICOM(res_multi_id_linear, .R = 5, .seed = 1,
+                             .handle_inadmissibles = "replace", .verbose = FALSE)
+  out_unordered <- testMICOM(res_multi_id_linear_unordered, .R = 5, .seed = 1,
+                             .handle_inadmissibles = "replace", .verbose = FALSE)
+  
+  expect_equal(unname(out_ordered$Step2$Test_statistic),
+               unname(out_unordered$Step2$Test_statistic), tolerance = 1e-8)
+  expect_equal(unname(out_ordered$Step3$Mean$Test_statistic),
+               unname(out_unordered$Step3$Mean$Test_statistic), tolerance = 1e-8)
+  expect_equal(unname(out_ordered$Step3$Var$Test_statistic),
+               unname(out_unordered$Step3$Var$Test_statistic), tolerance = 1e-8)
+})
+
+test_that("testMICOM() gives identical results for a list-built and an ordered .id-built object", {
+  # Same rows in the same order (see dat and threecommonfactors_id in test-main.R),
+  # hence identical permutations for the same seed. Names differ 
+  # (e.g., "group1_group2" vs. "1_2"), so names are dropped before comparing.
+  out_list <- testMICOM(res_multi_linear, .R = 5, .seed = 1,
+                        .handle_inadmissibles = "replace", .verbose = FALSE)
+  out_id   <- testMICOM(res_multi_id_linear, .R = 5, .seed = 1,
+                        .handle_inadmissibles = "replace", .verbose = FALSE)
+  
+  for(el in list(c("Step2", "Test_statistic"),
+                 c("Step2", "Critical_value"),
+                 c("Step2", "P_value"),
+                 c("Step3", "Mean", "Test_statistic"),
+                 c("Step3", "Mean", "P_value"),
+                 c("Step3", "Var",  "Test_statistic"),
+                 c("Step3", "Var",  "P_value"))) {
+    expect_equal(unlist(out_list[[el]], use.names = FALSE),
+                 unlist(out_id[[el]],   use.names = FALSE),
+                 tolerance = 1e-8,
+                 label = paste(el, collapse = "$"))
+  }
 })
