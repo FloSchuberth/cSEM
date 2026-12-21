@@ -22,6 +22,7 @@ print.cSEMTestMICOM <- function(x, ...) {
   construct_names <- names(x2$Test_statistic[[1]])
   no_groups       <- length(x2$Test_statistic)
   l_names <- max(nchar(c("Construct", construct_names)))
+  alpha_names     <- rownames(x2$Critical_value[[1]])
   
   ### Step 1 ===================================================================
   cat2(
@@ -40,17 +41,15 @@ print.cSEMTestMICOM <- function(x, ...) {
          float = "center",width=80)
   )
   
-  ## Test statistic and p-value -----------------------------------------
-  cat2("\n\nTest statistic and p-value: \n\n")
+  ## Test statistic, quantile(s) and p-value -----------------------------------
+  cat2("\n\nTest statistic, quantile(s) of its permutation distribution, and p-value: \n\n")
   
   for(i in 1:no_groups) {
     
     cat2("  Compared groups: ", names(x2$Test_statistic)[i], "\n\t")
+    cat2(col_align("", width = l_names), "\t", col_align("", width = 14), "\t")
+    for(a in alpha_names) cat2(col_align("", width = 14), "\t")
     cat2(
-      col_align("", width = l_names),
-      "\t",
-      col_align("", width = 14), 
-      "\t",
       col_align("p-value by adjustment", width = max(sum(nchar(names(x2$P_value))) + 2, 22), 
                 align = "center")
     )
@@ -61,6 +60,7 @@ print.cSEMTestMICOM <- function(x, ...) {
       col_align("Test statistic", width = 14), 
       "\t"
     )
+    for(a in alpha_names) cat2(col_align(paste(a, "quantile"), width = 14), "\t")
     
     for(j in names(x2$P_value)) {
       cat2(col_align(j, width = max(6, nchar(j)) + 2, align = "right"))
@@ -76,65 +76,33 @@ print.cSEMTestMICOM <- function(x, ...) {
                   align = "center"),
         "\t"
       )
+      for(a in alpha_names) {
+        cat2(col_align(sprintf("%.4f", x2$Critical_value[[i]][a, j]), width = 14,
+                       align = "center"), "\t")
+      }
       
       for(k in names(x2$P_value)) {
         cat2(col_align(sprintf("%.4f", x2$P_value[[k]][[i]][j]), 
                        width = max(6, nchar(k)) + 2, align = "right"))
-      } # END for j (each construct)
+      } # END for k (each p-value adjustment)
       cat("\n\t")
-    } # END for k (each significance level)
+    } # END for j (each construct)
     cat("\n\n")
-  } # END for i (each group)
+  } # END for i (each group comparison)
   
-  ## Decision ------------------------------------------------------------------
-  # cat2("Decision: \n\n")
-  # 
-  # cat2("\tDecision (based on alpha = ", names(x2$P_value[[1]],":\n\n"))
-  # 
-  # for(i in 1:no_groups) {
-  #   # Width of columns
-  #   l <- apply(x2$Decision[[[[i]], 2, function(x) {
-  #     ifelse(any(x == TRUE), nchar("Do not reject"), nchar("reject"))
-  #   })
-  #   
-  #   l1 <- max(c(sum(l) + 3*(ncol(x2$Decision[[i]]) - 1)), nchar("Significance level"))
-  #   cat2("  Compared groups: ", names(x2$Test_statistic)[i], "\n\t")
-  #   cat2(
-  #     col_align("", width = l_names), 
-  #     "\t",
-  #     col_align("Significance level", 
-  #               width = l1, 
-  #               align = "center")
-  #   )
-  #   cat2(
-  #     "\n\t",
-  #     col_align("Construct", width = l_names), 
-  #     "\t"
-  #   )
-  #   
-  #   for(j in colnames(x2$Critical_value[[i]])) {
-  #     cat2(col_align(j, width = l[j], align = "center"), "\t")
-  #   }
-  #   
-  #   cat("\n\t")
-  #   
-  #   for(j in seq_along(x2$Test_statistic[[i]])) {
-  #     
-  #     cat2(col_align(names(x2$Test_statistic[[i]])[j], width = l_names), "\t")
-  #     
-  #     for(k in 1:ncol(x2$Critical_value[[i]])) {
-  #       cat2(
-  #         col_align(ifelse(x2$Decision[[i]][j, k], 
-  #                          green("Do not reject"), red("reject")), 
-  #                   width = l[k], align = "center"), 
-  #         "\t"
-  #       )
-  #     }
-  #     cat("\n\t")
-  #   }  
-  #   cat("\n\n")
-  # } # END for i (each group )
-  # 
+  cat2(
+    "\tQuantile: lower quantile of the permutation distribution of c.\n",
+    "\tReject H0 if the test statistic is below the quantile.\n"
+  )
+  if(any(names(x2$P_value) != "none")) {
+    cat2(
+      "\tQuantiles are not adjusted for multiple comparisons. If p-values are\n",
+      "\tadjusted, base the decision on the adjusted p-values.\n"
+    )
+  }
+  cat("\n")
+  
+ 
   ### Step 3 ===================================================================
   cat2(rule2("Step 3 - Equality of the means and variances", type = 3))
   
@@ -146,8 +114,12 @@ print.cSEMTestMICOM <- function(x, ...) {
          float = "center",width=80)
   )
   
-  ## Test statistic and critical value -----------------------------------------
-  cat2("\n\nTest statistic and critical values: \n\n")
+  ## Test statistic and p-value --------------------------------------------
+  cat2(
+    "\n\n\tOnly interpret Step 3 for constructs for which compositional\n",
+    "\tinvariance (Step 2) has not been rejected (Henseler et al., 2016, Fig. 2).\n",
+    "\n\nTest statistic and p-value: \n\n"
+  )
   
   for(i in 1:no_groups) {
     
@@ -189,84 +161,20 @@ print.cSEMTestMICOM <- function(x, ...) {
         for(k in names(x3_type$P_value)) {
           cat2(col_align(sprintf("%.4f", x3_type$P_value[[k]][[i]][j]), 
                          width = max(6, nchar(k)) + 2, align = "right"))
-        } # END for j (each construct)
+        } # END for k (each p-value adjustment)
         cat("\n\t")
-      } # END for k (each significance level)
+      } # END for j (each construct)
       cat("\n\t")
     } # END for type (one of "Mean" and "Var")
     cat("\n")
-  } # END for i (each group)
+  } # END for i (each group comparison)
   
-  ## Decision ------------------------------------------------------------------
-  # cat("Decision: \n\n", sep = "")
-  # 
-  # for(i in 1:no_groups) {
-  #   
-  #   cat("  Compared groups: ", names(x2$Test_statistic)[i], "\n\n\t")
-  #   
-  #   for(type in names(x3)) {
-  #     x3_type <- x3[[type]]
-  #     
-  #     # Width of columns
-  #     l <- apply(x3_type$Decision[[i]], 2, function(x) {
-  #       ifelse(any(x == TRUE), nchar("Do not reject"), nchar("reject"))
-  #     })
-  #     
-  #     n1 <- colnames(x3_type$Critical_value[[i]])
-  #     n2 <- paste0("[", n1[seq(1, (length(n1) - 1), by = 2)], ";", 
-  #                  n1[seq(2, length(n1), by = 2)], "]")
-  #     
-  #     l1 <- max(c(sum(l) + 3*(ncol(x3_type$Decision[[i]]) - 1)), 
-  #               nchar("Significance levels"),
-  #               nchar(n2))
-  #     
-  #     cat(type, "\n\t", sep = "")
-  #     cat(
-  #       col_align("", width = l_names), 
-  #       "\t",
-  #       col_align("Significance level", 
-  #                 width = l1, 
-  #                 align = "center"),
-  #       sep = ""
-  #     )
-  #     cat(
-  #       "\n\t",
-  #       col_align("Construct", width = l_names), 
-  #       "\t",
-  #       sep = ""
-  #     )
-  #     
-  #     for(j in seq_along(n2)) {
-  #       cat(col_align(n2[j], width = max(l[j], nchar(n2[j])), align = "center"),
-  #           "\t", sep = "")
-  #     }
-  #     
-  #     cat("\n\t")
-  #     
-  #     for(j in seq_along(x3_type$Test_statistic[[i]])) {
-  #       
-  #       cat(col_align(names(x3_type$Test_statistic[[i]])[j], width = l_names), "\t", sep = "")
-  #       
-  #       for(k in 1:ncol(x3_type$Decision[[i]])) {
-  #         cat(
-  #           col_align(ifelse(x3_type$Decision[[i]][j, k], 
-  #                            green("Do not reject"), red("reject")),
-  #                     width = max(l[k], nchar(n2[k])), align = "center"), 
-  #           "\t", 
-  #           sep = ""
-  #         )
-  #       } # END for k (each construct)
-  #       cat("\n\t")
-  #     } # END for j (each significance level)
-  #   } # END for type (one of "Mean" and "Var")
-  #   cat("\n")
-  # } # END for i (each group)
-  # 
+
   ## Additional information ----------------------------------------------------
   cat("Additional information:")
   cat2(
     "\n\n\tOut of ", x$Information$Total_runs , " permutation runs, ", 
-    x$Information$Number_admissibles, " where admissible.\n\t",
+    x$Information$Number_admissibles, " were admissible.\n\t",
     "See ", yellow("?"), magenta("verify"), "()",
     " for what constitutes an inadmissible result.\n\n\t",
     "The seed used was: ", x$Information$Seed, "\n"
