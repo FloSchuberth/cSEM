@@ -514,45 +514,6 @@ calculateParameterDifference <- function(
 }
 
 
-
-#' Internal: Multiple testing correction
-#'
-#' Adjust a given significance level `.alpha` to accommodate multiple testing.
-#' The following corrections are implemented:
-#' \describe{
-#'   \item{`none`}{(Default) No correction is done.}
-#'   \item{`bonferroni`}{A Bonferroni correction is done, i.e., alpha is divided by the 
-#'   number of comparisons `.nr_comparisons`.}
-#' }
-#' 
-#' @usage adjustAlpha(
-#'  .alpha                 = args_default()$.alpha,
-#'  .approach_alpha_adjust = args_default()$.approach_alpha_adjust,
-#'  .nr_comparisons        = args_default()$.nr_comparisons
-#' )
-#' 
-#' @inheritParams csem_arguments
-#' 
-#' @return A vector of (possibly adjusted) significance levels.
-#'
-#' @keywords internal
-
-adjustAlpha <- function(
-  .alpha                 = args_default()$.alpha,
-  .approach_alpha_adjust = args_default()$.approach_alpha_adjust,
-  .nr_comparisons        = args_default()$.nr_comparisons
-  ){
-  
-  if(.approach_alpha_adjust == 'none'){
-    return(.alpha)
-  }
-  
-  if(.approach_alpha_adjust == 'bonferroni'){
-    return(.alpha/.nr_comparisons)
-  }
-  
-}
-
 #' Internal: ANOVA F-test statistic 
 #'
 #' Calculate the ANOVA F-test statistic suggested by 

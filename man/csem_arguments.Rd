@@ -18,10 +18,6 @@ Defaults to \code{TRUE}.}
 \item{.approach_2ndorder}{Character string. Approach used for models containing
 second-order constructs. One of: "\emph{2stage}", or "\emph{mixed}". Defaults to "\emph{2stage}".}
 
-\item{.approach_alpha_adjust}{Character string. Approach used to adjust the
-significance level to accommodate multiple testing.
-One of "\emph{none}" or "\emph{bonferroni}". Defaults to "\emph{none}".}
-
 \item{.approach_cor_robust}{Character string. Approach used to obtain a robust
 indicator correlation matrix. One of: "\emph{none}" in which case the standard
 Bravais-Pearson correlation is used,
@@ -267,8 +263,6 @@ between the minimum and maximum value of the moderator. Defaults to \code{100}.}
 be assumed in the nonlinear model? See \insertCite{Dijkstra2014}{cSEM} for details.
 Defaults to \code{FALSE}. Ignored if the model is not nonlinear.}
 
-\item{.nr_comparisons}{Integer. The number of comparisons. Defaults to \code{NULL}.}
-
 \item{.null_model}{Logical. Should the degrees of freedom for the null model
 be computed? Defaults to \code{FALSE}.}
 
@@ -505,10 +499,6 @@ measured in standard deviations. Defaults to \code{c(-2, -1, 0, 1, 2)}.}
 \item{.vcv_asymptotic}{Logical. Should the asymptotic variance-covariance matrix be used, i.e.,
 VCV(b0) - VCV(b1)= VCV(b1-b0), or should VCV(b1-b0) be computed directly?
 Defaults to \code{FALSE}.}
-
-\item{.vector1}{A vector of numeric values.}
-
-\item{.vector2}{A vector of numeric values.}
 
 \item{.W}{A (J x K) matrix of weights.}
 
