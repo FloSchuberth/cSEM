@@ -31,6 +31,9 @@ groups, etc.).
 
 ## News (2026-12-21):
 - Revision of `testMICOM()`. Results can differ from cSEM 0.7.1:
+ 
+  - Fix: ordinal (factor) indicators kept their level order only in the initial 
+    estimation, not in the permutation runs and the pooled estimation of Step 3.
 
   - Fix: the Step 2 composite scores are now computed from the standardized pooled 
     indicators. Previously, the test statistic and its p-value depended on the units 
