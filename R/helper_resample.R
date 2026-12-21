@@ -190,7 +190,7 @@ applyUserFuns <- function(.object, .user_funs, ...) {
 #' 
 reverseSign <- function(.Est_temp, .summary_original) {
   
-  x1 <- list()
+  x1 <- selectAndVectorize(.Est_temp)
   summary_temp <- summarize(.Est_temp)
   
   if(inherits(.Est_temp, "cSEMResults_2ndorder")) {
@@ -237,27 +237,30 @@ reverseSign <- function(.Est_temp, .summary_original) {
       sign(est$Effect_estimates$Indirect_effect$Estimate)
   }
   
-  ## Multiply the coefficients for which the sign differs by (-1)
-  
-  # Path estimates
-  x1[["Path_estimates"]][sign_diff_path] <- 
-    x1[["Path_estimates"]][sign_diff_path] * (-1)
-  
-  # Loading estimates
-  x1[["Loading_estimates"]][sign_diff_loadings] <- 
-    x1[["Loading_estimates"]][sign_diff_loadings] * (-1)
-  
-  # Weight estimates
-  x1[["Weight_estimates"]][sign_diff_weights] <-
-    x1[["Weight_estimates"]][sign_diff_weights] * (-1)
-  
-  # Total effect estimates
-  x1[["Total_effect"]][sign_diff_weights] <-
-    x1[["Total_effect"]][sign_diff_weights] * (-1)
-  
-  # Total effect estimates
-  x1[["Indirect_effect"]][sign_diff_weights] <-
-    x1[["Indirect_effect"]][sign_diff_weights] * (-1)
+  ## Multiply the coefficients for which the sign differs by (-1).
+  ## which() drops NA comparisons (inadmissible runs with "ignore").
+  ## The is.null() guards avoid creating components that 
+  ## selectAndVectorize() did not return (e.g., effects in nonlinear models).
+  if(!is.null(x1[["Path_estimates"]])) {
+    i <- which(sign_diff_path)
+    x1[["Path_estimates"]][i] <- -x1[["Path_estimates"]][i]
+  }
+  if(!is.null(x1[["Loading_estimates"]])) {
+    i <- which(sign_diff_loadings)
+    x1[["Loading_estimates"]][i] <- -x1[["Loading_estimates"]][i]
+  }
+  if(!is.null(x1[["Weight_estimates"]])) {
+    i <- which(sign_diff_weights)
+    x1[["Weight_estimates"]][i] <- -x1[["Weight_estimates"]][i]
+  }
+  if(!is.null(x1[["Total_effect"]])) {
+    i <- which(sign_diff_total_effect)
+    x1[["Total_effect"]][i] <- -x1[["Total_effect"]][i]
+  }
+  if(!is.null(x1[["Indirect_effect"]])) {
+    i <- which(sign_diff_indirect_effect)
+    x1[["Indirect_effect"]][i] <- -x1[["Indirect_effect"]][i]
+  }
   
   ## Return
   x1

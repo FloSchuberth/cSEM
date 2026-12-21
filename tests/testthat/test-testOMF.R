@@ -1,4 +1,3 @@
-
 DGPs <- list.files("../data/", pattern = "DGP_")
 # DGPs <- list.files("tests/data/", pattern = "DGP_")
 

@@ -99,7 +99,11 @@ statistics or the p-values.
 
 As \code{\link[=testMICOM]{testMICOM()}} requires at least two groups, \code{.object} must be of
 class \code{cSEMResults_multi}. As of version 0.2.0 of the package, \code{\link[=testMICOM]{testMICOM()}}
-does not support models containing second-order constructs.
+does not support models containing second-order constructs. \code{\link[=testMICOM]{testMICOM()}} is
+not applicable if categorical indicators are involved, i.e.,
+if polychoric or polyserial correlations are used (e.g., OrdPLS), as the
+weights then refer to the latent response variables underlying the
+categorical indicators.
 
 It is possible to compare more than two groups, however, multiple-testing
 issues arise in this case. To adjust p-values in this case several p-value

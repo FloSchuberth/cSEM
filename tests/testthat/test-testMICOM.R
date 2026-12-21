@@ -1,9 +1,3 @@
-# context("testMICOM")
-
-source("test-main.R")
-# source("tests/testthat/test-main.R")
-
-
 # ==============================================================================
 # Errors and basic functionality
 # ==============================================================================

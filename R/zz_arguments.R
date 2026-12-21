@@ -15,9 +15,6 @@
 #' "*SUMCORR*".
 #' @param .approach_2ndorder Character string. Approach used for models containing
 #'   second-order constructs. One of: "*2stage*", or "*mixed*". Defaults to "*2stage*".
-#' @param .approach_alpha_adjust Character string. Approach used to adjust the 
-#'   significance level to accommodate multiple testing. 
-#'   One of "*none*" or "*bonferroni*". Defaults to "*none*". 
 #' @param .approach_cor_robust Character string. Approach used to obtain a robust 
 #'   indicator correlation matrix. One of: "*none*" in which case the standard 
 #'   Bravais-Pearson correlation is used,
@@ -199,7 +196,6 @@
 #' \eqn{[\eta_{1:p}; \zeta; \epsilon]}{[\eta_(1:p); \zeta; \epsilon]}
 #'  be assumed in the nonlinear model? See \insertCite{Dijkstra2014}{cSEM} for details.
 #'  Defaults to `FALSE`. Ignored if the model is not nonlinear.
-#' @param .nr_comparisons Integer. The number of comparisons. Defaults to `NULL`.  
 #' @param .null_model Logical. Should the degrees of freedom for the null model
 #'   be computed? Defaults to `FALSE`.
 #' @param .object An R object of class [cSEMResults] resulting from a call to [csem()].
@@ -372,8 +368,6 @@
 #' @param .vcv_asymptotic Logical. Should the asymptotic variance-covariance matrix be used, i.e., 
 #' VCV(b0) - VCV(b1)= VCV(b1-b0), or should VCV(b1-b0) be computed directly? 
 #'  Defaults to `FALSE`.
-#' @param .vector1 A vector of numeric values.
-#' @param .vector2 A vector of numeric values.
 #' @param .W A (J x K) matrix of weights.
 #' @param .what Internal argument used by several print helper functions.
 #' @param .W_new A (J x K) matrix of weights.
@@ -458,7 +452,6 @@ args_default <- function(.choices = FALSE) {
     .alpha                   = 0.05,
     .absolute                = TRUE,
     .approach_2ndorder       = c("2stage", "mixed"),
-    .approach_alpha_adjust   = c("none", "bonferroni"),
     .approach_cor_robust     = c("none", "mcd", "spearman"),
     .approach_gcca           = c("SUMCORR", "MAXVAR", "SSQCORR", "MINVAR", "GENVAR"),
     .approach_mgd            = c("all", "Klesel", "Chin", "Sarstedt", "Keil", "Nitzl", 
@@ -529,7 +522,6 @@ args_default <- function(.choices = FALSE) {
     .n_generations           = 20,  
     .n_steps                 = 100,
     .normality               = FALSE,
-    .nr_comparisons          = NULL,
     .null_model              = FALSE,
     .object                  = NULL,
     .only_common_factors     = TRUE,

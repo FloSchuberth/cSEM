@@ -1,7 +1,3 @@
-context("verify")
-
-source("test-main.R")
-
 test_that("Verify work for all cSEMResults classes and subclasses", {
   expect_identical(class(verify(res_single_linear)), 
                    "cSEMVerify")

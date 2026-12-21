@@ -1,5 +1,18 @@
 # cSEM 0.7.1.9000 (development version)
 
+-Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+
+- Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
+  did not work. The internal helper `reverseSign()` started from an empty list 
+  instead of the resampled estimates, so resampling failed with an error as soon 
+  as a sign differed from the original estimate (for second-order models in 
+  every resample). In addition, total and indirect effects were flipped 
+  according to the sign pattern of the weights instead of their own. Each 
+  parameter whose sign differs from the original estimate is now multiplied by 
+  -1, and all other estimates are kept unchanged. Bootstrap results obtained with 
+  `.sign_change_option = "individual"` will therefore differ from those of 
+  earlier versions.
+
 - `testMICOM()` now stops if categorical indicators are involved, i.e., if 
   polychoric or polyserial correlations are used (e.g., OrdPLS). The weights then 
   refer to the latent response variables underlying the categorical indicators, 
