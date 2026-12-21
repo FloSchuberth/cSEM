@@ -2,26 +2,48 @@
 #' 
 #' \lifecycle{stable}
 #'
-#' The functions performs the permutation-based test for measurement invariance 
+#' The function performs the permutation-based test for measurement invariance 
 #' of composites across groups proposed by \insertCite{Henseler2016;textual}{cSEM}. 
 #' According to the authors assessing measurement invariance in composite 
 #' models can be assessed by a three-step procedure. The first two steps 
 #' involve an assessment of configural and compositional invariance. 
-#' The third steps involves mean and variance comparisons across groups. 
+#' The third step involves mean and variance comparisons across groups. 
 #' Assessment of configural invariance is qualitative in nature and hence 
 #' not assessed by the [testMICOM()] function. 
 #' 
+#' In Step 2, composite scores are computed from the standardized pooled 
+#' indicator data, as the weights refer to standardized indicators. Hence, the 
+#' test statistic is invariant to linear transformations of an indicator that 
+#' are applied identically in all groups. In Step 3, two-sided p-values are 
+#' computed from the equal-tailed permutation distribution, which corresponds 
+#' to the percentile interval used by \insertCite{Henseler2016;textual}{cSEM}.
+#' 
+#' All p-values are computed with the correction of 
+#' \insertCite{Phipson2010;textual}{cSEM}, i.e., (number of permutation values 
+#' at least as extreme as the observed one + 1) / (number of permutation runs + 1), 
+#' so that they never equal 0.
+#' 
+#' The significance level(s) are set by `.alpha`. For each level, the 
+#' corresponding quantile of the Step 2 permutation distribution, the 
+#' corresponding percentile interval of the Step 3 permutation distributions, 
+#' and the test decisions are returned. `.alpha` does not affect the test 
+#' statistics or the p-values.
+#' 
 #' As [testMICOM()] requires at least two groups, `.object` must be of 
 #' class `cSEMResults_multi`. As of version 0.2.0 of the package, [testMICOM()] 
-#' does not support models containing second-order constructs.
+#' does not support models containing second-order constructs. [testMICOM()] is 
+#' not applicable if categorical indicators are involved, i.e., 
+#' if polychoric or polyserial correlations are used (e.g., OrdPLS), as the 
+#' weights then refer to the latent response variables underlying the 
+#' categorical indicators.
 #'  
 #' It is possible to compare more than two groups, however, multiple-testing 
 #' issues arise in this case. To adjust p-values in this case several p-value 
-#' adjustments are available via the `approach_p_adjust` argument. 
+#' adjustments are available via the `.approach_p_adjust` argument. 
 #' 
 #' The remaining arguments set the number of permutation runs to conduct 
 #' (`.R`), the random number seed (`.seed`), 
-#' instructions how inadmissible results are to be handled (`handle_inadmissibles`),
+#' instructions how inadmissible results are to be handled (`.handle_inadmissibles`),
 #' and whether the function should be verbose in a sense that progress is printed
 #' to the console.
 #'
@@ -32,6 +54,7 @@
 #'
 #' @usage testMICOM(
 #'  .object               = NULL,
+#'  .alpha                = 0.05,
 #'  .approach_p_adjust    = "none",
 #'  .handle_inadmissibles = c("drop", "ignore", "replace"), 
 #'  .R                    = 499,
@@ -42,10 +65,23 @@
 #' @inheritParams csem_arguments
 #'
 #' @return 
-#' A named list of class `cSEMTestMICOM` containing the following list element:
+#' A named list of class `cSEMTestMICOM` containing the following list elements:
 #' \describe{
-#' \item{`$Step2`}{A list containing the results of the test for compositional invariance (Step 2).}
-#' \item{`$Step3`}{A list containing the results of the test for mean and variance equality (Step 3).}
+#' \item{`$Step2`}{A list containing the results of the test for compositional 
+#'   invariance (Step 2): the test statistic c (`Test_statistic`), the lower 
+#'   `.alpha`-quantiles of its permutation distribution (`Critical_value`, one row 
+#'   per significance level, not adjusted for multiple comparisons; computed as 
+#'   order statistics so that c below the quantile is equivalent to an unadjusted 
+#'   p-value of at most `.alpha`; `-Inf` if too few permutation runs are available 
+#'   to reject at that level), the p-values (`P_value`), the test decisions 
+#'   (`Decision`, `TRUE` if the null hypothesis is not rejected), and the 
+#'   permutation values (`Bootstrap_values`).}
+#' \item{`$Step3`}{A list containing the results of the test for mean and variance 
+#'   equality (Step 3). For both `$Mean` and `$Var`: the test statistic 
+#'   (`Test_statistic`), the p-values (`P_value`), the test decisions 
+#'   (`Decision`, `TRUE` if the null hypothesis is not rejected), and the 
+#'   percentile intervals of the permutation distribution at `.alpha/2` and 
+#'   `1 - .alpha/2` (`Permutation_interval`, not adjusted for multiple comparisons).}
 #' \item{`$Information`}{A list of additional information on the test.}
 #' }
 #'
@@ -61,6 +97,7 @@
 
 testMICOM <- function(
   .object               = NULL,
+  .alpha                = 0.05,
   .approach_p_adjust    = "none",
   .handle_inadmissibles = c("drop", "ignore", "replace"),
   .R                    = 499,
@@ -73,6 +110,31 @@ testMICOM <- function(
   # Implementation is based on:
   # Henseler et al. (2016) - Testing measurement invariance of composites using
   #                          partial least squares
+  
+  # Check and order significance levels
+  if(!is.numeric(.alpha) || length(.alpha) == 0 || anyNA(.alpha) || 
+     any(.alpha <= 0 | .alpha >= 1)) {
+    stop2(
+      "The following error occured in the `testMICOM()` function:\n",
+      "`.alpha` must be a numeric vector with values strictly between 0 and 1.")
+  }
+  .alpha <- sort(unique(.alpha))
+  
+  
+  # Check number of permutation runs
+  if(!is.numeric(.R) || length(.R) != 1 || is.na(.R) || .R < 1 || .R %% 1 != 0) {
+    stop2(
+      "The following error occured in the `testMICOM()` function:\n",
+      "`.R` must be a positive integer.")
+  }
+  
+  # Check p-value adjustment(s)
+  if(!all(.approach_p_adjust %in% stats::p.adjust.methods)) {
+    stop2(
+      "The following error occured in the `testMICOM()` function:\n",
+      "Unknown p-value adjustment: ", 
+      paste0(setdiff(.approach_p_adjust, stats::p.adjust.methods), collapse = ", "), ".")
+  }
   
   if(.verbose) {
     cat(rule(center = "Test for measurement invariance based on Henseler et al (2016)",
@@ -94,12 +156,25 @@ testMICOM <- function(
       )
     } 
     
+    # MICOM is not applicable if categorical indicators are involved (e.g., OrdPLS)
+    cor_types <- unique(unlist(lapply(.object, function(x) {
+      x$Information$Type_of_indicator_correlation
+    })))
+    if(any(tolower(cor_types) %in% c("polychoric", "polyserial"))) {
+      stop2(
+        "The following error occured in the `testMICOM()` function:\n",
+        "`testMICOM()` is not applicable if polychoric or polyserial correlations are used\n",
+        "(e.g., OrdPLS). The weights refer to the latent response variables underlying\n",
+        "the categorical indicators, not to the observed indicators.")
+    }
+    
     if(sum(unlist(verify(.object))) != 0) {
       stop2(
         "The following error occured in the `testMICOM()` function:\n",
         "Initial estimation results for at least one group are inadmissible.\n", 
         "See `verify(.object)` for details.")
     }
+    
     
     if(.verbose & all(.object[[1]]$Information$Model$construct_type == "Common factor")) {
       warning2(
@@ -108,13 +183,12 @@ testMICOM <- function(
         "Test results are only meaningful for composite models!")
     }
     
-    # if(.verbose & length(.object) > 2) {
-    #   warning2(
-    #     "The following warning occured in the `testMICOM()` function:\n",
-    #     "Comparing more than two groups inflates the familywise error rate.\n",
-    #     "Interpret statistical significance with caution.\n",
-    #     "Future versions of the package will likely include appropriate correction options.")
-    # }
+    if(.verbose && length(.object) > 2 && any(.approach_p_adjust == "none")) {
+      warning2(
+        "The following warning occured in the `testMICOM()` function:\n",
+        "Comparing more than two groups inflates the familywise error rate.\n",
+        "Consider adjusting p-values via `.approach_p_adjust`, e.g., \"bonferroni\".")
+    }
     
     # if(.approach_p_adjust != 'none'){
     #   stop2("P-value adjustment to control the familywise error rate not supported yet.")
@@ -127,16 +201,23 @@ testMICOM <- function(
     # Collect the original (unstandardized) dataset that are supplied by the user from the individual cSEM objects
     X_list <- lapply(.object, function(x) x$Information$Arguments$.data)
     
-    # Clean the indivudal datasets using processData
+    # Clean the individual datasets using processData()
     X_list_processed <- lapply(X_list, processData,
                                .model = .object[[1]]$Information$Model,
                                .instruments = NULL)
     
-    # Put together individual datasets together
-    X <- do.call(rbind, X_list_processed)
-    X <- as.matrix(X)
+    # Put individual datasets together
+    X_pooled <- do.call(rbind, X_list_processed)
     
-
+    # Keep a data.frame (as.matrix() would turn factor columns into characters).
+    X <- X_pooled
+    
+    # Weights refer to standardized indicators (see foreman()). Hence, the 
+    # composite scores for Step 2 are computed from the standardized pooled data.
+    # This makes c invariant to rescaling an indicator identically in all groups.
+    X_pooled_std <- scale(data.matrix(X_pooled))
+    
+    
     # Create a vector "id" to be used to randomly select groups (permutate) and
     # set id as an argument in order to identify the groups.
     # X_list <- lapply(.object, function(x) x$Information$Arguments$.data)
@@ -150,11 +231,9 @@ testMICOM <- function(
     
     ### Step 2 - Compositional invariance ========================================
     # Procedure: see page 414 and 415 of the paper
-    ## Compute proxies/scores using the pooled data 
-    # (it does not matter if the data is scaled or unscaled as this does not 
-    # affect the correlation)
+    ## Compute proxies/scores using the standardized pooled data 
     
-    H <- lapply(.object, function(x) X %*% t(x$Estimates$Weight_estimates))
+    H <- lapply(.object, function(x) X_pooled_std %*% t(x$Estimates$Weight_estimates))
     
     ## Compute the correlation of the scores for all group combinations
     # Get the scores for all group combinations
@@ -207,7 +286,8 @@ testMICOM <- function(
         progress_bar_csem(message = sprintf("Permutation run = %g", counter))
         
         # Permutate data
-        X_temp <- cbind(X, id = sample(id))
+        X_temp    <- X
+        X_temp$id <- sample(id)
         
         # Replace the old dataset by the new permutated dataset
         arguments[[".data"]] <- X_temp
@@ -224,11 +304,8 @@ testMICOM <- function(
           # not ok
           
           ## Compute weights for each group and use these to compute proxies/scores using
-          # the pooled data (= the original combined data). Note that these
-          # scores are unstandardized, however since we consider the correlation 
-          # it does not matter whether we consider standardized or unstandardized 
-          # proxies
-          H_temp <- lapply(Est_temp, function(x) X %*% t(x$Estimates$Weight_estimates))
+          # the standardized pooled data.
+          H_temp <- lapply(Est_temp, function(x) X_pooled_std %*% t(x$Estimates$Weight_estimates))
           
           ## Compute the correlation of the scores for all group combinations
           # Get the scores for all group combinations
@@ -244,7 +321,7 @@ testMICOM <- function(
           ref_dist[[counter]] <- c_temp
           
         } else if(status_code != 0 & .handle_inadmissibles == "drop") {
-          # Set list element to zero if status is not okay and .handle_inadmissibles == "drop"
+          # Set list element to NA if status is not okay and .handle_inadmissibles == "drop"
           ref_dist[[counter]] <- NA
           
         } else {# status is not ok and .handle_inadmissibles == "replace"
@@ -261,8 +338,8 @@ testMICOM <- function(
         # Break repeat loop if .R results have been created.
         if(length(ref_dist) == .R) {
           break
-        } else if(counter + n_inadmissibles == 10000) { 
-          ## Stop if 10000 runs did not result in insufficient admissible results
+        } else if(counter + n_inadmissibles >= max(10000, 2*.R)) { 
+          # Stop if too many runs were inadmissible
           stop("Not enough admissible result.", call. = FALSE)
         }
       } # END repeat 
@@ -276,23 +353,41 @@ testMICOM <- function(
     # Delete potential NA's
     ref_dist <- Filter(Negate(anyNA), ref_dist)
     
+    if(length(ref_dist) == 0) {
+      stop2(
+        "The following error occured in the `testMICOM()` function:\n",
+        "All permutation runs resulted in inadmissible estimates.")
+    }
+    
     # Bind 
     temp <- do.call(rbind, lapply(ref_dist, function(x) do.call(rbind, x)))
-    temp <- split(as.data.frame(temp), rownames(temp))
-    
-    # Order alphas (decreasing order)
-    # .alpha <- .alpha[order(.alpha)]
-    # critical_values_step2 <- lapply(lapply(temp, as.matrix), matrixStats::colQuantiles, 
-    #                                 probs = .alpha, drop = FALSE) # lower quantile needed, hence 
-    # alpha and not 1 - alpha
-    
+    temp <- split(as.data.frame(temp), 
+                  factor(rownames(temp), levels = unique(rownames(temp))))
+
+
     # Calculate the p-value for the second step of MICOM
-    pvalue_step2<- lapply(1:length(temp), function(x) {
-      # Share of values above the positive test statistic
-      # temp contains a list of the reference distributions
-      rowMeans(t(temp[[x]]) <= c[[x]]) 
+    pvalue_step2 <- lapply(seq_along(temp), function(x) {
+      # One-sided (lower tail) permutation p-value. The correction (+1) ensures 
+      # that the p-value never equals 0 (Phipson & Smyth, 2010), as in testMGD().
+      R <- nrow(temp[[x]])
+      (rowSums(t(temp[[x]]) <= c[[x]]) + 1) / (R + 1)
     })
-    names(pvalue_step2) <- names(temp)
+    names(pvalue_step2) <- names(c)
+    
+    # Lower .alpha-quantile of the permutation distribution of c (Henseler et al., 
+    # 2016, p. 415), computed as the order statistic c_(m) with 
+    # m = max{j : j / (R + 1) <= alpha}. Hence, c < Critical_value exactly when 
+    # the (unadjusted) p-value is at most alpha. If m = 0, no rejection is possible 
+    # at this alpha and the critical value is -Inf. One row per significance level.
+    critical_value_step2 <- lapply(temp, function(x) {
+      x <- as.matrix(x)
+      R <- nrow(x)
+      m <- sapply(.alpha, function(a) sum(seq_len(R + 1) / (R + 1) <= a))
+      q <- apply(x, 2, function(v) c(-Inf, sort(v))[m + 1])
+      matrix(q, nrow = length(.alpha), 
+             dimnames = list(paste0(.alpha * 100, "%"), colnames(x)))
+    })
+    names(critical_value_step2) <- names(c)
     
     padjusted_step2 <- lapply(as.list(.approach_p_adjust), function(x){
       # Select p_values per composite and only adjust those
@@ -306,20 +401,14 @@ testMICOM <- function(
     names(padjusted_step2) <- .approach_p_adjust
 
     
-    # Decision 
-    # TRUE = p-value > alpha --> not reject
-    # FALSE = sufficient evidence against the H0 --> reject
-    # decision_step2 <- lapply(padjusted_step2, function(adjust_approach){ # over the different p adjustments
-    #   temp <- lapply(.alpha, function(alpha){# over the different significance levels
-    #     lapply(adjust_approach,function(group_comp){# over the different group comparisons
-    #       # check whether the p values are larger than a certain alpha
-    #       as.matrix(group_comp > alpha,ncol=1)
-    #     })
-    #   })
-    #   names(temp) <- paste0(.alpha*100, "%")
-    #   temp
-    # })
-    # TRUE do not reject; FALSE: reject
+    # Decision: TRUE = p-value > alpha --> do not reject; FALSE --> reject
+    decision_step2 <- lapply(padjusted_step2, function(p_adjust) {  # over p-value adjustments
+      temp <- lapply(.alpha, function(alpha) {                       # over significance levels
+        lapply(p_adjust, function(group_comp) group_comp > alpha)    # over group comparisons
+      })
+      names(temp) <- paste0(.alpha * 100, "%")
+      temp
+    })
 
     ### Step 3 - Equal mean values and variances==================================
     # Update arguments
@@ -328,6 +417,14 @@ testMICOM <- function(
     
     # Estimate model using pooled data set
     Est <- do.call(csem, arguments)
+    
+    if(sum(unlist(verify(Est))) != 0) {
+      warning2(
+        "The following warning occured in the `testMICOM()` function:\n",
+        "Estimation results based on the pooled data are inadmissible.\n",
+        "Interpret Step 3 results with caution.")
+    }
+    
     
     # Procedure below:
     # 1. Create list of original group id's + .R permutated id's
@@ -381,7 +478,7 @@ testMICOM <- function(
       lapply(function(x) lapply(x, function(y) do.call(rbind, y))) %>% 
       lapply(function(x) cbind(as.data.frame(do.call(rbind, x), row.names = FALSE), 
                                id = rownames(do.call(rbind, x)))) %>% 
-      lapply(function(x) split(x, f = x$id)) %>% 
+      lapply(function(x) split(x, f = factor(x$id, levels = unique(x$id))))  %>% 
       lapply(function(x) lapply(x, function(y) as.matrix(y[, -ncol(y), drop = FALSE])))
     
     # Extract the original group differences. This is the first row of each group
@@ -394,14 +491,19 @@ testMICOM <- function(
     # Collect reference distribution
     ref_dist_mean <- lapply(mv$Mean,function(x){x[-1,,drop=FALSE]}) 
     # Calculate p-value
-    pvalue_mean <- lapply(1:length(ref_dist_mean), function(x) {
-      # Share of values above the positive test statistic
-      rowMeans(t(ref_dist_mean[[x]]) > abs(teststat_mean[[x]])) +
-        # share of values of the reference distribution below the negative test statistic 
-        rowMeans(t(ref_dist_mean[[x]]) < (-abs(teststat_mean[[x]])))
+    pvalue_mean <- lapply(seq_along(ref_dist_mean), function(x) {
+      # Two-sided p-value from the equal-tailed permutation distribution: twice 
+      # the smaller tail share, capped at 1, with the +1 correction (Phipson & 
+      # Smyth, 2010). p <= alpha exactly when the observed statistic lies outside 
+      # the percentile interval (Henseler et al., 2016, p. 416, Table IV).
+      # Note: pmin() takes the names from its first argument.
+      R <- nrow(ref_dist_mean[[x]])
+      p_upper <- (rowSums(t(ref_dist_mean[[x]]) >= teststat_mean[[x]]) + 1) / (R + 1)
+      p_lower <- (rowSums(t(ref_dist_mean[[x]]) <= teststat_mean[[x]]) + 1) / (R + 1)
+      pmin(2 * pmin(p_upper, p_lower), 1)
     })
     names(pvalue_mean) <- names(ref_dist_mean)
-    # Adjust p-values: Correct pvalues by the number of groups
+    # Adjust p-values across group pairs, separately for each construct
     padjusted_mean <- lapply(as.list(.approach_p_adjust), function(x){
       # Select p_values per composite and only adjust those
       temp <- purrr::transpose(pvalue_mean)
@@ -414,30 +516,46 @@ testMICOM <- function(
     })
     names(padjusted_mean) <- .approach_p_adjust
     
-    # Make decision
-    # decision_mean <- lapply(padjusted_mean, function(adjust_approach){ # over the different p adjustments
-    #   temp <- lapply(.alpha, function(alpha){# over the different significance levels
-    #     lapply(adjust_approach,function(group_comp){# over the different group comparisons
-    #       # check whether the p values are larger than a certain alpha
-    #       as.matrix(group_comp > alpha,ncol=1)
-    #     })
-    #   })
-    #   names(temp) <- paste0(.alpha*100, "%")
-    #   temp
-    # })
-    # TRUE: do not reject; FALSE: reject
+    # Percentile intervals [T_(k), T_(R + 1 - k)] with k = max{j : 2 * j / (R + 1) <= alpha},
+    # for each significance level (cf. Table IV). The statistic lies outside the
+    # interval exactly when the (unadjusted) equal-tailed p-value is at most alpha.
+    # If k = 0, no rejection is possible and the interval is (-Inf, Inf).
+    makeInterval <- function(x) {
+      R <- nrow(x)
+      k <- sapply(.alpha, function(a) sum(2 * (seq_len(R + 1) / (R + 1)) <= a))
+      q <- apply(x, 2, function(v) {
+        v <- sort(v)
+        c(c(-Inf, v)[k + 1], rev(c(v, Inf)[R + 1 - k]))
+      })
+      matrix(q, nrow = 2 * length(.alpha),
+             dimnames = list(c(paste0(.alpha / 2 * 100, "%"), 
+                               rev(paste0((1 - .alpha / 2) * 100, "%"))), 
+                             colnames(x)))
+    }
     
+    interval_mean <- lapply(ref_dist_mean, makeInterval)
+    
+    # Decision: TRUE = p-value > alpha --> do not reject; FALSE --> reject
+    decision_mean <- lapply(padjusted_mean, function(p_adjust) {
+      temp <- lapply(.alpha, function(alpha) {
+        lapply(p_adjust, function(group_comp) group_comp > alpha)
+      })
+      names(temp) <- paste0(.alpha * 100, "%")
+      temp
+    })
     
     # Test the variance
     teststat_var <- mv_o$Var
     # Collect reference distribution
     ref_dist_var <-  lapply(mv$Var,function(x){x[-1,,drop=FALSE]})
     # Calculate p-value
-    pvalue_var <- lapply(1:length(ref_dist_var), function(x) {
-      # Share of values above the positive test statistic
-      rowMeans(t(ref_dist_var[[x]]) > abs(teststat_var[[x]])) +
-        # share of values of the reference distribution below the negative test statistic 
-        rowMeans(t(ref_dist_var[[x]]) < (-abs(teststat_var[[x]])))
+    pvalue_var <- lapply(seq_along(ref_dist_var), function(x) {
+      # Two-sided p-value from the equal-tailed permutation distribution
+      # (see Step 3 means above)
+      R <- nrow(ref_dist_var[[x]])
+      p_upper <- (rowSums(t(ref_dist_var[[x]]) >= teststat_var[[x]]) + 1) / (R + 1)
+      p_lower <- (rowSums(t(ref_dist_var[[x]]) <= teststat_var[[x]]) + 1) / (R + 1)
+      pmin(2 * pmin(p_upper, p_lower), 1)
     })
     
     names(pvalue_var) <- names(ref_dist_var)
@@ -455,65 +573,44 @@ testMICOM <- function(
     })
     
     names(padjusted_var) <- .approach_p_adjust
-    # Make decision
-    # decision_var <- lapply(padjusted_var, function(adjust_approach){ # over the different p adjustments
-    #   temp <- lapply(.alpha, function(alpha){# over the different significance levels
-    #     lapply(adjust_approach,function(group_comp){# over the different group comparisons
-    #       # check whether the p values are larger than a certain alpha
-    #       as.matrix(group_comp > alpha,ncol=1)
-    #     })
-    #   })
-    #   names(temp) <- paste0(.alpha*100, "%")
-    #   temp
-    # })
     
+    interval_var <- lapply(ref_dist_var, makeInterval)
     
+    decision_var <- lapply(padjusted_var, function(p_adjust) {
+      temp <- lapply(.alpha, function(alpha) {
+        lapply(p_adjust, function(group_comp) group_comp > alpha)
+      })
+      names(temp) <- paste0(.alpha * 100, "%")
+      temp
+    })
     
-    ## Compute quantiles/critical values
-    # probs <- c()
-    # for(i in seq_along(.alpha)) { 
-    #   probs <- c(probs, .alpha[i]/2, 1 - .alpha[i]/2) 
-    # }
-    # 
 
-
-    # critical_values_step3 <- lapply(mv, function(x) lapply(x, function(y) y[-1, ])) %>% 
-    #   lapply(function(x) lapply(x, function(y) matrixStats::colQuantiles(y, probs =  probs, drop = FALSE)))
-    # 
-    # ## Compare critical value and test statistic
-    # # For Mean
-    # decision_m <- mapply(function(x, y) abs(x) < y[, seq(2, length(.alpha)*2, by = 2), drop = FALSE],
-    #                      x = mv_o[[1]],
-    #                      y = critical_values_step3[[1]],
-    #                      SIMPLIFY = FALSE)
-    # # For Var
-    # decision_v <- mapply(function(x, y) abs(x) < y[, seq(2, length(.alpha)*2, by = 2), drop = FALSE],
-    #                      x = mv_o[[2]],
-    #                      y = critical_values_step3[[2]],
-    #                      SIMPLIFY = FALSE)
-    
     ### Return output ==========================================================
     out <- list(
       "Step2" = list(
         "Test_statistic"     = c,
+        "Critical_value"     = critical_value_step2,
         "P_value"            = padjusted_step2, 
-        # "Decision"           = decision_step2,
+        "Decision"           = decision_step2,
         "Bootstrap_values"   = ref_dist
       ),
       "Step3" = list(
         "Mean" = list(
           "Test_statistic"     = teststat_mean,
-          "P_value"            = padjusted_mean 
-          # "Decision"           = decision_mean
+          "P_value"            = padjusted_mean,
+          "Decision"           = decision_mean,
+          "Permutation_interval" = interval_mean
         ),
         "Var" = list(
           "Test_statistic"     = teststat_var,
-          "P_value"            = padjusted_var
-          # "Decision"           = decision_var
+          "P_value"            = padjusted_var,
+          "Decision"           = decision_var,
+          "Permutation_interval" = interval_var
         )
       ),
       "Information" = list(
         "Group_names"            = names(.object),
+        "Alpha"                  = .alpha,
         "Number_admissibles"     = length(ref_dist),
         "Number_of_observations" = sapply(X_list, nrow),
         "Total_runs"             = counter + n_inadmissibles,

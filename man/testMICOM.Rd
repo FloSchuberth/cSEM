@@ -6,6 +6,7 @@
 \usage{
 testMICOM(
  .object               = NULL,
+ .alpha                = 0.05,
  .approach_p_adjust    = "none",
  .handle_inadmissibles = c("drop", "ignore", "replace"), 
  .R                    = 499,
@@ -15,6 +16,9 @@ testMICOM(
 }
 \arguments{
 \item{.object}{An R object of class \link{cSEMResults} resulting from a call to \code{\link[=csem]{csem()}}.}
+
+\item{.alpha}{An integer or a numeric vector of significance levels.
+Defaults to \code{0.05}.}
 
 \item{.approach_p_adjust}{Character string or a vector of character strings.
 Approach used to adjust the p-value for multiple testing.
@@ -42,10 +46,23 @@ not be altered!}
 to the console? Defaults to \code{TRUE}.}
 }
 \value{
-A named list of class \code{cSEMTestMICOM} containing the following list element:
+A named list of class \code{cSEMTestMICOM} containing the following list elements:
 \describe{
-\item{\verb{$Step2}}{A list containing the results of the test for compositional invariance (Step 2).}
-\item{\verb{$Step3}}{A list containing the results of the test for mean and variance equality (Step 3).}
+\item{\verb{$Step2}}{A list containing the results of the test for compositional
+invariance (Step 2): the test statistic c (\code{Test_statistic}), the lower
+\code{.alpha}-quantiles of its permutation distribution (\code{Critical_value}, one row
+per significance level, not adjusted for multiple comparisons; computed as
+order statistics so that c below the quantile is equivalent to an unadjusted
+p-value of at most \code{.alpha}; \code{-Inf} if too few permutation runs are available
+to reject at that level), the p-values (\code{P_value}), the test decisions
+(\code{Decision}, \code{TRUE} if the null hypothesis is not rejected), and the
+permutation values (\code{Bootstrap_values}).}
+\item{\verb{$Step3}}{A list containing the results of the test for mean and variance
+equality (Step 3). For both \verb{$Mean} and \verb{$Var}: the test statistic
+(\code{Test_statistic}), the p-values (\code{P_value}), the test decisions
+(\code{Decision}, \code{TRUE} if the null hypothesis is not rejected), and the
+percentile intervals of the permutation distribution at \code{.alpha/2} and
+\code{1 - .alpha/2} (\code{Permutation_interval}, not adjusted for multiple comparisons).}
 \item{\verb{$Information}}{A list of additional information on the test.}
 }
 }
@@ -53,14 +70,32 @@ A named list of class \code{cSEMTestMICOM} containing the following list element
 \lifecycle{stable}
 }
 \details{
-The functions performs the permutation-based test for measurement invariance
+The function performs the permutation-based test for measurement invariance
 of composites across groups proposed by \insertCite{Henseler2016;textual}{cSEM}.
 According to the authors assessing measurement invariance in composite
 models can be assessed by a three-step procedure. The first two steps
 involve an assessment of configural and compositional invariance.
-The third steps involves mean and variance comparisons across groups.
+The third step involves mean and variance comparisons across groups.
 Assessment of configural invariance is qualitative in nature and hence
 not assessed by the \code{\link[=testMICOM]{testMICOM()}} function.
+
+In Step 2, composite scores are computed from the standardized pooled
+indicator data, as the weights refer to standardized indicators. Hence, the
+test statistic is invariant to linear transformations of an indicator that
+are applied identically in all groups. In Step 3, two-sided p-values are
+computed from the equal-tailed permutation distribution, which corresponds
+to the percentile interval used by \insertCite{Henseler2016;textual}{cSEM}.
+
+All p-values are computed with the correction of
+\insertCite{Phipson2010;textual}{cSEM}, i.e., (number of permutation values
+at least as extreme as the observed one + 1) / (number of permutation runs + 1),
+so that they never equal 0.
+
+The significance level(s) are set by \code{.alpha}. For each level, the
+corresponding quantile of the Step 2 permutation distribution, the
+corresponding percentile interval of the Step 3 permutation distributions,
+and the test decisions are returned. \code{.alpha} does not affect the test
+statistics or the p-values.
 
 As \code{\link[=testMICOM]{testMICOM()}} requires at least two groups, \code{.object} must be of
 class \code{cSEMResults_multi}. As of version 0.2.0 of the package, \code{\link[=testMICOM]{testMICOM()}}
@@ -68,11 +103,11 @@ does not support models containing second-order constructs.
 
 It is possible to compare more than two groups, however, multiple-testing
 issues arise in this case. To adjust p-values in this case several p-value
-adjustments are available via the \code{approach_p_adjust} argument.
+adjustments are available via the \code{.approach_p_adjust} argument.
 
 The remaining arguments set the number of permutation runs to conduct
 (\code{.R}), the random number seed (\code{.seed}),
-instructions how inadmissible results are to be handled (\code{handle_inadmissibles}),
+instructions how inadmissible results are to be handled (\code{.handle_inadmissibles}),
 and whether the function should be verbose in a sense that progress is printed
 to the console.
 
