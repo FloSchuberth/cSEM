@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cSEM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1.99999</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,7 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">testMICOM</span><span class="op">(</span></span>
 <span> .object               <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span> .alpha                <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span> .approach_p_adjust    <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span> .handle_inadmissibles <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drop"</span>, <span class="st">"ignore"</span>, <span class="st">"replace"</span><span class="op">)</span>, </span>
 <span> .R                    <span class="op">=</span> <span class="fl">499</span>,</span>
@@ -62,6 +63,11 @@
 
 <dl><dt id="arg--object">.object<a class="anchor" aria-label="anchor" href="#arg--object"></a></dt>
 <dd><p>An R object of class <a href="csem_results.html">cSEMResults</a> resulting from a call to <code><a href="csem.html">csem()</a></code>.</p></dd>
+
+
+<dt id="arg--alpha">.alpha<a class="anchor" aria-label="anchor" href="#arg--alpha"></a></dt>
+<dd><p>An integer or a numeric vector of significance levels.
+Defaults to <code>0.05</code>.</p></dd>
 
 
 <dt id="arg--approach-p-adjust">.approach_p_adjust<a class="anchor" aria-label="anchor" href="#arg--approach-p-adjust"></a></dt>
@@ -101,11 +107,24 @@ to the console? Defaults to <code>TRUE</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A named list of class <code>cSEMTestMICOM</code> containing the following list element:</p><dl><dt><code>$Step2</code></dt>
-<dd><p>A list containing the results of the test for compositional invariance (Step 2).</p></dd>
+    <p>A named list of class <code>cSEMTestMICOM</code> containing the following list elements:</p><dl><dt><code>$Step2</code></dt>
+<dd><p>A list containing the results of the test for compositional
+invariance (Step 2): the test statistic c (<code>Test_statistic</code>), the lower
+<code>.alpha</code>-quantiles of its permutation distribution (<code>Critical_value</code>, one row
+per significance level, not adjusted for multiple comparisons; computed as
+order statistics so that c below the quantile is equivalent to an unadjusted
+p-value of at most <code>.alpha</code>; <code>-Inf</code> if too few permutation runs are available
+to reject at that level), the p-values (<code>P_value</code>), the test decisions
+(<code>Decision</code>, <code>TRUE</code> if the null hypothesis is not rejected), and the
+permutation values (<code>Bootstrap_values</code>).</p></dd>
 
 <dt><code>$Step3</code></dt>
-<dd><p>A list containing the results of the test for mean and variance equality (Step 3).</p></dd>
+<dd><p>A list containing the results of the test for mean and variance
+equality (Step 3). For both <code>$Mean</code> and <code>$Var</code>: the test statistic
+(<code>Test_statistic</code>), the p-values (<code>P_value</code>), the test decisions
+(<code>Decision</code>, <code>TRUE</code> if the null hypothesis is not rejected), and the
+percentile intervals of the permutation distribution at <code>.alpha/2</code> and
+<code>1 - .alpha/2</code> (<code>Permutation_interval</code>, not adjusted for multiple comparisons).</p></dd>
 
 <dt><code>$Information</code></dt>
 <dd><p>A list of additional information on the test.</p></dd>
@@ -114,24 +133,41 @@ to the console? Defaults to <code>TRUE</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The functions performs the permutation-based test for measurement invariance
+    <p>The function performs the permutation-based test for measurement invariance
 of composites across groups proposed by Henseler et al. (2016)
 .
 According to the authors assessing measurement invariance in composite
 models can be assessed by a three-step procedure. The first two steps
 involve an assessment of configural and compositional invariance.
-The third steps involves mean and variance comparisons across groups.
+The third step involves mean and variance comparisons across groups.
 Assessment of configural invariance is qualitative in nature and hence
 not assessed by the <code>testMICOM()</code> function.</p>
+<p>In Step 2, composite scores are computed from the standardized pooled
+indicator data, as the weights refer to standardized indicators. Hence, the
+test statistic is invariant to linear transformations of an indicator that
+are applied identically in all groups. In Step 3, two-sided p-values are
+computed from the equal-tailed permutation distribution, which corresponds
+to the percentile interval used by Henseler et al. (2016)
+.</p>
+<p>All p-values are computed with the correction of
+Phipson and Smyth (2010)
+, i.e., (number of permutation values
+at least as extreme as the observed one + 1) / (number of permutation runs + 1),
+so that they never equal 0.</p>
+<p>The significance level(s) are set by <code>.alpha</code>. For each level, the
+corresponding quantile of the Step 2 permutation distribution, the
+corresponding percentile interval of the Step 3 permutation distributions,
+and the test decisions are returned. <code>.alpha</code> does not affect the test
+statistics or the p-values.</p>
 <p>As <code>testMICOM()</code> requires at least two groups, <code>.object</code> must be of
 class <code>cSEMResults_multi</code>. As of version 0.2.0 of the package, <code>testMICOM()</code>
 does not support models containing second-order constructs.</p>
 <p>It is possible to compare more than two groups, however, multiple-testing
 issues arise in this case. To adjust p-values in this case several p-value
-adjustments are available via the <code>approach_p_adjust</code> argument.</p>
+adjustments are available via the <code>.approach_p_adjust</code> argument.</p>
 <p>The remaining arguments set the number of permutation runs to conduct
 (<code>.R</code>), the random number seed (<code>.seed</code>),
-instructions how inadmissible results are to be handled (<code>handle_inadmissibles</code>),
+instructions how inadmissible results are to be handled (<code>.handle_inadmissibles</code>),
 and whether the function should be verbose in a sense that progress is printed
 to the console.</p>
 <p>The number of permutation runs defaults to <code>args_default()$.R</code> for
@@ -146,6 +182,10 @@ sufficiently reliable.</p>
 “Testing Measurement Invariance of Composites Using Partial Least Squares.”
 <em>International Marketing Review</em>, <b>33</b>(3), 405–431.
 <a href="https://doi.org/10.1108/imr-09-2014-0304" class="external-link">doi:10.1108/imr-09-2014-0304</a>
+.<br><br> Phipson B, Smyth GK (2010).
+“Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn.”
+<em>Statistical Applications in Genetics and Molecular Biology</em>, <b>9</b>(1).
+<a href="https://doi.org/10.2202/1544-6115.1585" class="external-link">doi:10.2202/1544-6115.1585</a>
 .</p>
     </div>
     <div class="section level2">

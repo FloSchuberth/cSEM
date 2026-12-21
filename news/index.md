@@ -1,6 +1,59 @@
 # Changelog
 
-## \<Development version: cSEM 0.7.1.9999
+## cSEM 0.7.1.9000 (development version)
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  now stops if categorical indicators are involved, i.e., if polychoric
+  or polyserial correlations are used (e.g., OrdPLS). The weights then
+  refer to the latent response variables underlying the categorical
+  indicators, so composite scores based on the observed indicators are
+  not meaningful.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  now checks `.R` and `.approach_p_adjust` before the permutation runs
+  start.
+
+- Fix bug in
+  [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  the Step 2 composite scores are now computed from the standardized
+  pooled indicators. Previously, the test statistic c and its p-value
+  depended on the units of the indicators, although the weights did not.
+  Results change for data that are not standardized. Thanks to
+  bashar-al-aghao for reporting this issue.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  p-values are now computed with the correction of Phipson and Smyth
+  (2010), as in
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md),
+  so they never equal 0. Step 3 p-values are computed from the
+  equal-tailed permutation distribution, which corresponds to the
+  percentile interval used by Henseler et al. (2016). P-values therefore
+  differ slightly from previous versions.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  regains an `.alpha` argument (default 0.05) to set the significance
+  level(s). It had been removed in cSEM 0.3.0
+  ([\#393](https://github.com/FloSchuberth/cSEM/issues/393)). `.alpha`
+  does not affect the test statistics or p-values. For each level,
+  [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
+  returns the lower quantile of the Step 2 permutation distribution
+  (`Critical_value`), the Step 3 percentile intervals
+  (`Permutation_interval`), and the test decisions (`Decision`).
+  Quantiles and intervals are computed as order statistics, so they
+  agree with the unadjusted p-values. The print method shows the
+  quantiles.
+
+- Fix bug in
+  [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  with three or more groups, Step 3 results could be printed under the
+  wrong group pair, and with ten or more groups Step 2 p-values could be
+  assigned to the wrong pair.
+
+- [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md):
+  `.R` larger than 10,000 no longer causes an error. A warning is issued
+  when more than two groups are compared without p-value adjustment and
+  when the pooled estimation in Step 3 is inadmissible. An informative
+  error is returned if all permutation runs are inadmissible.
 
 ## cSEM 0.7.1
 
@@ -13,8 +66,8 @@ CRAN release: 2026-09-08
 - Fix issue with setting a seed in non-interactive session. Thanks to
   Kjell S. Slupphaug and Jason Berger for their contribution.
 
-- Fix bug in PLS-PM estimation of non-linear models involing
-  second-order constructs. Thanks Thanks to Kjell S. Slupphaug for this
+- Fix bug in PLS-PM estimation of non-linear models involving
+  second-order constructs. Thanks to Kjell S. Slupphaug for this
   contribution.
 
 - Fix smaller issue in the print function for

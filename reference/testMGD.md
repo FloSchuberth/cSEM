@@ -190,7 +190,7 @@ following columns is returned.
 - `alpha%`:
 
   The test decision for a given "alpha" level. If `TRUE` the null
-  hypotheses was rejected; if FALSE it was not rejected.
+  hypothesis is not rejected; if `FALSE` it is rejected.
 
 - `p-value_correction`:
 
