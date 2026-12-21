@@ -1,5 +1,3 @@
-source("test-main.R")
-
 ## reverseSign() ---------------------------------------------------------------
 test_that("reverseSign() returns all estimates if no sign differs", {
   expect_equal(cSEM:::reverseSign(res_single_linear, summarize(res_single_linear)),

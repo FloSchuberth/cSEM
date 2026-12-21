@@ -1,4 +1,3 @@
-
 ## Linear
 model_linear <- "
 # Structural model
@@ -87,7 +86,7 @@ assess(res,
             )
 
 ### Test assess for other classes ----------------------------------------------
-source("test-main.R")
+# source("test-main.R")
 
 test_that("assess() works for list of data", {
   expect_equal(class(assess(res_multi_linear)), "list")  
