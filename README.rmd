@@ -29,7 +29,26 @@ procedures (e.g., verify admissibility of the estimates, assess the
 model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
-## News (2026-08-24):
+## News (2026-12-21):
+- Revision of `testMICOM()`. Results can differ from cSEM 0.7.1:
+
+  - Fix: the Step 2 composite scores are now computed from the standardized pooled 
+    indicators. Previously, the test statistic and its p-value depended on the units 
+    of the indicators. Thanks to bashar-al-aghao for reporting this issue.
+    
+  - P-values are now computed with the correction of Phipson and Smyth (2010), as in 
+    `testMGD()`, so they never equal 0. Step 3 p-values are based on the equal-tailed 
+    permutation distribution, in line with Henseler et al. (2016).
+    
+  - New argument `.alpha` to set the significance level(s). For each level, 
+    `testMICOM()` returns the quantile of the Step 2 permutation distribution, the 
+    Step 3 percentile intervals, and the test decisions.
+    
+  - Fix: with three or more groups, results could be reported under the wrong group 
+    pair.
+    
+  - Additional warnings (more than two groups without p-value adjustment, inadmissible 
+    pooled estimation in Step 3), and `.R` larger than 10,000 is now possible.
 
 - Release of cSEM version 0.7.1.
 
