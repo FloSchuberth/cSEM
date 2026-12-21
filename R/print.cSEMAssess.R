@@ -176,7 +176,7 @@ print.cSEMAssess <- function(x, ...) {
       cat2(col_align("\n\tRMS_theta", 17), "= ", x$RMS_theta)
     }
     if(any(names(x) == "RMS_theta_mi")) {
-      cat2(col_align("\n\tRMS_theta_mi", 17), "= ", x$RMS_theta)
+      cat2(col_align("\n\tRMS_theta_mi", 17), "= ", x$RMS_theta_mi)
     }
     if(any(names(x) == "SRMR")) {
       cat2(col_align("\n\tSRMR", 17), "= ", x$SRMR)

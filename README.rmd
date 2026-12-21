@@ -30,6 +30,8 @@ model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
 ## News (2026-12-21):
+- Fix: `print.assess()` prints now RMS_theta_mi correctly. 
+
 - Fix: `.sign_change_option = "individual"` in `csem()` and `resamplecSEMResults()` 
   failed as soon as a sign flipped (for second-order models in every resample), and 
   total and indirect effects were flipped according to the weights.

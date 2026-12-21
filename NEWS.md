@@ -1,5 +1,7 @@
 # cSEM 0.7.1.9000 (development version)
 
+-Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 
   instead of the resampled estimates, so resampling failed with an error as soon 
