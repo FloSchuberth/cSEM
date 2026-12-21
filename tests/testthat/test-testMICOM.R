@@ -199,6 +199,14 @@ test_that("testMICOM() rejects invalid .alpha", {
   expect_error(testMICOM(res_3, .alpha = NA,  .R = 2, .verbose = FALSE))
 })
 
+test_that("testMICOM() rejects invalid .R and .approach_p_adjust", {
+  expect_error(testMICOM(res_3, .R = 0,        .verbose = FALSE), "positive integer")
+  expect_error(testMICOM(res_3, .R = 1.5,      .verbose = FALSE), "positive integer")
+  expect_error(testMICOM(res_3, .R = NA_real_, .verbose = FALSE), "positive integer")
+  expect_error(testMICOM(res_3, .R = 2, .approach_p_adjust = "bonferoni", 
+                         .verbose = FALSE), "Unknown p-value adjustment")
+})
+
 ## 4. Print method -------------------------------------------------------------
 test_that("print.cSEMTestMICOM() shows the Step 2 quantile and the Step 3 note", {
   expect_output(print(out_3), "5% quantile")
@@ -265,4 +273,31 @@ test_that("testMICOM() gives identical results for a list-built and an ordered .
                  tolerance = 1e-8,
                  label = paste(el, collapse = "$"))
   }
+})
+
+
+## 6. Ordinal indicators -------------------------------------------------------
+# The permutation runs and the pooled estimation in Step 3 must keep the level 
+# order of factor indicators. Previously, as.matrix() turned factors into 
+# characters, which processData() converted back into factors with 
+# alphabetically sorted levels (e.g., "(-1.25,0]" before "(-Inf,-1.25]").
+
+test_that("testMICOM() keeps the level order of ordinal indicators", {
+  d_ord  <- dat_OrdPLS_all_ordinal   # from test-main.R, factors created by cut()
+  dl_ord <- split(d_ord, rep(c("A", "B"), length.out = nrow(d_ord)))
+  out    <- testMICOM(csem(dl_ord, model_composite), .R = 5, .seed = 1,
+                      .handle_inadmissibles = "replace", .verbose = FALSE)
+  
+  # Step 3 statistics must equal those from a pooled estimation with the original coding
+  est <- csem(do.call(rbind, dl_ord), model_composite)
+  H   <- est$Estimates$Construct_scores
+  g   <- rep(names(dl_ord), times = sapply(dl_ord, nrow))
+  
+  expect_equal(out$Step3$Mean$Test_statistic[["A_B"]],
+               colMeans(H[g == "A", , drop = FALSE]) - colMeans(H[g == "B", , drop = FALSE]),
+               tolerance = 1e-8)
+  expect_equal(out$Step3$Var$Test_statistic[["A_B"]],
+               log(apply(H[g == "A", , drop = FALSE], 2, var)) - 
+                 log(apply(H[g == "B", , drop = FALSE], 2, var)),
+               tolerance = 1e-8)
 })

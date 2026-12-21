@@ -117,6 +117,21 @@ testMICOM <- function(
   .alpha <- sort(unique(.alpha))
   
   
+  # Check number of permutation runs
+  if(!is.numeric(.R) || length(.R) != 1 || is.na(.R) || .R < 1 || .R %% 1 != 0) {
+    stop2(
+      "The following error occured in the `testMICOM()` function:\n",
+      "`.R` must be a positive integer.")
+  }
+  
+  # Check p-value adjustment(s)
+  if(!all(.approach_p_adjust %in% stats::p.adjust.methods)) {
+    stop2(
+      "The following error occured in the `testMICOM()` function:\n",
+      "Unknown p-value adjustment: ", 
+      paste0(setdiff(.approach_p_adjust, stats::p.adjust.methods), collapse = ", "), ".")
+  }
+  
   if(.verbose) {
     cat(rule(center = "Test for measurement invariance based on Henseler et al (2016)",
              line = "bar3"), "\n\n")
@@ -176,7 +191,11 @@ testMICOM <- function(
     
     # Put individual datasets together
     X_pooled <- do.call(rbind, X_list_processed)
-    X <- as.matrix(X_pooled)
+    
+    # Keep a data.frame so that (ordered) factors keep their levels in the 
+    # csem() calls below. as.matrix() would turn factors into characters, which 
+    # processData() converts back into factors with alphabetically sorted levels.
+    X <- X_pooled
     
     # Weights refer to standardized indicators (see foreman()). Hence, the 
     # composite scores for Step 2 are computed from the standardized pooled data.
@@ -252,7 +271,8 @@ testMICOM <- function(
         progress_bar_csem(message = sprintf("Permutation run = %g", counter))
         
         # Permutate data
-        X_temp <- cbind(X, id = sample(id))
+        X_temp    <- X
+        X_temp$id <- sample(id)
         
         # Replace the old dataset by the new permutated dataset
         arguments[[".data"]] <- X_temp

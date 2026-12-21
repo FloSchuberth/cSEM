@@ -1,5 +1,12 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `testMICOM()`: ordinal (factor) indicators lost their level order 
+  in the permutation runs and in the pooled estimation of Step 3, which led to 
+  incorrect polychoric/polyserial correlations.
+
+- `testMICOM()` now checks `.R` and `.approach_p_adjust` before the permutation 
+  runs start.
+
 - Fix bug in `testMICOM()`: the Step 2 composite scores are now computed from the 
   standardized pooled indicators. Previously, the test statistic c and its p-value 
   depended on the units of the indicators, although the weights did not. Results 
