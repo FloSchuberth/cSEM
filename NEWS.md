@@ -1,5 +1,33 @@
 # <Development version: cSEM 0.7.1.9999 
 
+- Fix bug in `testMICOM()`: the Step 2 composite scores are now computed from the 
+  standardized pooled indicators. Previously, the test statistic c and its p-value 
+  depended on the units of the indicators, although the weights did not. Results 
+  change for data that are not standardized. Thanks to bashar-al-aghao for reporting this issue.
+
+- `testMICOM()`: p-values are now computed with the correction of Phipson and 
+  Smyth (2010), as in `testMGD()`, so they never equal 0. Step 3 p-values are 
+  computed from the equal-tailed permutation distribution, which corresponds to 
+  the percentile interval used by Henseler et al. (2016). P-values therefore 
+  differ slightly from previous versions.
+
+- `testMICOM()` regains an `.alpha` argument (default 0.05) to set the significance 
+  level(s). It had been removed in cSEM 0.3.0 (#393). `.alpha` does not affect the 
+  test statistics or p-values. For each level, `testMICOM()` returns the lower 
+  quantile of the Step 2 permutation distribution (`Critical_value`), the Step 3 
+  percentile intervals (`Permutation_interval`), and the test decisions (`Decision`). 
+  Quantiles and intervals are computed as order statistics, so they agree with the 
+  unadjusted p-values. The print method shows the quantiles.
+
+- Fix bug in `testMICOM()`: with three or more groups, Step 3 results could be 
+  printed under the wrong group pair, and with ten or more groups Step 2 p-values 
+  could be assigned to the wrong pair.
+
+- `testMICOM()`: `.R` larger than 10,000 no longer causes an error. A warning is 
+  issued when more than two groups are compared without p-value adjustment and 
+  when the pooled estimation in Step 3 is inadmissible. An informative error is 
+  returned if all permutation runs are inadmissible.
+
 #  cSEM 0.7.1
 
 - Fix bug in calculating the moments used to estimate non-linear models. 
@@ -8,7 +36,7 @@
 
 - Fix issue with setting a seed in non-interactive session. Thanks to Kjell S. Slupphaug and Jason Berger for their contribution.   
 
-- Fix bug in PLS-PM estimation of non-linear models involing second-order constructs. Thanks Thanks to Kjell S. Slupphaug for this contribution.  
+- Fix bug in PLS-PM estimation of non-linear models involving second-order constructs. Thanks to Kjell S. Slupphaug for this contribution.  
 
 - Fix smaller issue in the print function for `assess()`.
 
