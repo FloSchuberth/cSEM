@@ -1,8 +1,9 @@
 # cSEM 0.7.1.9000 (development version)
 
-- Fix bug in `testMICOM()`: ordinal (factor) indicators lost their level order 
-  in the permutation runs and in the pooled estimation of Step 3, which led to 
-  incorrect polychoric/polyserial correlations.
+- `testMICOM()` now stops if categorical indicators are involved, i.e., if 
+  polychoric or polyserial correlations are used (e.g., OrdPLS). The weights then 
+  refer to the latent response variables underlying the categorical indicators, 
+  so composite scores based on the observed indicators are not meaningful.
 
 - `testMICOM()` now checks `.R` and `.approach_p_adjust` before the permutation 
   runs start.

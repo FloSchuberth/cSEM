@@ -277,27 +277,15 @@ test_that("testMICOM() gives identical results for a list-built and an ordered .
 
 
 ## 6. Ordinal indicators -------------------------------------------------------
-# The permutation runs and the pooled estimation in Step 3 must keep the level 
-# order of factor indicators. Previously, as.matrix() turned factors into 
-# characters, which processData() converted back into factors with 
-# alphabetically sorted levels (e.g., "(-1.25,0]" before "(-Inf,-1.25]").
-
-test_that("testMICOM() keeps the level order of ordinal indicators", {
-  d_ord  <- dat_OrdPLS_all_ordinal   # from test-main.R, factors created by cut()
+test_that("testMICOM() stops for models with categorical indicators (OrdPLS)", {
+  d_ord  <- dat_OrdPLS_all_ordinal
   dl_ord <- split(d_ord, rep(c("A", "B"), length.out = nrow(d_ord)))
-  out    <- testMICOM(csem(dl_ord, model_composite), .R = 5, .seed = 1,
-                      .handle_inadmissibles = "replace", .verbose = FALSE)
+  expect_error(testMICOM(csem(dl_ord, model_composite), .R = 2, .verbose = FALSE),
+               "not applicable if polychoric or polyserial")
   
-  # Step 3 statistics must equal those from a pooled estimation with the original coding
-  est <- csem(do.call(rbind, dl_ord), model_composite)
-  H   <- est$Estimates$Construct_scores
-  g   <- rep(names(dl_ord), times = sapply(dl_ord, nrow))
-  
-  expect_equal(out$Step3$Mean$Test_statistic[["A_B"]],
-               colMeans(H[g == "A", , drop = FALSE]) - colMeans(H[g == "B", , drop = FALSE]),
-               tolerance = 1e-8)
-  expect_equal(out$Step3$Var$Test_statistic[["A_B"]],
-               log(apply(H[g == "A", , drop = FALSE], 2, var)) - 
-                 log(apply(H[g == "B", , drop = FALSE], 2, var)),
-               tolerance = 1e-8)
+  # mixed ordinal and continuous indicators (polyserial)
+  d_mix  <- dat_OrdPLS_ordinal_continuous
+  dl_mix <- split(d_mix, rep(c("A", "B"), length.out = nrow(d_mix)))
+  expect_error(testMICOM(csem(dl_mix, model_composite), .R = 2, .verbose = FALSE),
+               "not applicable if polychoric or polyserial")
 })

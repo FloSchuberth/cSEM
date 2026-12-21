@@ -31,7 +31,11 @@
 #' 
 #' As [testMICOM()] requires at least two groups, `.object` must be of 
 #' class `cSEMResults_multi`. As of version 0.2.0 of the package, [testMICOM()] 
-#' does not support models containing second-order constructs.
+#' does not support models containing second-order constructs. [testMICOM()] is 
+#' not applicable if categorical indicators are involved, i.e., 
+#' if polychoric or polyserial correlations are used (e.g., OrdPLS), as the 
+#' weights then refer to the latent response variables underlying the 
+#' categorical indicators.
 #'  
 #' It is possible to compare more than two groups, however, multiple-testing 
 #' issues arise in this case. To adjust p-values in this case several p-value 
@@ -152,12 +156,25 @@ testMICOM <- function(
       )
     } 
     
+    # MICOM is not applicable if categorical indicators are involved (e.g., OrdPLS)
+    cor_types <- unique(unlist(lapply(.object, function(x) {
+      x$Information$Type_of_indicator_correlation
+    })))
+    if(any(tolower(cor_types) %in% c("polychoric", "polyserial"))) {
+      stop2(
+        "The following error occured in the `testMICOM()` function:\n",
+        "`testMICOM()` is not applicable if polychoric or polyserial correlations are used\n",
+        "(e.g., OrdPLS). The weights refer to the latent response variables underlying\n",
+        "the categorical indicators, not to the observed indicators.")
+    }
+    
     if(sum(unlist(verify(.object))) != 0) {
       stop2(
         "The following error occured in the `testMICOM()` function:\n",
         "Initial estimation results for at least one group are inadmissible.\n", 
         "See `verify(.object)` for details.")
     }
+    
     
     if(.verbose & all(.object[[1]]$Information$Model$construct_type == "Common factor")) {
       warning2(
@@ -192,9 +209,7 @@ testMICOM <- function(
     # Put individual datasets together
     X_pooled <- do.call(rbind, X_list_processed)
     
-    # Keep a data.frame so that (ordered) factors keep their levels in the 
-    # csem() calls below. as.matrix() would turn factors into characters, which 
-    # processData() converts back into factors with alphabetically sorted levels.
+    # Keep a data.frame (as.matrix() would turn factor columns into characters).
     X <- X_pooled
     
     # Weights refer to standardized indicators (see foreman()). Hence, the 
