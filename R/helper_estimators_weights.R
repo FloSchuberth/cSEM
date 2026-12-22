@@ -186,7 +186,7 @@ calculateOuterWeightsPLS <- function(
     } else if(.modes[block] == "modeB") {
       ## Mode B - Regression of each proxy on all its indicator
       # W_j = S_jj^{-1} %*% Cov(eta_j, X_j)
-      W[block, indicators] <- solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block, indicators, drop = FALSE]
+      W[block, indicators] <- solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block, indicators]
       
     } else if(.modes[block] == "modeBNNLS"){
       ## Mode BNNLS - Regression of each proxy on its indicators using non-negative LS
@@ -203,8 +203,7 @@ calculateOuterWeightsPLS <- function(
     } else if(.modes[block] == "PCA"){
       ## PCA - Weights to create the first principal component are used  (= the first eigenvector of
       ##       of S_jj).
-      temp <- psych::principal(r = .S[indicators, indicators, drop = FALSE], nfactors = 1)
-      W[block, indicators] <- c(temp$weights)
+      W[block, indicators] <- calculateWeightsPCABlock(.S[indicators, indicators, drop = FALSE])
       
     } 
     # Set weights of single-indicator constructs to 1 (in order to avoid floating
@@ -267,6 +266,29 @@ checkConvergence <- function(
                 .W_new[.W_new != 0])) < .tolerance
     }
   )
+}
+
+#' Internal: PCA weights
+#' 
+#' Weights of the first principal component of a block
+#'
+#' @usage calculateWeightsPCABlock(
+#'    .S = args_default()$.S 
+#'    )
+#'
+#' @inheritParams csem_arguments
+#'
+#' @return A numeric vector of weights for the indicators of the block, scaled such that the composite has unit variance.
+#' @keywords internal
+
+calculateWeightsPCABlock <- function(
+    .S = args_default()$.S 
+    ) {
+  e <- eigen(.S, symmetric = TRUE)
+  w <- e$vectors[, 1] / sqrt(e$values[1])
+  # Eigenvector signs are arbitrary, so fix them deterministically
+  if(sum(w) < 0) w <- -w
+  w
 }
 
 #' Internal: Scale weights
