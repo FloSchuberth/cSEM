@@ -1054,9 +1054,7 @@ c4   =~ c1 + c2 + c3
 "
 
 res_2stage <- csem(dgp_2ndorder_cf_of_c, model, .approach_2ndorder = "2stage")
-#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 res_mixed  <- csem(dgp_2ndorder_cf_of_c, model, .approach_2ndorder = "mixed")
-#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 
 # The standard repeated indicators approach is done by 1.) respecifying the model
 # and 2.) adding the repeated indicators to the data set
@@ -1089,9 +1087,193 @@ colnames(data_RI) <- coln
 
 # Estimate
 res_RI <- csem(data_RI, model_RI)
-#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 summarize(res_RI)
-#> Error: object 'res_RI' not found
+#> ________________________________________________________________________________
+#> ----------------------------------- Overview -----------------------------------
+#> 
+#>  General information:
+#>  ------------------------
+#>  Estimation status                  = Not ok!
+#>  Number of observations             = 500
+#>  Weight estimator                   = PLS-PM
+#>  Inner weighting scheme             = "path"
+#>  Type of indicator correlation      = Pearson
+#>  Path model estimator               = OLS
+#>  Second-order approach              = NA
+#>  Type of path model                 = Linear
+#>  Disattenuated                      = Yes (PLSc)
+#> 
+#>  Construct details:
+#>  ------------------
+#>  Name  Modeled as     Order         Mode      
+#> 
+#>  eta1  Common factor  First order   "modeA"   
+#>  c1    Composite      First order   "modeB"   
+#>  c2    Composite      First order   "modeB"   
+#>  c3    Composite      First order   "modeB"   
+#>  c4    Common factor  First order   "modeA"   
+#>  eta2  Common factor  First order   "modeA"   
+#> 
+#> ----------------------------------- Estimates ----------------------------------
+#> 
+#> Estimated path coefficients:
+#> ============================
+#>   Path           Estimate  Std. error   t-stat.   p-value
+#>   c4 ~ eta1        0.0029          NA        NA        NA
+#>   c4 ~ c1          0.2333          NA        NA        NA
+#>   c4 ~ c2          0.4381          NA        NA        NA
+#>   c4 ~ c3          0.5448          NA        NA        NA
+#>   eta2 ~ eta1      0.0345          NA        NA        NA
+#>   eta2 ~ c4        0.5128          NA        NA        NA
+#> 
+#> Estimated loadings:
+#> ===================
+#>   Loading           Estimate  Std. error   t-stat.   p-value
+#>   eta1 =~ y41         0.9416          NA        NA        NA
+#>   eta1 =~ y42         0.7374          NA        NA        NA
+#>   eta1 =~ y43         0.5285          NA        NA        NA
+#>   c1 =~ y11           0.8999          NA        NA        NA
+#>   c1 =~ y12           0.7204          NA        NA        NA
+#>   c2 =~ y21           0.8041          NA        NA        NA
+#>   c2 =~ y22           0.7090          NA        NA        NA
+#>   c2 =~ y23           0.6563          NA        NA        NA
+#>   c2 =~ y24           0.6739          NA        NA        NA
+#>   c3 =~ y31           0.5380          NA        NA        NA
+#>   c3 =~ y32           0.6091          NA        NA        NA
+#>   c3 =~ y33           0.6759          NA        NA        NA
+#>   c3 =~ y34           0.4268          NA        NA        NA
+#>   c3 =~ y35           0.3482          NA        NA        NA
+#>   c3 =~ y36           0.6089          NA        NA        NA
+#>   c3 =~ y37           0.4549          NA        NA        NA
+#>   c3 =~ y38           0.6092          NA        NA        NA
+#>   c4 =~ y11_temp      0.6249          NA        NA        NA
+#>   c4 =~ y12_temp      0.4750          NA        NA        NA
+#>   c4 =~ y21_temp      0.6808          NA        NA        NA
+#>   c4 =~ y22_temp      0.5885          NA        NA        NA
+#>   c4 =~ y23_temp      0.5291          NA        NA        NA
+#>   c4 =~ y24_temp      0.5771          NA        NA        NA
+#>   c4 =~ y31_temp      0.4817          NA        NA        NA
+#>   c4 =~ y32_temp      0.5415          NA        NA        NA
+#>   c4 =~ y33_temp      0.5586          NA        NA        NA
+#>   c4 =~ y34_temp      0.3624          NA        NA        NA
+#>   c4 =~ y35_temp      0.3157          NA        NA        NA
+#>   c4 =~ y36_temp      0.5154          NA        NA        NA
+#>   c4 =~ y37_temp      0.4129          NA        NA        NA
+#>   c4 =~ y38_temp      0.5111          NA        NA        NA
+#>   eta2 =~ y51         0.7991          NA        NA        NA
+#>   eta2 =~ y52         0.8477          NA        NA        NA
+#>   eta2 =~ y53         0.7304          NA        NA        NA
+#> 
+#> Estimated weights:
+#> ==================
+#>   Weight            Estimate  Std. error   t-stat.   p-value
+#>   eta1 <~ y41         0.5052          NA        NA        NA
+#>   eta1 <~ y42         0.3957          NA        NA        NA
+#>   eta1 <~ y43         0.2836          NA        NA        NA
+#>   c1 <~ y11           0.7392          NA        NA        NA
+#>   c1 <~ y12           0.4648          NA        NA        NA
+#>   c2 <~ y21           0.4487          NA        NA        NA
+#>   c2 <~ y22           0.3168          NA        NA        NA
+#>   c2 <~ y23           0.2773          NA        NA        NA
+#>   c2 <~ y24           0.3452          NA        NA        NA
+#>   c3 <~ y31           0.2758          NA        NA        NA
+#>   c3 <~ y32           0.2653          NA        NA        NA
+#>   c3 <~ y33           0.2202          NA        NA        NA
+#>   c3 <~ y34           0.1587          NA        NA        NA
+#>   c3 <~ y35           0.1682          NA        NA        NA
+#>   c3 <~ y36           0.2495          NA        NA        NA
+#>   c3 <~ y37           0.2784          NA        NA        NA
+#>   c3 <~ y38           0.2238          NA        NA        NA
+#>   c4 <~ y11_temp      0.1510          NA        NA        NA
+#>   c4 <~ y12_temp      0.1148          NA        NA        NA
+#>   c4 <~ y21_temp      0.1645          NA        NA        NA
+#>   c4 <~ y22_temp      0.1422          NA        NA        NA
+#>   c4 <~ y23_temp      0.1279          NA        NA        NA
+#>   c4 <~ y24_temp      0.1395          NA        NA        NA
+#>   c4 <~ y31_temp      0.1164          NA        NA        NA
+#>   c4 <~ y32_temp      0.1309          NA        NA        NA
+#>   c4 <~ y33_temp      0.1350          NA        NA        NA
+#>   c4 <~ y34_temp      0.0876          NA        NA        NA
+#>   c4 <~ y35_temp      0.0763          NA        NA        NA
+#>   c4 <~ y36_temp      0.1246          NA        NA        NA
+#>   c4 <~ y37_temp      0.0998          NA        NA        NA
+#>   c4 <~ y38_temp      0.1235          NA        NA        NA
+#>   eta2 <~ y51         0.3873          NA        NA        NA
+#>   eta2 <~ y52         0.4109          NA        NA        NA
+#>   eta2 <~ y53         0.3540          NA        NA        NA
+#> 
+#> Estimated construct correlations:
+#> =================================
+#>   Correlation    Estimate  Std. error   t-stat.   p-value
+#>   eta1 ~~ c1       0.2882          NA        NA        NA
+#>   eta1 ~~ c2       0.2527          NA        NA        NA
+#>   eta1 ~~ c3       0.2871          NA        NA        NA
+#>   c1 ~~ c2         0.5772          NA        NA        NA
+#>   c1 ~~ c3         0.6242          NA        NA        NA
+#>   c2 ~~ c3         0.7480          NA        NA        NA
+#> 
+#> Estimated indicator correlations:
+#> =================================
+#>   Correlation    Estimate  Std. error   t-stat.   p-value
+#>   y11 ~~ y12       0.3459          NA        NA        NA
+#>   y21 ~~ y22       0.4341          NA        NA        NA
+#>   y21 ~~ y23       0.3805          NA        NA        NA
+#>   y21 ~~ y24       0.3255          NA        NA        NA
+#>   y22 ~~ y23       0.3260          NA        NA        NA
+#>   y22 ~~ y24       0.3102          NA        NA        NA
+#>   y23 ~~ y24       0.3043          NA        NA        NA
+#>   y31 ~~ y32       0.1558          NA        NA        NA
+#>   y31 ~~ y33       0.2728          NA        NA        NA
+#>   y31 ~~ y34      -0.1472          NA        NA        NA
+#>   y31 ~~ y35       0.1617          NA        NA        NA
+#>   y31 ~~ y36       0.3372          NA        NA        NA
+#>   y31 ~~ y37       0.0961          NA        NA        NA
+#>   y31 ~~ y38       0.2059          NA        NA        NA
+#>   y32 ~~ y33       0.2355          NA        NA        NA
+#>   y32 ~~ y34       0.4146          NA        NA        NA
+#>   y32 ~~ y35       0.2228          NA        NA        NA
+#>   y32 ~~ y36       0.2184          NA        NA        NA
+#>   y32 ~~ y37       0.2684          NA        NA        NA
+#>   y32 ~~ y38       0.0736          NA        NA        NA
+#>   y33 ~~ y34       0.2908          NA        NA        NA
+#>   y33 ~~ y35      -0.0586          NA        NA        NA
+#>   y33 ~~ y36       0.3445          NA        NA        NA
+#>   y33 ~~ y37       0.2018          NA        NA        NA
+#>   y33 ~~ y38       0.6233          NA        NA        NA
+#>   y34 ~~ y35       0.1723          NA        NA        NA
+#>   y34 ~~ y36       0.1704          NA        NA        NA
+#>   y34 ~~ y37       0.0729          NA        NA        NA
+#>   y34 ~~ y38       0.1916          NA        NA        NA
+#>   y35 ~~ y36       0.1125          NA        NA        NA
+#>   y35 ~~ y37      -0.1425          NA        NA        NA
+#>   y35 ~~ y38       0.3285          NA        NA        NA
+#>   y36 ~~ y37       0.1102          NA        NA        NA
+#>   y36 ~~ y38       0.2499          NA        NA        NA
+#>   y37 ~~ y38       0.0858          NA        NA        NA
+#> 
+#> ------------------------------------ Effects -----------------------------------
+#> 
+#> Estimated total effects:
+#> ========================
+#>   Total effect    Estimate  Std. error   t-stat.   p-value
+#>   c4 ~ eta1         0.0029          NA        NA        NA
+#>   c4 ~ c1           0.2333          NA        NA        NA
+#>   c4 ~ c2           0.4381          NA        NA        NA
+#>   c4 ~ c3           0.5448          NA        NA        NA
+#>   eta2 ~ eta1       0.0359          NA        NA        NA
+#>   eta2 ~ c1         0.1197          NA        NA        NA
+#>   eta2 ~ c2         0.2247          NA        NA        NA
+#>   eta2 ~ c3         0.2794          NA        NA        NA
+#>   eta2 ~ c4         0.5128          NA        NA        NA
+#> 
+#> Estimated indirect effects:
+#> ===========================
+#>   Indirect effect    Estimate  Std. error   t-stat.   p-value
+#>   eta2 ~ eta1          0.0015          NA        NA        NA
+#>   eta2 ~ c1            0.1197          NA        NA        NA
+#>   eta2 ~ c2            0.2247          NA        NA        NA
+#>   eta2 ~ c3            0.2794          NA        NA        NA
+#> ________________________________________________________________________________
 
 ### Multigroup analysis -----------------------------------------------------
 
@@ -1188,17 +1370,16 @@ res <- csem(threecommonfactors, model, .PLS_weight_scheme_inner = "factorial",
 # By default, concepts modeled as common factors uses PLS Mode A weights.
 modes <- list("eta1" = "unit", "eta2" = "modeB", "eta3" = "unit")
 res   <- csem(threecommonfactors, model, .PLS_modes = modes)
-#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 summarize(res) 
 #> ________________________________________________________________________________
 #> ----------------------------------- Overview -----------------------------------
 #> 
 #>  General information:
 #>  ------------------------
-#>  Estimation status                  = Ok
+#>  Estimation status                  = Not ok!
 #>  Number of observations             = 500
 #>  Weight estimator                   = PLS-PM
-#>  Inner weighting scheme             = "factorial"
+#>  Inner weighting scheme             = "path"
 #>  Type of indicator correlation      = Pearson
 #>  Path model estimator               = OLS
 #>  Second-order approach              = NA
@@ -1209,57 +1390,57 @@ summarize(res)
 #>  ------------------
 #>  Name  Modeled as     Order         Mode      
 #> 
-#>  eta1  Common factor  First order   "modeA"   
-#>  eta2  Common factor  First order   "modeA"   
-#>  eta3  Common factor  First order   "modeA"   
+#>  eta1  Common factor  First order   "unit"    
+#>  eta2  Common factor  First order   "modeB"   
+#>  eta3  Common factor  First order   "unit"    
 #> 
 #> ----------------------------------- Estimates ----------------------------------
 #> 
 #> Estimated path coefficients:
 #> ============================
 #>   Path           Estimate  Std. error   t-stat.   p-value
-#>   eta2 ~ eta1      0.6713          NA        NA        NA
-#>   eta3 ~ eta1      0.4585          NA        NA        NA
-#>   eta3 ~ eta2      0.3052          NA        NA        NA
+#>   eta2 ~ eta1      0.5700          NA        NA        NA
+#>   eta3 ~ eta1      0.2869          NA        NA        NA
+#>   eta3 ~ eta2      0.3840          NA        NA        NA
 #> 
 #> Estimated loadings:
 #> ===================
 #>   Loading        Estimate  Std. error   t-stat.   p-value
-#>   eta1 =~ y11      0.6631          NA        NA        NA
-#>   eta1 =~ y12      0.6493          NA        NA        NA
-#>   eta1 =~ y13      0.7613          NA        NA        NA
-#>   eta2 =~ y21      0.5165          NA        NA        NA
-#>   eta2 =~ y22      0.7554          NA        NA        NA
-#>   eta2 =~ y23      0.7997          NA        NA        NA
-#>   eta3 =~ y31      0.8223          NA        NA        NA
-#>   eta3 =~ y32      0.6573          NA        NA        NA
-#>   eta3 =~ y33      0.7482          NA        NA        NA
+#>   eta1 =~ y11      0.8017          NA        NA        NA
+#>   eta1 =~ y12      0.7907          NA        NA        NA
+#>   eta1 =~ y13      0.8278          NA        NA        NA
+#>   eta2 =~ y21      0.5143          NA        NA        NA
+#>   eta2 =~ y22      0.7570          NA        NA        NA
+#>   eta2 =~ y23      0.7999          NA        NA        NA
+#>   eta3 =~ y31      0.8603          NA        NA        NA
+#>   eta3 =~ y32      0.8216          NA        NA        NA
+#>   eta3 =~ y33      0.8286          NA        NA        NA
 #> 
 #> Estimated weights:
 #> ==================
 #>   Weight         Estimate  Std. error   t-stat.   p-value
-#>   eta1 <~ y11      0.3955          NA        NA        NA
-#>   eta1 <~ y12      0.3873          NA        NA        NA
-#>   eta1 <~ y13      0.4542          NA        NA        NA
-#>   eta2 <~ y21      0.3058          NA        NA        NA
-#>   eta2 <~ y22      0.4473          NA        NA        NA
-#>   eta2 <~ y23      0.4735          NA        NA        NA
-#>   eta3 <~ y31      0.4400          NA        NA        NA
-#>   eta3 <~ y32      0.3517          NA        NA        NA
-#>   eta3 <~ y33      0.4003          NA        NA        NA
+#>   eta1 <~ y11      0.4132          NA        NA        NA
+#>   eta1 <~ y12      0.4132          NA        NA        NA
+#>   eta1 <~ y13      0.4132          NA        NA        NA
+#>   eta2 <~ y21      0.1593          NA        NA        NA
+#>   eta2 <~ y22      0.4538          NA        NA        NA
+#>   eta2 <~ y23      0.5722          NA        NA        NA
+#>   eta3 <~ y31      0.3983          NA        NA        NA
+#>   eta3 <~ y32      0.3983          NA        NA        NA
+#>   eta3 <~ y33      0.3983          NA        NA        NA
 #> 
 #> ------------------------------------ Effects -----------------------------------
 #> 
 #> Estimated total effects:
 #> ========================
 #>   Total effect    Estimate  Std. error   t-stat.   p-value
-#>   eta2 ~ eta1       0.6713          NA        NA        NA
-#>   eta3 ~ eta1       0.6633          NA        NA        NA
-#>   eta3 ~ eta2       0.3052          NA        NA        NA
+#>   eta2 ~ eta1       0.5700          NA        NA        NA
+#>   eta3 ~ eta1       0.5057          NA        NA        NA
+#>   eta3 ~ eta2       0.3840          NA        NA        NA
 #> 
 #> Estimated indirect effects:
 #> ===========================
 #>   Indirect effect    Estimate  Std. error   t-stat.   p-value
-#>   eta3 ~ eta1          0.2049          NA        NA        NA
+#>   eta3 ~ eta1          0.2189          NA        NA        NA
 #> ________________________________________________________________________________
 ```

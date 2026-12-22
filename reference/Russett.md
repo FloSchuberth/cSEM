@@ -107,5 +107,4 @@ out <- csem(.data = Russett, .model = model_Russett,
             .PLS_weight_scheme_inner = 'factorial',
             .tolerance = 1e-06
 )
-#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 ```

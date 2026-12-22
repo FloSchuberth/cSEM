@@ -144,13 +144,35 @@ res <- csem(dat_train,
             .tolerance = 1e-07, 
             .PLS_weight_scheme_inner = "factorial"
 )
-#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 
 # Predict using a user-supplied training data set
 pp <- predict(res, .test_data = dat_test)
-#> Error: object 'res' not found
+#> Warning: The following warning occured in the `predict()` function:
+#> Disattenuation is not applicable to benchmark `lm` and ignored.
 pp
-#> Error: object 'pp' not found
+#> ________________________________________________________________________________
+#> ----------------------------------- Overview -----------------------------------
+#> 
+#>  Number of obs. training            = 100
+#>  Number of obs. test                = 83
+#>  Number of cv folds                 = NA
+#>  Number of repetitions              = 1
+#>  Handle inadmissibles               = stop
+#>  Estimator target                   = 'PLS-PM'
+#>  Estimator benchmark                = 'lm'
+#>  Disattenuation target              = 'FALSE'
+#>  Disattenuation benchmark           = 'FALSE'
+#>  Approach to predict                = 'earliest'
+#> 
+#> ------------------------------ Prediction metrics ------------------------------
+#> 
+#> 
+#>   Name    MAE target  MAE benchmark  RMSE target RMSE benchmark   Q2_predict
+#>   AA0         1.2125         1.1621       1.5575         1.5045       0.4625
+#>   AA1         1.5319         1.5711       1.9005         1.9829       0.2794
+#>   AA2         0.9891         0.9804       1.3993         1.4029       0.4396
+#>   AA3         1.0564         1.0472       1.4434         1.4787       0.3656
+#> ________________________________________________________________________________
 
 ### Compute prediction metrics  ------------------------------------------------
 res2 <- csem(Anime, # whole data set
@@ -160,7 +182,6 @@ res2 <- csem(Anime, # whole data set
             .tolerance = 1e-07, 
             .PLS_weight_scheme_inner = "factorial"
 )
-#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 
 # Predict using 10-fold cross-validation
 if (FALSE) { # \dontrun{
