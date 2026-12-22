@@ -171,7 +171,7 @@ elements:
 
 The predict function implements the procedure introduced by Shmueli et
 al. (2016) in the PLS context known as "PLSPredict" (Shmueli et al.
-2019) including its variants PLScPredcit, OrdPLSpredict and
+2019) including its variants PLScPredict, OrdPLSpredict and
 OrdPLScpredict. It is used to predict the indicator scores of endogenous
 constructs and to evaluate the out-of-sample predictive power of a
 model. For that purpose, the predict function uses k-fold

@@ -83,7 +83,7 @@ groups, etc.).
 - Fix issue with setting a seed in non-interactive session. Thanks to
   Kjell S. Slupphaug and Jason Berger for their contribution.
 
-- Fix bug in PLS-PM estimation of non-linear models involing
+- Fix bug in PLS-PM estimation of non-linear models involving
   second-order constructs. Thanks Thanks to Kjell S. Slupphaug for this
   contribution.
 

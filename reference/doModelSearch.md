@@ -72,7 +72,7 @@ doModelSearch(
 
 ## Value
 
-A list of class `cSEMModelSearch`. The list contains the follwing
+A list of class `cSEMModelSearch`. The list contains the following
 elements:
 
 - `$Information`:

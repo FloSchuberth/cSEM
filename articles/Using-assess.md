@@ -169,7 +169,7 @@ This section provides technical details and relevant formulae. For the
 relevant notation and terminology used in this section, see the
 [Notation](https://floschuberth.github.io/cSEM/articles/Notation.html)
 and the
-[Termionology](https://floschuberth.github.io/cSEM/articles/Terminology.html)
+[Terminology](https://floschuberth.github.io/cSEM/articles/Terminology.html)
 help files.
 
 ### Average Variance Extracted (AVE)
@@ -228,9 +228,9 @@ reduces to $`K`$ and the AVE for a generic construct is:
  AVE = \frac{1}{K}\sum \lambda^2_k = \frac{1}{K}\sum \rho_{x_k, \eta}^2
 ```
 As an important consequence, the AVE is closely tied to the communality.
-**Communality** ($`COM_k`$) is definied as the proportion of variation
-in an indicator that is explained by its common factor. Empirically, it
-is the square of the standardized loading of the $`k`$’th indicator
+**Communality** ($`COM_k`$) is defined as the proportion of variation in
+an indicator that is explained by its common factor. Empirically, it is
+the square of the standardized loading of the $`k`$’th indicator
 ($`\lambda^2_k`$). Since indicators, scores/proxies and subsequently
 loadings are always standardized in **cSEM**, the squared loading is
 simply the squared correlation between the indicator and its related
@@ -629,7 +629,7 @@ help file. Based on the true score framework and using the terminology
 and notation of the
 [Notation](https://floschuberth.github.io/cSEM/articles/Notation.html)
 and
-[Termniology](https://floschuberth.github.io/cSEM/articles/Terminology.html)
+[Terminology](https://floschuberth.github.io/cSEM/articles/Terminology.html)
 help files, reliability of a generic measurement is defined as:
 
 1.  The amount of proxy true score variance, $`Var(\bar\eta)`$, relative
@@ -791,7 +791,7 @@ possible by relying on a paper by Cho (2016) who proposed uniform
 formula-generating methods and a systematic naming conventions for all
 common reliability measures. Naturally, some of the conventional
 terminology is deeply entrenched within the nomenclatura of a particular
-filed (e.g., coefficient alpha alias Cronbach’s alpha in pychometrics)
+filed (e.g., coefficient alpha alias Cronbach’s alpha in psychometrics)
 such that a new, albeit consistent, naming scheme seems superfluous at
 best. However, we belief the merit of a “standardized” naming pattern
 will eventually be helpful to all users as it helps clarify potential

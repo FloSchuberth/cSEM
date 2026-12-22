@@ -139,7 +139,7 @@ The dataset contains 344 observations on the following 41 variables:
 
 - like_1:
 
-  The company is a copany that I can better identify with than other
+  The company is a company that I can better identify with than other
   companies.
 
 - like_2:
