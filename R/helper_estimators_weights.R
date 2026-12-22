@@ -186,7 +186,7 @@ calculateOuterWeightsPLS <- function(
     } else if(.modes[block] == "modeB") {
       ## Mode B - Regression of each proxy on all its indicator
       # W_j = S_jj^{-1} %*% Cov(eta_j, X_j)
-      W[block, indicators] <- solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block, indicators, drop = FALSE]
+      W[block, indicators] <- solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block, indicators]
       
     } else if(.modes[block] == "modeBNNLS"){
       ## Mode BNNLS - Regression of each proxy on its indicators using non-negative LS
@@ -278,7 +278,7 @@ checkConvergence <- function(
 #'
 #' @inheritParams csem_arguments
 #'
-#' @return The (J x K) matrix of PCA weights.
+#' @return A numeric vector of weights for the indicators of the block, scaled such that the composite has unit variance.
 #' @keywords internal
 
 calculateWeightsPCABlock <- function(
