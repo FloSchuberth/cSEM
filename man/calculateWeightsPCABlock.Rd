@@ -12,7 +12,7 @@ calculateWeightsPCABlock(
 \item{.S}{The (K x K) empirical indicator correlation matrix.}
 }
 \value{
-The (J x K) matrix of PCA weights.
+A numeric vector of weights for the indicators of the block, scaled such that the composite has unit variance.
 }
 \description{
 Weights of the first principal component of a block
