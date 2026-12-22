@@ -28,7 +28,7 @@
 #'  .only_structural = FALSE
 #' )
 #'
-#' @return A list of class `cSEMModelSearch`. The list contains the follwing elements:
+#' @return A list of class `cSEMModelSearch`. The list contains the following elements:
 #' \describe{
 #'   \item{`$Information`}{A list of input parameters to `doModelSearch`}
 #'   \item{`$Results`}{A list with elements, `original_fitness`, `best_fitness`, and `best_matrix`}

@@ -175,7 +175,7 @@ the AVE or the congeneric reliability $\rho_C$ inherit inconsistency.
 This section provides technical details and relevant formulae. For the relevant 
 notation and terminology used in this section, see the
 [Notation][Notation] and the
-[Termionology][Terminology] help files.
+[Terminology][Terminology] help files.
 
 ## Average Variance Extracted (AVE) {#ave}
 ### Definition
@@ -222,7 +222,7 @@ If $x_k$ is standardized (i.e., $Var(x_k) = 1$) the denominator reduces to $K$
 and the AVE for a generic construct is:
 $$ AVE = \frac{1}{K}\sum \lambda^2_k = \frac{1}{K}\sum \rho_{x_k, \eta}^2$$
 As an important consequence, the AVE is closely tied to the communality.
-**Communality** ($COM_k$) is definied as the proportion of variation in an indicator 
+**Communality** ($COM_k$) is defined as the proportion of variation in an indicator 
 that is explained by its common factor. Empirically, it is the square of 
 the standardized loading of the $k$'th indicator ($\lambda^2_k$). Since indicators, 
 scores/proxies and subsequently loadings are always standardized in **cSEM**, 
@@ -566,7 +566,7 @@ to compare empirical reliability results to is the well-known [true score][Termi
 which provides the foundation for the measurement model described 
 in the [Notation][Notation] help file. 
 Based on the true score framework and using the terminology and notation of
-the [Notation][Notation] and [Termniology][Terminology] help files, reliability 
+the [Notation][Notation] and [Terminology][Terminology] help files, reliability 
 of a generic measurement is defined as:
 
 1. The amount of proxy true score variance, $Var(\bar\eta)$, relative to the 
@@ -685,7 +685,7 @@ possible by relying on a paper by @Cho2016 who proposed uniform
 formula-generating methods and a systematic naming conventions for all
 common reliability measures. Naturally, some of the conventional terminology 
 is deeply entrenched within the nomenclatura of a particular filed (e.g., coefficient
-alpha alias Cronbach's alpha in pychometrics) such that a new, albeit consistent,
+alpha alias Cronbach's alpha in psychometrics) such that a new, albeit consistent,
 naming scheme seems superfluous at best. However, we belief the merit of a 
 "standardized" naming pattern will eventually be helpful to all users as it
 helps clarify potential misconceptions thus preventing potential misuse, such as

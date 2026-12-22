@@ -47,7 +47,7 @@ The dataset contains 344 observations on the following 41 variables:
 \item{qual_7}{The company is a trustworthy company.}
 \item{qual_8}{I have a lot of respect for the company.}
 \item{qual_global}{Please assess the overall quality of the company’s activities; 0=very low; 7=very high.}
-\item{like_1}{The company is a copany that I can better identify with than other companies.}
+\item{like_1}{The company is a company that I can better identify with than other companies.}
 \item{like_2}{The company is a company that I would regret more not having if it no longer existed than other companies.}
 \item{like_3}{I regard the company as a likeable company.}
 \item{comp_1}{The company is a top competitor in its market.}

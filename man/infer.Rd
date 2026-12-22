@@ -95,7 +95,7 @@ confidence interval. See \insertCite{Hesterberg2015;textual}{cSEM} on page 381.
 Requires resamples of resamples. See \code{\link[=resamplecSEMResults]{resamplecSEMResults()}}.}
 }
 
-By default, all but the studendized t-interval confidence interval and the
+By default, all but the student t-interval confidence interval and the
 bias-corrected and accelerated confidence interval are calculated. The
 reason for excluding these quantities by default are that both require
 an additional resampling step. The former requires

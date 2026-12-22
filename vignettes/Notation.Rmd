@@ -37,7 +37,7 @@ ambivalent - notation and represent both the construct and the latent variable (
 only **a** possible construct) by $\eta$. Let $x_{kj}$ $(k = 1,\dots, K_j)$ be an 
 indicator (observable) belonging to construct $\eta_j$ $(j = 1\dots, J)$ and $w_{kj}$
 be a weight.
-A composite is definied as:
+A composite is defined as:
 $$\hat{\eta}_j = \sum^{K_j}_{k = 1} w_{kj} x_{kj} $$ 
 Again, $\hat{\eta}_j$ may represent a latent variable $\eta_j$ but may also serve
 as composite in its own right in which case we would essentially say that  

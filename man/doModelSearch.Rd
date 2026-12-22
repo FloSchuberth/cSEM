@@ -46,7 +46,7 @@ not be altered!}
 structural model? Ignored if \code{.by_equation == TRUE}. Defaults to \code{TRUE}.}
 }
 \value{
-A list of class \code{cSEMModelSearch}. The list contains the follwing elements:
+A list of class \code{cSEMModelSearch}. The list contains the following elements:
 \describe{
 \item{\verb{$Information}}{A list of input parameters to \code{doModelSearch}}
 \item{\verb{$Results}}{A list with elements, \code{original_fitness}, \code{best_fitness}, and \code{best_matrix}}
