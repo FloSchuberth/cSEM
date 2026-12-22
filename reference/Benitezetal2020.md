@@ -60,4 +60,5 @@ BPP ~ SMC + Ind + FS
 out <- csem(.data = Benitezetal2020, .model = model_Benitez,
             .PLS_weight_scheme_inner = 'factorial',
             .tolerance = 1e-06)
+#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 ```

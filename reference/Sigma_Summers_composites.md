@@ -60,6 +60,7 @@ summers_dat <- MASS::mvrnorm(n = 300, mu = rep(0, 18),
 
 ## Estimate
 res <- csem(.data = summers_dat, .model = model) # inconsistent
+#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 
 ## 
 # 2SLS
@@ -67,4 +68,5 @@ res_2SLS <- csem(.data = summers_dat, .model = model, .approach_paths = "2SLS",
                  .instruments = list(ETA1 = c('XI1', 'XI2', 'XI3', 'XI4'),
                                      ETA2 = c('XI1', 'XI2', 'XI3', 'XI4'))
 )
+#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 ```

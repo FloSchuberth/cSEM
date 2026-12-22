@@ -135,4 +135,5 @@ out <- csem(.data = ITFlex, .model = model_IT_Fex,
            .PLS_weight_scheme_inner = 'factorial',
            .tolerance = 1e-06,
            .PLS_ignore_structural_model = TRUE)
+#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 ```

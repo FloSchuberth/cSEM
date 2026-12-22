@@ -72,4 +72,5 @@ BR~ PR + IM + DI + AD + DL
 out <- csem(.data = Yooetal2000, .model = model_HOC,
             .PLS_weight_scheme_inner = 'factorial',
             .tolerance = 1e-06)
+#> Error in solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block,     indicators, drop = FALSE]: non-conformable arguments
 ```
