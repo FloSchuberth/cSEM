@@ -30,6 +30,10 @@ model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
 ## News (2026-12-21):
+- Fix: PCA weights (`.approach_weights = "PCA"` or mode `"PCA"` in `.PLS_modes`) 
+  failed for constructs with a single indicator. Thanks to stolucc for 
+  reporting this issue.
+
 - Fix: `print.assess()` prints now RMS_theta_mi correctly. 
 
 - Fix: `.sign_change_option = "individual"` in `csem()` and `resamplecSEMResults()` 

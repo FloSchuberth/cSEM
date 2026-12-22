@@ -1,5 +1,15 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `csem()`: PCA weights, i.e., `.approach_weights = "PCA"` or `"PCA"` 
+  as a mode in `.PLS_modes`, failed with an error if a construct had a single 
+  indicator, because `psych::principal()` does not accept a 1 x 1 correlation 
+  matrix. PCA weights are now computed directly from the eigendecomposition of 
+  the indicator correlation matrix of each block: the weights are the first 
+  eigenvector divided by the square root of the largest eigenvalue, with the sign 
+  chosen such that the weights sum to a positive value. Constructs with a single 
+  indicator obtain a weight of 1. Weights of constructs with more than one 
+  indicator are unchanged. Thanks to stolucc for reporting this issue (#642).
+
 -Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
