@@ -39,7 +39,7 @@ test_that("calculateWeightsPCABlock() weights have the defining properties", {
   # Composite has unit variance
   expect_equal(drop(t(w) %*% S %*% w), 1)
   # w is proportional to the eigenvector of the largest eigenvalue
-  expect_equal(drop(S %*% w), lambda1 * w)
+  expect_equal(unname(drop(S %*% w)), lambda1 * w)
   # Sign convention: weights sum to a positive value
   expect_gt(sum(w), 0)
 })
