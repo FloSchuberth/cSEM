@@ -14,6 +14,7 @@
 #' @importFrom rlang .data
 #' @importFrom lifecycle deprecate_soft
 #' @importFrom cli rule boxx
+#' @importFrom Rdpack reprompt
 #' @import crayon
 #' @import stats
 #' @import utils

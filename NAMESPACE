@@ -76,6 +76,7 @@ export(verify)
 import(crayon)
 import(stats)
 import(utils)
+importFrom(Rdpack,reprompt)
 importFrom(cli,
   boxx,
   rule
