@@ -80,7 +80,6 @@ Imports:
     matrixStats,
     pbivnorm,
     progressr,
-    psych,
     purrr,
     Rdpack,
     rlang,
