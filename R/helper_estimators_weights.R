@@ -186,7 +186,7 @@ calculateOuterWeightsPLS <- function(
     } else if(.modes[block] == "modeB") {
       ## Mode B - Regression of each proxy on all its indicator
       # W_j = S_jj^{-1} %*% Cov(eta_j, X_j)
-      W[block, indicators] <- solve(.S[indicators, indicators]) %*% proxy_indicator_cor[block, indicators]
+      W[block, indicators] <- solve(.S[indicators, indicators, drop = FALSE]) %*% proxy_indicator_cor[block, indicators, drop = FALSE]
       
     } else if(.modes[block] == "modeBNNLS"){
       ## Mode BNNLS - Regression of each proxy on its indicators using non-negative LS
@@ -203,7 +203,7 @@ calculateOuterWeightsPLS <- function(
     } else if(.modes[block] == "PCA"){
       ## PCA - Weights to create the first principal component are used  (= the first eigenvector of
       ##       of S_jj).
-      temp <- psych::principal(r = .S[indicators, indicators], nfactors = 1)
+      temp <- psych::principal(r = .S[indicators, indicators, drop = FALSE], nfactors = 1)
       W[block, indicators] <- c(temp$weights)
       
     } 

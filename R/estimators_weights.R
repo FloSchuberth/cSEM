@@ -888,7 +888,7 @@ calculateWeightsPCA = function(
     block      <- rownames(W[j, , drop = FALSE])
     indicators <- W[block, ] != 0
     
-    temp <- psych::principal(r = .S[indicators, indicators], nfactors = 1)
+    temp <- psych::principal(r = .S[indicators, indicators, drop = FALSE], nfactors = 1)
     # Note that temp$weights is the same as:
     #  1. Calculating the eigenvectors of S[indicators, indicators] and
     #     then taking the first eigenvector. This is the unscaled weight w
