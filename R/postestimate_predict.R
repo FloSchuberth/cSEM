@@ -125,6 +125,19 @@ predict.cSEMResults <- function(
   ...
   ) {
   
+  # Collect all arguments to see whether an argument is for example misspelled; otherwise, this would be silently dropped. 
+  # Also a deprecated warning if .object is used. 
+  dots <- match.call(expand.dots = FALSE)$...
+  if (".object" %in% names(dots)) {
+    lifecycle::deprecate_warn("0.7.2", "predict(.object)", "predict(object)")
+    object <- list(...)$.object
+    dots <- dots[names(dots) != ".object"]
+  }
+  if (length(dots) > 0) {
+    stop2("The following error occured in the `predict()` function:\n",
+          "Unknown argument(s): ", paste(names(dots), collapse = ", "))
+  }
+  
   .object <- object
   
   .benchmark            <- match.arg(.benchmark)
@@ -134,13 +147,20 @@ predict.cSEMResults <- function(
   .approach_predict     <- match.arg(.approach_predict)
   
   if(inherits(.object, "cSEMResults_multi")) {
-    out <- lapply(.object, predict, 
-                  .benchmark = .benchmark, 
-                  .cv_folds = .cv_folds,
-                  .handle_inadmissibles = .handle_inadmissibles,
-                  .r = .r,
-                  .test_data = .test_data
-                  )
+    out <- lapply(.object, predict,
+                  .benchmark                = .benchmark,
+                  .approach_predict         = .approach_predict,
+                  .cv_folds                 = .cv_folds,
+                  .handle_inadmissibles     = .handle_inadmissibles,
+                  .r                        = .r,
+                  .test_data                = .test_data,
+                  .approach_score_target    = .approach_score_target,
+                  .sim_points               = .sim_points,
+                  .disattenuate             = .disattenuate,
+                  .treat_as_continuous      = .treat_as_continuous,
+                  .approach_score_benchmark = .approach_score_benchmark,
+                  .seed                     = .seed
+    )
     
     class(out) <- c("cSEMPredict", "cSEMPredict_multi")
     return(out)
