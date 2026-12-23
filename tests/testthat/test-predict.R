@@ -1,17 +1,22 @@
 # ==============================================================================
-# Tests 
+# Tests
 # ==============================================================================
 ### Default
 test_that("predict() fails for non-linear and 2ndorder models", {
-  expect_error(predict(res_single_nonlinear, .cv_folds = 2, .r = 2))
-  expect_error(predict(res_single_2ndorder, .cv_folds = 2, .r = 2))
-  expect_error(predict(res_single_nonlinear_2ndorder, .cv_folds = 2, .r = 2))
+  # Messages from R/postestimate_predict.R. The higher-order check runs before
+  # the linearity check, so nonlinear 2ndorder models fail with msg_2nd.
+  msg_2nd <- "not implemented for models containing higher-order constructs"
+  msg_lin <- "works only for linear models"
   
-  expect_error(predict(res_multi_nonlinear, .cv_folds = 2, .r = 2))
-  expect_error(predict(res_multi_2ndorder, .cv_folds = 2, .r = 2))
+  expect_error(predict(res_single_nonlinear, .cv_folds = 2, .r = 2), msg_lin)
+  expect_error(predict(res_single_2ndorder, .cv_folds = 2, .r = 2), msg_2nd)
+  expect_error(predict(res_single_nonlinear_2ndorder, .cv_folds = 2, .r = 2), msg_2nd)
   
-  expect_error(predict(res_multi_id_nonlinear, .cv_folds = 2, .r = 2))
-  expect_error(predict(res_multi_id_2ndorder, .cv_folds = 2, .r = 2))
+  expect_error(predict(res_multi_nonlinear, .cv_folds = 2, .r = 2), msg_lin)
+  expect_error(predict(res_multi_2ndorder, .cv_folds = 2, .r = 2), msg_2nd)
+  
+  expect_error(predict(res_multi_id_nonlinear, .cv_folds = 2, .r = 2), msg_lin)
+  expect_error(predict(res_multi_id_2ndorder, .cv_folds = 2, .r = 2), msg_2nd)
 })
 
 test_that("predict() works for linear models", {
@@ -37,6 +42,7 @@ test_that("predict() works with ordinal categorical indicators", {
 
 
 ### Using test data
+set.seed(42)
 index <- sample(1:500, 400, replace = FALSE)
 train_dat <- cSEM::threecommonfactors[index, ]
 test_dat  <- cSEM::threecommonfactors[-index, ]
@@ -70,11 +76,59 @@ eta3 =~ y31 + y32 + y33
 "
 
 ### Test benchmarks
-for(i in args_default(.choices = TRUE)$.benchmark) {
-  if(i != "PLS-PM") {
-    expect_s3_class({
-      predict(csem(threecommonfactors, model_linear2), .cv_folds = 2, .r = 1,
-              .benchmark = i) 
-    }, "cSEMPredict")
+test_that("predict() works with all benchmarks", {
+  for(i in args_default(.choices = TRUE)$.benchmark) {
+    if(i != "PLS-PM") {
+      expect_s3_class({
+        predict(csem(threecommonfactors, model_linear2), .cv_folds = 2, .r = 1,
+                .benchmark = i)
+      }, "cSEMPredict")
+    }
   }
-}
+})
+
+### S3 dispatch (#643)
+test_that("predict() does not mask stats::predict() and dispatches via S3", {
+  fit_lm <- lm(dist ~ speed, data = cars)
+  newdata <- data.frame(speed = 10)
+  expect_equal(
+    predict(fit_lm, newdata = newdata),
+    stats::predict(fit_lm, newdata = newdata)
+  )
+  
+  expect_s3_class(
+    stats::predict(res_single_linear, .cv_folds = 2, .r = 1, .seed = 123),
+    "cSEMPredict"
+  )
+  expect_s3_class(
+    predict(object = res_single_linear, .cv_folds = 2, .r = 1, .seed = 123),
+    "cSEMPredict"
+  )
+  expect_s3_class(
+    testCVPAT(
+      res_single_linear,
+      csem(threecommonfactors, model_linear2),
+      .cv_folds = 2,
+      .seed = 123
+    ),
+    "cSEMTestCVPAT"
+  )
+})
+
+test_that("predict() errors on unknown arguments", {
+  expect_error(predict(res_single_linear, .seeds = 1), "Unknown argument")
+})
+
+
+test_that("predict(.object = ) is deprecated but still works", {
+  lifecycle::expect_deprecated(
+    p <- predict(.object = res_single_linear, .cv_folds = 2, .seed = 1)
+  )
+  expect_equal(p, predict(res_single_linear, .cv_folds = 2, .seed = 1))
+})
+
+### Multi-group: arguments are passed to each group
+test_that("predict() passes .seed to all groups", {
+  expect_equal(predict(res_multi_linear, .cv_folds = 2, .seed = 1),
+               predict(res_multi_linear, .cv_folds = 2, .seed = 1))
+})

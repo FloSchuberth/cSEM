@@ -30,6 +30,12 @@ model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
 ## News (2026-12-21):
+- `predict()` is now an S3 method for `stats::predict()`. Previously, loading cSEM 
+  masked `stats::predict()`, so `predict()` failed for other models such as `lm`. 
+  The first argument is renamed from `.object` to `object`. `predict(.object = res)` 
+  still works but is deprecated. Thanks to stolucc for reporting this issue and to 
+  M-Colley for this contribution.
+
 - Fix: PCA weights (`.approach_weights = "PCA"` or mode `"PCA"` in `.PLS_modes`) 
   failed for constructs with a single indicator. Thanks to stolucc for 
   reporting this issue.
@@ -72,7 +78,7 @@ groups, etc.).
 
 - Fix issue with setting a seed in non-interactive session. Thanks to Kjell S. Slupphaug and Jason Berger for their contribution.   
 
-- Fix bug in PLS-PM estimation of non-linear models involing second-order constructs. Thanks Thanks to Kjell S. Slupphaug for this contribution.  
+- Fix bug in PLS-PM estimation of non-linear models involving second-order constructs. Thanks to Kjell S. Slupphaug for this contribution.  
 
 - Fix smaller issue in the print function for `assess()`.
 
@@ -264,13 +270,13 @@ summarize(res)
 verify(res) 
     
 ## Test overall model fit
-testOMF(res)
+testOMF(res, .seed = 2026)
 
 ## Assess the model
 assess(res)
 
 ## Predict indicator scores of endogenous constructs
-predict(res)
+predict(res, .seed = 2026)
 ```
 
 #### Resampling and Inference
@@ -295,7 +301,7 @@ b2 <- resamplecSEMResults(res)
 ```
 
 ```{r echo=FALSE, results='hide'}
-b1 <- csem(.data = satisfaction, .model = model, .resample_method = "bootstrap")
+b1 <- csem(.data = satisfaction, .model = model, .resample_method = "bootstrap", .seed = 2026)
 ```
 
 The `summarize()` function reports the inferential statistics:

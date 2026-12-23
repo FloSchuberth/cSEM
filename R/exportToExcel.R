@@ -2,7 +2,7 @@
 #'
 #' \lifecycle{experimental}
 #' 
-#' Export results from postestimation functions [assess()], [predict()],
+#' Export results from postestimation functions [assess()], [predict.cSEMResults()],
 #' [summarize()] and [testOMF()] to an .xlsx (Excel) file. The function uses the \link[openxlsx]{openxlsx}
 #' package which does not depend on Java!
 #' 
@@ -27,7 +27,7 @@
 #'
 #' @inheritParams csem_arguments
 #'   
-#' @seealso [assess()], [summarize()], [predict()], [testOMF()]
+#' @seealso [assess()], [summarize()], [predict.cSEMResults()], [testOMF()]
 #'
 #' @export
 exportToExcel <- function(

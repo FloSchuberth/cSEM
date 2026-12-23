@@ -170,7 +170,7 @@ summarize(res)
 # Predict using OrdPLSPredict
 set.seed(123)
 pred <- predict(
-  .object = res, 
+  object = res, 
   .benchmark = "PLS-PM",
   .test_data = data_new[(251):305,],
    .treat_as_continuous = TRUE, .approach_score_target = "median"

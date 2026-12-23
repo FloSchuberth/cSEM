@@ -18,9 +18,9 @@
 #' details. Typically `.r = 1` should be sufficient though.
 #' 
 #' Alternatively, users may supply a test dataset as matrix or a data frame of `.test_data` with 
-#' the same column names as those in the data used to obtain `.object` (the training data). 
+#' the same column names as those in the data used to obtain `object` (the training data). 
 #' In this case, arguments `.cv_folds` and `.r` are
-#' ignored and predict uses the estimated coefficients from `.object` to
+#' ignored and predict uses the estimated coefficients from `object` to
 #' predict the values in the columns of `.test_data`.
 #' 
 #' In \insertCite{Shmueli2016;textual}{cSEM} PLS-based predictions for indicator `i`
@@ -46,7 +46,7 @@
 #'   \item{`$Actual`}{A matrix of the actual values/indicator scores of the endogenous constructs.}
 #'   \item{`$Prediction_target`}{A list containing matrices of the predicted indicator
 #'    scores of the endogenous constructs based on the target model for each repetition
-#'    .r. Target refers to procedure used to estimate the parameters in `.object`.}
+#'    .r. Target refers to procedure used to estimate the parameters in `object`.}
 #'   \item{`$Residuals_target`}{A list of matrices of the residual indicator scores 
 #'   of the endogenous constructs based on the target model in each repetition .r.}
 #'   \item{`$Residuals_benchmark`}{A list of matrices of the residual indicator scores 
@@ -63,8 +63,8 @@
 #'     `Number_of_repetitions`, and `Handle_inadmissibles`.}
 #'     }
 #'   
-#' @usage predict(
-#'  .object                   = NULL,
+#' @usage \method{predict}{cSEMResults}(
+#'  object                    = NULL,
 #'  .benchmark                = c("lm", "unit", "PLS-PM", "GSCA", "PCA", "MAXVAR", "NA"),
 #'  .approach_predict         = c("earliest", "direct"),
 #'  .cv_folds                 = 10,
@@ -76,12 +76,14 @@
 #'  .disattenuate             = TRUE,
 #'  .treat_as_continuous      = TRUE,
 #'  .approach_score_benchmark = c("mean", "median", "mode", "round"),
-#'  .seed                     = NULL
+#'  .seed                     = NULL,
+#'  ...
 #'  )
 #'
 #' @inheritParams csem_arguments
+#' @param object An R object of class [cSEMResults] resulting from a call to [csem()].
 #' @param .handle_inadmissibles Character string. How should inadmissible results 
-#'   be treated? One of "*stop*", "*ignore*", or "*set_NA*". If "*stop*", [predict()] 
+#'   be treated? One of "*stop*", "*ignore*", or "*set_NA*". If "*stop*", [predict.cSEMResults()] 
 #'   will stop immediately if estimation yields an inadmissible result.
 #'   For "*ignore*" all results are returned even if all or some of the estimates
 #'   yielded inadmissible results. 
@@ -95,6 +97,7 @@
 #'  indicators associated to exogenous constructs. If "*direct*", predictions for 
 #'  indicators associated to endogenous constructs are based on indicators associated
 #'  to their direct antecedents. Defaults to "*earliest*". 
+#' @param ... Further arguments to `predict()`. Currently ignored.
 #'
 #' @seealso [csem], [cSEMResults], [exportToExcel()]
 #' 
@@ -105,8 +108,8 @@
 #' 
 #' @export
 
-predict <- function(
-  .object                   = NULL, 
+predict.cSEMResults <- function(
+  object                    = NULL, 
   .benchmark                = c("lm", "unit", "PLS-PM", "GSCA", "PCA", "MAXVAR", "NA"),
   .approach_predict         = c("earliest", "direct"),
   .cv_folds                 = 10,
@@ -118,8 +121,24 @@ predict <- function(
   .disattenuate             = TRUE,
   .treat_as_continuous      = TRUE,
   .approach_score_benchmark = c("mean", "median", "mode", "round"),
-  .seed                     = NULL
+  .seed                     = NULL,
+  ...
   ) {
+  
+  # Collect all arguments to see whether an argument is for example misspelled; otherwise, this would be silently dropped. 
+  # Also a deprecated warning if .object is used. 
+  dots <- match.call(expand.dots = FALSE)$...
+  if (".object" %in% names(dots)) {
+    lifecycle::deprecate_warn("0.7.2", "predict(.object)", "predict(object)")
+    object <- list(...)$.object
+    dots <- dots[names(dots) != ".object"]
+  }
+  if (length(dots) > 0) {
+    stop2("The following error occured in the `predict()` function:\n",
+          "Unknown argument(s): ", paste(names(dots), collapse = ", "))
+  }
+  
+  .object <- object
   
   .benchmark            <- match.arg(.benchmark)
   .handle_inadmissibles <- match.arg(.handle_inadmissibles)
@@ -128,13 +147,20 @@ predict <- function(
   .approach_predict     <- match.arg(.approach_predict)
   
   if(inherits(.object, "cSEMResults_multi")) {
-    out <- lapply(.object, predict, 
-                  .benchmark = .benchmark, 
-                  .cv_folds = .cv_folds,
-                  .handle_inadmissibles = .handle_inadmissibles,
-                  .r = .r,
-                  .test_data = .test_data
-                  )
+    out <- lapply(.object, predict,
+                  .benchmark                = .benchmark,
+                  .approach_predict         = .approach_predict,
+                  .cv_folds                 = .cv_folds,
+                  .handle_inadmissibles     = .handle_inadmissibles,
+                  .r                        = .r,
+                  .test_data                = .test_data,
+                  .approach_score_target    = .approach_score_target,
+                  .sim_points               = .sim_points,
+                  .disattenuate             = .disattenuate,
+                  .treat_as_continuous      = .treat_as_continuous,
+                  .approach_score_benchmark = .approach_score_benchmark,
+                  .seed                     = .seed
+    )
     
     class(out) <- c("cSEMPredict", "cSEMPredict_multi")
     return(out)

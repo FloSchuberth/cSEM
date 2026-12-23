@@ -1,5 +1,19 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
+  `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.
+  All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
+  were silently replaced by their defaults. Results for multi-group models can
+  therefore differ from earlier versions.
+
+- `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
+  instead of a separate exported function. Previously, attaching cSEM masked
+  `stats::predict()`, so `predict()` failed for other model classes such as `lm`.
+  The first argument is renamed from `.object` to `object`. `predict(.object = res)`
+  still works but is deprecated. `cSEM::predict()` no longer exists; use
+  `predict()` instead. Thanks to stolucc for reporting this issue and proposing a
+  fix, and to M-Colley for this contribution (#643, #645).
+
 - Fix bug in `csem()`: PCA weights, i.e., `.approach_weights = "PCA"` or `"PCA"` 
   as a mode in `.PLS_modes`, failed with an error if a construct had a single 
   indicator, because `psych::principal()` does not accept a 1 x 1 correlation 

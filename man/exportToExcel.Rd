@@ -23,7 +23,7 @@ to \code{NULL}.}
 \lifecycle{experimental}
 }
 \details{
-Export results from postestimation functions \code{\link[=assess]{assess()}}, \code{\link[=predict]{predict()}},
+Export results from postestimation functions \code{\link[=assess]{assess()}}, \code{\link[=predict.cSEMResults]{predict.cSEMResults()}},
 \code{\link[=summarize]{summarize()}} and \code{\link[=testOMF]{testOMF()}} to an .xlsx (Excel) file. The function uses the \link[openxlsx]{openxlsx}
 package which does not depend on Java!
 
@@ -41,5 +41,5 @@ Note: rerunning \code{\link[=exportToExcel]{exportToExcel()}} without changing \
 overwrites the file!
 }
 \seealso{
-\code{\link[=assess]{assess()}}, \code{\link[=summarize]{summarize()}}, \code{\link[=predict]{predict()}}, \code{\link[=testOMF]{testOMF()}}
+\code{\link[=assess]{assess()}}, \code{\link[=summarize]{summarize()}}, \code{\link[=predict.cSEMResults]{predict.cSEMResults()}}, \code{\link[=testOMF]{testOMF()}}
 }
