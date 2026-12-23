@@ -78,3 +78,30 @@ for(i in args_default(.choices = TRUE)$.benchmark) {
     }, "cSEMPredict")
   }
 }
+
+test_that("predict() does not mask stats::predict() and dispatches via S3", {
+  fit_lm <- lm(dist ~ speed, data = cars)
+  newdata <- data.frame(speed = 10)
+  expect_equal(
+    predict(fit_lm, newdata = newdata),
+    stats::predict(fit_lm, newdata = newdata)
+  )
+
+  expect_s3_class(
+    stats::predict(res_single_linear, .cv_folds = 2, .r = 1, .seed = 123),
+    "cSEMPredict"
+  )
+  expect_s3_class(
+    predict(object = res_single_linear, .cv_folds = 2, .r = 1, .seed = 123),
+    "cSEMPredict"
+  )
+  expect_s3_class(
+    testCVPAT(
+      res_single_linear,
+      csem(threecommonfactors, model_linear2),
+      .cv_folds = 2,
+      .seed = 123
+    ),
+    "cSEMTestCVPAT"
+  )
+})

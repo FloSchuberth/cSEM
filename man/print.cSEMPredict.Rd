@@ -16,6 +16,6 @@ Default to c("\emph{MAE}", "\emph{RMSE}", "\emph{Q2}").}
 The \code{cSEMPredict} method for the generic function \code{\link[=print]{print()}}.
 }
 \seealso{
-\code{\link[=csem]{csem()}}, \link{cSEMResults}, \code{\link[=predict]{predict()}}
+\code{\link[=csem]{csem()}}, \link{cSEMResults}, \code{\link[=predict.cSEMResults]{predict.cSEMResults()}}
 }
 \keyword{internal}

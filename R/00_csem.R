@@ -267,7 +267,7 @@
 #' \item{[infer()]}{Calculate common inferential quantities, e.g., standard errors, 
 #'   confidence intervals.}
 #' \item{[plot()]}{Creates a plot of the model. For the help file see [plot.cSEMResults_default()].}  
-#' \item{[predict()]}{Predict endogenous indicator scores and compute common prediction metrics.}
+#' \item{[predict()]}{Predict endogenous indicator scores and compute common prediction metrics. For the help file see [predict.cSEMResults()].}
 #' \item{[summarize()]}{Summarize the results. Mainly called for its side-effect the print method.}
 #' \item{[verify()]}{Verify/Check admissibility of the estimates.}
 #' }
@@ -299,7 +299,7 @@
 #'   \insertAllCited{}
 #'
 #' @seealso [args_default()], [cSEMArguments], [cSEMResults], [foreman()], [resamplecSEMResults()],
-#'   [assess()], [infer()], [plot.cSEMResults_default()], [predict()], [summarize()], [verify()], [testCVPAT()], [testOMF()],
+#'   [assess()], [infer()], [plot.cSEMResults_default()], [predict.cSEMResults()], [summarize()], [verify()], [testCVPAT()], [testOMF()],
 #'   [testMGD()], [testMICOM()], [testHausman()]
 #' 
 #' @example inst/examples/example_csem.R

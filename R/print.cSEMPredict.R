@@ -9,7 +9,7 @@
 #'   "*MER*", "*MAPE*, "*MSE2*", "*U1*", "*U2*", "*UM*", "*UR*", or "*UD*". 
 #'   Default to c("*MAE*", "*RMSE*", "*Q2*").
 #'
-#' @seealso [csem()], [cSEMResults], [predict()]
+#' @seealso [csem()], [cSEMResults], [predict.cSEMResults()]
 #'
 #' @export
 #' @keywords internal

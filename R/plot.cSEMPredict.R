@@ -5,7 +5,7 @@
 #' @param x An R object of class `cSEMPredict`.
 #' @param ... Currently ignored.
 #'
-#' @seealso [predict()]
+#' @seealso [predict.cSEMResults()]
 #'
 #' @export
 #' @keywords internal
@@ -93,7 +93,7 @@ plot.cSEMPredict <- function(x, ...) {
 #' @param x An R object of class `cSEMPlotPredict`.
 #' @param ... Currently ignored.
 #'
-#' @seealso [predict()], [plot.cSEMPredict()]
+#' @seealso [predict.cSEMResults()], [plot.cSEMPredict()]
 #'
 #' @export
 #' @keywords internal

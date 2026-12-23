@@ -15,6 +15,6 @@
 The \code{cSEMPlotPredict} method for the generic function \code{\link[=print]{print()}}.
 }
 \seealso{
-\code{\link[=predict]{predict()}}, \code{\link[=plot.cSEMPredict]{plot.cSEMPredict()}}
+\code{\link[=predict.cSEMResults]{predict.cSEMResults()}}, \code{\link[=plot.cSEMPredict]{plot.cSEMPredict()}}
 }
 \keyword{internal}

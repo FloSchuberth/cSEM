@@ -104,11 +104,11 @@ testCVPAT <- function(
   
   
   #Perform out-of-sample predictions for both models
-  predict1 <- predict(.object = .object1, .benchmark = "NA", 
+  predict1 <- predict(object = .object1, .benchmark = "NA", 
                       .cv_folds = .cv_folds, .r = 1, .seed = .seed, 
                       .approach_predict = .approach_predict, .handle_inadmissibles = .handle_inadmissibles)
   
-  predict2 <- predict(.object = .object2, .benchmark = "NA", 
+  predict2 <- predict(object = .object2, .benchmark = "NA", 
                       .cv_folds = .cv_folds, .r = 1, .seed = .seed,
                       .approach_predict = .approach_predict, .handle_inadmissibles = .handle_inadmissibles)
   
