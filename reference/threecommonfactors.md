@@ -71,10 +71,10 @@ testOMF(a, .R = 30) # .R = 30 to speed up the example
 #> 
 #>                                      Critical value
 #>  Distance measure    Test statistic    95%   
-#>  dG                      0.0060      0.0177  
-#>  SRMR                    0.0158      0.0259  
-#>  dL                      0.0112      0.0303  
-#>  dML                     0.0320      0.0923  
+#>  dG                      0.0060      0.0143  
+#>  SRMR                    0.0158      0.0256  
+#>  dL                      0.0112      0.0295  
+#>  dML                     0.0320      0.0757  
 #>  
 #> 
 #> Decision: 
@@ -91,6 +91,6 @@ testOMF(a, .R = 30) # .R = 30 to speed up the example
 #>  Out of 30 bootstrap replications 30 are admissible.
 #>  See ?verify() for what constitutes an inadmissible result.
 #> 
-#>  The seed used was: -1446693268
+#>  The seed used was: -516089758
 #> ________________________________________________________________________________
 ```

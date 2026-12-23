@@ -175,7 +175,7 @@
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for multiple
   groups.
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
+- [`predict(`*`<cSEMResults>`*`)`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md)
   : Predict indicator scores
 
 - [`calculateRhoC()`](https://floschuberth.github.io/cSEM/reference/reliability.md)

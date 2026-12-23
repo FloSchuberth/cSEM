@@ -67,6 +67,7 @@
 <h2 id="news-2026-12-21">News (2026-12-21):<a class="anchor" aria-label="anchor" href="#news-2026-12-21"></a>
 </h2>
 <ul>
+<li><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> is now an S3 method for <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">stats::predict()</a></code>. Previously, loading cSEM masked <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">stats::predict()</a></code>, so <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> failed for other models such as <code>lm</code>. The first argument is renamed from <code>.object</code> to <code>object</code>. <code>predict(.object = res)</code> still works but is deprecated. Thanks to stolucc for reporting this issue and to M-Colley for this contribution.</p></li>
 <li><p>Fix: PCA weights (<code>.approach_weights = "PCA"</code> or mode <code>"PCA"</code> in <code>.PLS_modes</code>) failed for constructs with a single indicator. Thanks to stolucc for reporting this issue.</p></li>
 <li><p>Fix: <code>print.assess()</code> prints now RMS_theta_mi correctly.</p></li>
 <li><p>Fix: <code>.sign_change_option = "individual"</code> in <code><a href="reference/csem.html">csem()</a></code> and <code><a href="reference/resamplecSEMResults.html">resamplecSEMResults()</a></code> failed as soon as a sign flipped (for second-order models in every resample), and total and indirect effects were flipped according to the weights.</p></li>
@@ -86,7 +87,7 @@
 <li><p>Fix bug in calculating the moments used to estimate non-linear models.</p></li>
 <li><p>Fix bug in testMICOM(). Thanks to manzi0 for this contribution!</p></li>
 <li><p>Fix issue with setting a seed in non-interactive session. Thanks to Kjell S. Slupphaug and Jason Berger for their contribution.</p></li>
-<li><p>Fix bug in PLS-PM estimation of non-linear models involving second-order constructs. Thanks Thanks to Kjell S. Slupphaug for this contribution.</p></li>
+<li><p>Fix bug in PLS-PM estimation of non-linear models involving second-order constructs. Thanks to Kjell S. Slupphaug for this contribution.</p></li>
 <li><p>Fix smaller issue in the print function for <code><a href="reference/assess.html">assess()</a></code>.</p></li>
 <li><p>Replace helper function from the matrixcalc package. Thanks to Kjell S. Slupphaug for this contribution.</p></li>
 <li><p>Replace the polycor package by a more efficient implementation to calculate polychoric/polyserial correlations. Thanks to Kjell S. Slupphaug who contributed this implementation.</p></li>
@@ -96,7 +97,7 @@
 <li><p>Release of cSEM version 0.6.1</p></li>
 <li><p>Release of cSEM Version 0.6.0</p></li>
 <li><p>Implementation of a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> function to visualize cSEM models. Thanks to Nguyen.</p></li>
-<li><p>Enhancement of the <code><a href="reference/predict.html">predict()</a></code> function</p></li>
+<li><p>Enhancement of the <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> function</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -141,7 +142,7 @@
 <li>
 <code><a href="reference/infer.html">infer()</a></code> : calculate common inferential quantities (e.g., standard errors, confidence intervals)</li>
 <li>
-<code><a href="reference/predict.html">predict()</a></code> : predict endogenous indicator values</li>
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> : predict endogenous indicator values</li>
 <li>
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> : Plot the cSEM model</li>
 <li>
@@ -457,7 +458,7 @@
 <span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Test overall model fit</span></span>
-<span><span class="fu"><a href="reference/testOMF.html">testOMF</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/testOMF.html">testOMF</a></span><span class="op">(</span><span class="va">res</span>, .seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb14"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span>
 <span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="do">## --------- Test for overall model fit based on Beran &amp; Srivastava (1985) --------</span></span>
 <span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="do">## </span></span>
@@ -474,10 +475,10 @@
 <span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="do">##                                      Critical value</span></span>
 <span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="do">##  Distance measure    Test statistic    95%   </span></span>
-<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="do">##  dG                      0.6493      0.3118  </span></span>
-<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="do">##  SRMR                    0.0940      0.0519  </span></span>
-<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="do">##  dL                      2.2340      0.6803  </span></span>
-<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="do">##  dML                     2.9219      1.6055  </span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="do">##  dG                      0.6493      0.3230  </span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="do">##  SRMR                    0.0940      0.0535  </span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="do">##  dL                      2.2340      0.7249  </span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="do">##  dML                     2.9219      1.6030  </span></span>
 <span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="do">##  </span></span>
 <span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a><span class="do">## Decision: </span></span>
@@ -491,10 +492,10 @@
 <span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a><span class="do">##  </span></span>
 <span id="cb14-32"><a href="#cb14-32" tabindex="-1"></a><span class="do">## Additional information:</span></span>
 <span id="cb14-33"><a href="#cb14-33" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a><span class="do">##  Out of 499 bootstrap replications 479 are admissible.</span></span>
+<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a><span class="do">##  Out of 499 bootstrap replications 467 are admissible.</span></span>
 <span id="cb14-35"><a href="#cb14-35" tabindex="-1"></a><span class="do">##  See ?verify() for what constitutes an inadmissible result.</span></span>
 <span id="cb14-36"><a href="#cb14-36" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb14-37"><a href="#cb14-37" tabindex="-1"></a><span class="do">##  The seed used was: -1935735499</span></span>
+<span id="cb14-37"><a href="#cb14-37" tabindex="-1"></a><span class="do">##  The seed used was: 2026</span></span>
 <span id="cb14-38"><a href="#cb14-38" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span></code></pre></div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Assess the model</span></span>
@@ -733,7 +734,7 @@
 <span id="cb16-232"><a href="#cb16-232" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span></code></pre></div>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Predict indicator scores of endogenous constructs</span></span>
-<span><span class="fu"><a href="reference/predict.html">predict</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">res</span>, .seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span>
 <span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="do">## ----------------------------------- Overview -----------------------------------</span></span>
 <span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="do">## </span></span>
@@ -752,25 +753,25 @@
 <span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a><span class="do">##   Name      MAE target  MAE benchmark  RMSE target RMSE benchmark   Q2_predict</span></span>
-<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a><span class="do">##   expe1         1.4523         1.6006       1.9039         2.1059       0.0594</span></span>
-<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a><span class="do">##   expe2         1.4104         1.4944       1.9332         2.0305       0.2061</span></span>
-<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="do">##   expe3         1.6300         1.7480       2.1248         2.2280       0.1228</span></span>
-<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a><span class="do">##   qual1         1.4735         1.5635       1.9266         2.0701       0.1195</span></span>
-<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a><span class="do">##   qual2         1.5765         1.5343       2.0357         2.0535       0.2226</span></span>
-<span id="cb18-24"><a href="#cb18-24" tabindex="-1"></a><span class="do">##   qual3         1.7323         1.7358       2.2247         2.2804       0.1209</span></span>
-<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a><span class="do">##   qual4         1.2321         1.1955       1.5940         1.6194       0.2376</span></span>
-<span id="cb18-26"><a href="#cb18-26" tabindex="-1"></a><span class="do">##   qual5         1.5015         1.5101       1.9291         1.9504       0.2006</span></span>
-<span id="cb18-27"><a href="#cb18-27" tabindex="-1"></a><span class="do">##   val1          1.4462         1.3633       1.8742         1.7627       0.2494</span></span>
-<span id="cb18-28"><a href="#cb18-28" tabindex="-1"></a><span class="do">##   val2          1.2277         1.2130       1.6555         1.7189       0.1684</span></span>
-<span id="cb18-29"><a href="#cb18-29" tabindex="-1"></a><span class="do">##   val3          1.4817         1.3879       1.9773         1.9363       0.1453</span></span>
-<span id="cb18-30"><a href="#cb18-30" tabindex="-1"></a><span class="do">##   sat1          1.2439         1.2190       1.6493         1.6103       0.3435</span></span>
-<span id="cb18-31"><a href="#cb18-31" tabindex="-1"></a><span class="do">##   sat2          1.2435         1.1967       1.6599         1.6185       0.3017</span></span>
-<span id="cb18-32"><a href="#cb18-32" tabindex="-1"></a><span class="do">##   sat3          1.3515         1.2918       1.6830         1.7185       0.2114</span></span>
-<span id="cb18-33"><a href="#cb18-33" tabindex="-1"></a><span class="do">##   sat4          1.3278         1.2695       1.6729         1.6472       0.2780</span></span>
-<span id="cb18-34"><a href="#cb18-34" tabindex="-1"></a><span class="do">##   loy1          1.6936         1.6656       2.2342         2.2349       0.2717</span></span>
-<span id="cb18-35"><a href="#cb18-35" tabindex="-1"></a><span class="do">##   loy2          1.4806         1.4779       1.9089         1.9701       0.1353</span></span>
-<span id="cb18-36"><a href="#cb18-36" tabindex="-1"></a><span class="do">##   loy3          1.7010         1.6760       2.2858         2.2822       0.2706</span></span>
-<span id="cb18-37"><a href="#cb18-37" tabindex="-1"></a><span class="do">##   loy4          1.7003         1.6992       2.1870         2.3268       0.0818</span></span>
+<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a><span class="do">##   expe1         1.4532         1.5866       1.9004         2.0952       0.0631</span></span>
+<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a><span class="do">##   expe2         1.4217         1.5136       1.9432         2.0557       0.1961</span></span>
+<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="do">##   expe3         1.6329         1.7466       2.1318         2.2322       0.1152</span></span>
+<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a><span class="do">##   qual1         1.4806         1.5711       1.9320         2.0865       0.1172</span></span>
+<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a><span class="do">##   qual2         1.5966         1.5541       2.0563         2.0832       0.2128</span></span>
+<span id="cb18-24"><a href="#cb18-24" tabindex="-1"></a><span class="do">##   qual3         1.7353         1.7418       2.2299         2.2922       0.1113</span></span>
+<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a><span class="do">##   qual4         1.2348         1.2087       1.6014         1.6580       0.2319</span></span>
+<span id="cb18-26"><a href="#cb18-26" tabindex="-1"></a><span class="do">##   qual5         1.5132         1.5111       1.9493         1.9520       0.1926</span></span>
+<span id="cb18-27"><a href="#cb18-27" tabindex="-1"></a><span class="do">##   val1          1.4588         1.3788       1.8922         1.7834       0.2402</span></span>
+<span id="cb18-28"><a href="#cb18-28" tabindex="-1"></a><span class="do">##   val2          1.2273         1.2274       1.6524         1.7312       0.1746</span></span>
+<span id="cb18-29"><a href="#cb18-29" tabindex="-1"></a><span class="do">##   val3          1.4783         1.3913       1.9662         1.9427       0.1486</span></span>
+<span id="cb18-30"><a href="#cb18-30" tabindex="-1"></a><span class="do">##   sat1          1.2634         1.2420       1.6664         1.6366       0.3263</span></span>
+<span id="cb18-31"><a href="#cb18-31" tabindex="-1"></a><span class="do">##   sat2          1.2440         1.2118       1.6606         1.6434       0.2992</span></span>
+<span id="cb18-32"><a href="#cb18-32" tabindex="-1"></a><span class="do">##   sat3          1.3457         1.3049       1.6799         1.7319       0.2035</span></span>
+<span id="cb18-33"><a href="#cb18-33" tabindex="-1"></a><span class="do">##   sat4          1.3257         1.2728       1.6797         1.6537       0.2656</span></span>
+<span id="cb18-34"><a href="#cb18-34" tabindex="-1"></a><span class="do">##   loy1          1.7154         1.6938       2.2619         2.2644       0.2580</span></span>
+<span id="cb18-35"><a href="#cb18-35" tabindex="-1"></a><span class="do">##   loy2          1.4833         1.4944       1.9092         2.0058       0.1365</span></span>
+<span id="cb18-36"><a href="#cb18-36" tabindex="-1"></a><span class="do">##   loy3          1.7231         1.6983       2.3143         2.3074       0.2538</span></span>
+<span id="cb18-37"><a href="#cb18-37" tabindex="-1"></a><span class="do">##   loy4          1.7023         1.7175       2.1922         2.3625       0.0796</span></span>
 <span id="cb18-38"><a href="#cb18-38" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span></code></pre></div>
 <div class="section level4">
 <h4 id="resampling-and-inference">Resampling and Inference<a class="anchor" aria-label="anchor" href="#resampling-and-inference"></a>
@@ -808,10 +809,10 @@
 <span id="cb21-17"><a href="#cb21-17" tabindex="-1"></a><span class="do">##  ---------------------</span></span>
 <span id="cb21-18"><a href="#cb21-18" tabindex="-1"></a><span class="do">##  Resample method                    = "bootstrap"</span></span>
 <span id="cb21-19"><a href="#cb21-19" tabindex="-1"></a><span class="do">##  Number of resamples                = 499</span></span>
-<span id="cb21-20"><a href="#cb21-20" tabindex="-1"></a><span class="do">##  Number of admissible results       = 487</span></span>
+<span id="cb21-20"><a href="#cb21-20" tabindex="-1"></a><span class="do">##  Number of admissible results       = 482</span></span>
 <span id="cb21-21"><a href="#cb21-21" tabindex="-1"></a><span class="do">##  Approach to handle inadmissibles   = "drop"</span></span>
 <span id="cb21-22"><a href="#cb21-22" tabindex="-1"></a><span class="do">##  Sign change option                 = "none"</span></span>
-<span id="cb21-23"><a href="#cb21-23" tabindex="-1"></a><span class="do">##  Random seed                        = -750209919</span></span>
+<span id="cb21-23"><a href="#cb21-23" tabindex="-1"></a><span class="do">##  Random seed                        = 2026</span></span>
 <span id="cb21-24"><a href="#cb21-24" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb21-25"><a href="#cb21-25" tabindex="-1"></a><span class="do">##  Construct details:</span></span>
 <span id="cb21-26"><a href="#cb21-26" tabindex="-1"></a><span class="do">##  ------------------</span></span>
@@ -830,94 +831,94 @@
 <span id="cb21-39"><a href="#cb21-39" tabindex="-1"></a><span class="do">## ============================</span></span>
 <span id="cb21-40"><a href="#cb21-40" tabindex="-1"></a><span class="do">##                                                              CI_percentile   </span></span>
 <span id="cb21-41"><a href="#cb21-41" tabindex="-1"></a><span class="do">##   Path           Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span id="cb21-42"><a href="#cb21-42" tabindex="-1"></a><span class="do">##   EXPE ~ IMAG      0.4714      0.0643    7.3304    0.0000 [ 0.3478; 0.5937 ] </span></span>
-<span id="cb21-43"><a href="#cb21-43" tabindex="-1"></a><span class="do">##   QUAL ~ EXPE      0.8344      0.0230   36.3520    0.0000 [ 0.7839; 0.8747 ] </span></span>
-<span id="cb21-44"><a href="#cb21-44" tabindex="-1"></a><span class="do">##   VAL ~ EXPE       0.0457      0.0853    0.5357    0.5922 [-0.1102; 0.2299 ] </span></span>
-<span id="cb21-45"><a href="#cb21-45" tabindex="-1"></a><span class="do">##   VAL ~ QUAL       0.7013      0.0807    8.6869    0.0000 [ 0.5286; 0.8452 ] </span></span>
-<span id="cb21-46"><a href="#cb21-46" tabindex="-1"></a><span class="do">##   SAT ~ IMAG       0.2450      0.0576    4.2527    0.0000 [ 0.1377; 0.3528 ] </span></span>
-<span id="cb21-47"><a href="#cb21-47" tabindex="-1"></a><span class="do">##   SAT ~ EXPE      -0.0172      0.0702   -0.2457    0.8059 [-0.1602; 0.1252 ] </span></span>
-<span id="cb21-48"><a href="#cb21-48" tabindex="-1"></a><span class="do">##   SAT ~ QUAL       0.2215      0.0988    2.2427    0.0249 [ 0.0433; 0.4287 ] </span></span>
-<span id="cb21-49"><a href="#cb21-49" tabindex="-1"></a><span class="do">##   SAT ~ VAL        0.5270      0.0893    5.8988    0.0000 [ 0.3312; 0.6753 ] </span></span>
-<span id="cb21-50"><a href="#cb21-50" tabindex="-1"></a><span class="do">##   LOY ~ IMAG       0.1819      0.0799    2.2777    0.0227 [ 0.0421; 0.3475 ] </span></span>
-<span id="cb21-51"><a href="#cb21-51" tabindex="-1"></a><span class="do">##   LOY ~ SAT        0.6283      0.0824    7.6245    0.0000 [ 0.4449; 0.7869 ] </span></span>
+<span id="cb21-42"><a href="#cb21-42" tabindex="-1"></a><span class="do">##   EXPE ~ IMAG      0.4714      0.0709    6.6489    0.0000 [ 0.3331; 0.6053 ] </span></span>
+<span id="cb21-43"><a href="#cb21-43" tabindex="-1"></a><span class="do">##   QUAL ~ EXPE      0.8344      0.0231   36.1700    0.0000 [ 0.7818; 0.8723 ] </span></span>
+<span id="cb21-44"><a href="#cb21-44" tabindex="-1"></a><span class="do">##   VAL ~ EXPE       0.0457      0.0899    0.5084    0.6112 [-0.1325; 0.2354 ] </span></span>
+<span id="cb21-45"><a href="#cb21-45" tabindex="-1"></a><span class="do">##   VAL ~ QUAL       0.7013      0.0856    8.1943    0.0000 [ 0.5281; 0.8616 ] </span></span>
+<span id="cb21-46"><a href="#cb21-46" tabindex="-1"></a><span class="do">##   SAT ~ IMAG       0.2450      0.0563    4.3484    0.0000 [ 0.1243; 0.3552 ] </span></span>
+<span id="cb21-47"><a href="#cb21-47" tabindex="-1"></a><span class="do">##   SAT ~ EXPE      -0.0172      0.0692   -0.2492    0.8032 [-0.1576; 0.1095 ] </span></span>
+<span id="cb21-48"><a href="#cb21-48" tabindex="-1"></a><span class="do">##   SAT ~ QUAL       0.2215      0.1013    2.1866    0.0288 [ 0.0414; 0.4327 ] </span></span>
+<span id="cb21-49"><a href="#cb21-49" tabindex="-1"></a><span class="do">##   SAT ~ VAL        0.5270      0.0856    6.1590    0.0000 [ 0.3592; 0.6844 ] </span></span>
+<span id="cb21-50"><a href="#cb21-50" tabindex="-1"></a><span class="do">##   LOY ~ IMAG       0.1819      0.0784    2.3207    0.0203 [ 0.0305; 0.3305 ] </span></span>
+<span id="cb21-51"><a href="#cb21-51" tabindex="-1"></a><span class="do">##   LOY ~ SAT        0.6283      0.0787    7.9872    0.0000 [ 0.4828; 0.7924 ] </span></span>
 <span id="cb21-52"><a href="#cb21-52" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb21-53"><a href="#cb21-53" tabindex="-1"></a><span class="do">## Estimated loadings:</span></span>
 <span id="cb21-54"><a href="#cb21-54" tabindex="-1"></a><span class="do">## ===================</span></span>
 <span id="cb21-55"><a href="#cb21-55" tabindex="-1"></a><span class="do">##                                                                CI_percentile   </span></span>
 <span id="cb21-56"><a href="#cb21-56" tabindex="-1"></a><span class="do">##   Loading          Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span id="cb21-57"><a href="#cb21-57" tabindex="-1"></a><span class="do">##   IMAG =~ imag1      0.6306      0.0999    6.3154    0.0000 [ 0.4015; 0.7875 ] </span></span>
-<span id="cb21-58"><a href="#cb21-58" tabindex="-1"></a><span class="do">##   IMAG =~ imag2      0.9246      0.0392   23.6053    0.0000 [ 0.8317; 0.9744 ] </span></span>
-<span id="cb21-59"><a href="#cb21-59" tabindex="-1"></a><span class="do">##   IMAG =~ imag3      0.9577      0.0275   34.8823    0.0000 [ 0.8868; 0.9904 ] </span></span>
-<span id="cb21-60"><a href="#cb21-60" tabindex="-1"></a><span class="do">##   EXPE =~ expe1      0.7525      0.0780    9.6457    0.0000 [ 0.5640; 0.8711 ] </span></span>
-<span id="cb21-61"><a href="#cb21-61" tabindex="-1"></a><span class="do">##   EXPE =~ expe2      0.9348      0.0283   33.0717    0.0000 [ 0.8592; 0.9721 ] </span></span>
-<span id="cb21-62"><a href="#cb21-62" tabindex="-1"></a><span class="do">##   EXPE =~ expe3      0.7295      0.0694   10.5138    0.0000 [ 0.5752; 0.8558 ] </span></span>
-<span id="cb21-63"><a href="#cb21-63" tabindex="-1"></a><span class="do">##   QUAL =~ qual1      0.7861      0.0686   11.4573    0.0000 [ 0.6219; 0.8908 ] </span></span>
-<span id="cb21-64"><a href="#cb21-64" tabindex="-1"></a><span class="do">##   QUAL =~ qual2      0.9244      0.0225   41.1025    0.0000 [ 0.8682; 0.9581 ] </span></span>
-<span id="cb21-65"><a href="#cb21-65" tabindex="-1"></a><span class="do">##   QUAL =~ qual3      0.7560      0.0625   12.0899    0.0000 [ 0.6180; 0.8585 ] </span></span>
-<span id="cb21-66"><a href="#cb21-66" tabindex="-1"></a><span class="do">##   QUAL =~ qual4      0.7632      0.0518   14.7198    0.0000 [ 0.6585; 0.8530 ] </span></span>
-<span id="cb21-67"><a href="#cb21-67" tabindex="-1"></a><span class="do">##   QUAL =~ qual5      0.7834      0.0474   16.5204    0.0000 [ 0.6765; 0.8582 ] </span></span>
-<span id="cb21-68"><a href="#cb21-68" tabindex="-1"></a><span class="do">##   VAL =~ val1        0.9518      0.0221   43.0757    0.0000 [ 0.8988; 0.9847 ] </span></span>
-<span id="cb21-69"><a href="#cb21-69" tabindex="-1"></a><span class="do">##   VAL =~ val2        0.8056      0.0654   12.3119    0.0000 [ 0.6445; 0.8972 ] </span></span>
-<span id="cb21-70"><a href="#cb21-70" tabindex="-1"></a><span class="do">##   VAL =~ val3        0.6763      0.0717    9.4344    0.0000 [ 0.5240; 0.7967 ] </span></span>
-<span id="cb21-71"><a href="#cb21-71" tabindex="-1"></a><span class="do">##   SAT =~ sat1        0.9243      0.0225   41.1617    0.0000 [ 0.8755; 0.9637 ] </span></span>
-<span id="cb21-72"><a href="#cb21-72" tabindex="-1"></a><span class="do">##   SAT =~ sat2        0.8813      0.0293   30.0594    0.0000 [ 0.8151; 0.9295 ] </span></span>
-<span id="cb21-73"><a href="#cb21-73" tabindex="-1"></a><span class="do">##   SAT =~ sat3        0.7127      0.0507   14.0669    0.0000 [ 0.6082; 0.8111 ] </span></span>
-<span id="cb21-74"><a href="#cb21-74" tabindex="-1"></a><span class="do">##   SAT =~ sat4        0.7756      0.0508   15.2712    0.0000 [ 0.6676; 0.8652 ] </span></span>
-<span id="cb21-75"><a href="#cb21-75" tabindex="-1"></a><span class="do">##   LOY =~ loy1        0.9097      0.0517   17.5924    0.0000 [ 0.7950; 0.9898 ] </span></span>
-<span id="cb21-76"><a href="#cb21-76" tabindex="-1"></a><span class="do">##   LOY =~ loy2        0.5775      0.0802    7.2046    0.0000 [ 0.4146; 0.7299 ] </span></span>
-<span id="cb21-77"><a href="#cb21-77" tabindex="-1"></a><span class="do">##   LOY =~ loy3        0.9043      0.0429   21.0974    0.0000 [ 0.8086; 0.9807 ] </span></span>
-<span id="cb21-78"><a href="#cb21-78" tabindex="-1"></a><span class="do">##   LOY =~ loy4        0.4917      0.0953    5.1625    0.0000 [ 0.3221; 0.6884 ] </span></span>
+<span id="cb21-57"><a href="#cb21-57" tabindex="-1"></a><span class="do">##   IMAG =~ imag1      0.6306      0.0999    6.3116    0.0000 [ 0.4230; 0.7978 ] </span></span>
+<span id="cb21-58"><a href="#cb21-58" tabindex="-1"></a><span class="do">##   IMAG =~ imag2      0.9246      0.0420   22.0154    0.0000 [ 0.8195; 0.9783 ] </span></span>
+<span id="cb21-59"><a href="#cb21-59" tabindex="-1"></a><span class="do">##   IMAG =~ imag3      0.9577      0.0274   34.9545    0.0000 [ 0.8928; 0.9911 ] </span></span>
+<span id="cb21-60"><a href="#cb21-60" tabindex="-1"></a><span class="do">##   EXPE =~ expe1      0.7525      0.0796    9.4527    0.0000 [ 0.5510; 0.8789 ] </span></span>
+<span id="cb21-61"><a href="#cb21-61" tabindex="-1"></a><span class="do">##   EXPE =~ expe2      0.9348      0.0276   33.9150    0.0000 [ 0.8655; 0.9702 ] </span></span>
+<span id="cb21-62"><a href="#cb21-62" tabindex="-1"></a><span class="do">##   EXPE =~ expe3      0.7295      0.0717   10.1807    0.0000 [ 0.5686; 0.8394 ] </span></span>
+<span id="cb21-63"><a href="#cb21-63" tabindex="-1"></a><span class="do">##   QUAL =~ qual1      0.7861      0.0698   11.2610    0.0000 [ 0.6254; 0.8891 ] </span></span>
+<span id="cb21-64"><a href="#cb21-64" tabindex="-1"></a><span class="do">##   QUAL =~ qual2      0.9244      0.0220   41.9410    0.0000 [ 0.8689; 0.9556 ] </span></span>
+<span id="cb21-65"><a href="#cb21-65" tabindex="-1"></a><span class="do">##   QUAL =~ qual3      0.7560      0.0624   12.1081    0.0000 [ 0.6028; 0.8512 ] </span></span>
+<span id="cb21-66"><a href="#cb21-66" tabindex="-1"></a><span class="do">##   QUAL =~ qual4      0.7632      0.0536   14.2484    0.0000 [ 0.6461; 0.8407 ] </span></span>
+<span id="cb21-67"><a href="#cb21-67" tabindex="-1"></a><span class="do">##   QUAL =~ qual5      0.7834      0.0458   17.1006    0.0000 [ 0.6933; 0.8650 ] </span></span>
+<span id="cb21-68"><a href="#cb21-68" tabindex="-1"></a><span class="do">##   VAL =~ val1        0.9518      0.0237   40.2008    0.0000 [ 0.8956; 0.9845 ] </span></span>
+<span id="cb21-69"><a href="#cb21-69" tabindex="-1"></a><span class="do">##   VAL =~ val2        0.8056      0.0654   12.3215    0.0000 [ 0.6577; 0.9005 ] </span></span>
+<span id="cb21-70"><a href="#cb21-70" tabindex="-1"></a><span class="do">##   VAL =~ val3        0.6763      0.0708    9.5494    0.0000 [ 0.5379; 0.7996 ] </span></span>
+<span id="cb21-71"><a href="#cb21-71" tabindex="-1"></a><span class="do">##   SAT =~ sat1        0.9243      0.0233   39.7501    0.0000 [ 0.8748; 0.9614 ] </span></span>
+<span id="cb21-72"><a href="#cb21-72" tabindex="-1"></a><span class="do">##   SAT =~ sat2        0.8813      0.0289   30.4798    0.0000 [ 0.8167; 0.9308 ] </span></span>
+<span id="cb21-73"><a href="#cb21-73" tabindex="-1"></a><span class="do">##   SAT =~ sat3        0.7127      0.0530   13.4483    0.0000 [ 0.6016; 0.8078 ] </span></span>
+<span id="cb21-74"><a href="#cb21-74" tabindex="-1"></a><span class="do">##   SAT =~ sat4        0.7756      0.0492   15.7596    0.0000 [ 0.6750; 0.8576 ] </span></span>
+<span id="cb21-75"><a href="#cb21-75" tabindex="-1"></a><span class="do">##   LOY =~ loy1        0.9097      0.0508   17.9089    0.0000 [ 0.7884; 0.9879 ] </span></span>
+<span id="cb21-76"><a href="#cb21-76" tabindex="-1"></a><span class="do">##   LOY =~ loy2        0.5775      0.0854    6.7605    0.0000 [ 0.4023; 0.7188 ] </span></span>
+<span id="cb21-77"><a href="#cb21-77" tabindex="-1"></a><span class="do">##   LOY =~ loy3        0.9043      0.0411   22.0100    0.0000 [ 0.8080; 0.9744 ] </span></span>
+<span id="cb21-78"><a href="#cb21-78" tabindex="-1"></a><span class="do">##   LOY =~ loy4        0.4917      0.0996    4.9386    0.0000 [ 0.2906; 0.6661 ] </span></span>
 <span id="cb21-79"><a href="#cb21-79" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb21-80"><a href="#cb21-80" tabindex="-1"></a><span class="do">## Estimated weights:</span></span>
 <span id="cb21-81"><a href="#cb21-81" tabindex="-1"></a><span class="do">## ==================</span></span>
 <span id="cb21-82"><a href="#cb21-82" tabindex="-1"></a><span class="do">##                                                                CI_percentile   </span></span>
 <span id="cb21-83"><a href="#cb21-83" tabindex="-1"></a><span class="do">##   Weight           Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span id="cb21-84"><a href="#cb21-84" tabindex="-1"></a><span class="do">##   IMAG &lt;~ imag1      0.0156      0.1148    0.1363    0.8916 [-0.2033; 0.2368 ] </span></span>
-<span id="cb21-85"><a href="#cb21-85" tabindex="-1"></a><span class="do">##   IMAG &lt;~ imag2      0.4473      0.1468    3.0467    0.0023 [ 0.1494; 0.6970 ] </span></span>
-<span id="cb21-86"><a href="#cb21-86" tabindex="-1"></a><span class="do">##   IMAG &lt;~ imag3      0.6020      0.1361    4.4220    0.0000 [ 0.3324; 0.8500 ] </span></span>
-<span id="cb21-87"><a href="#cb21-87" tabindex="-1"></a><span class="do">##   EXPE &lt;~ expe1      0.2946      0.1175    2.5071    0.0122 [ 0.0611; 0.5277 ] </span></span>
-<span id="cb21-88"><a href="#cb21-88" tabindex="-1"></a><span class="do">##   EXPE &lt;~ expe2      0.6473      0.0831    7.7910    0.0000 [ 0.4624; 0.7960 ] </span></span>
-<span id="cb21-89"><a href="#cb21-89" tabindex="-1"></a><span class="do">##   EXPE &lt;~ expe3      0.2374      0.0903    2.6295    0.0086 [ 0.0684; 0.4221 ] </span></span>
-<span id="cb21-90"><a href="#cb21-90" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual1      0.2370      0.0913    2.5975    0.0094 [ 0.0680; 0.4104 ] </span></span>
-<span id="cb21-91"><a href="#cb21-91" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual2      0.4712      0.0761    6.1940    0.0000 [ 0.2929; 0.6017 ] </span></span>
-<span id="cb21-92"><a href="#cb21-92" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual3      0.1831      0.0781    2.3427    0.0191 [ 0.0180; 0.3261 ] </span></span>
-<span id="cb21-93"><a href="#cb21-93" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual4      0.1037      0.0553    1.8756    0.0607 [-0.0002; 0.2217 ] </span></span>
-<span id="cb21-94"><a href="#cb21-94" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual5      0.2049      0.0639    3.2051    0.0014 [ 0.0722; 0.3234 ] </span></span>
-<span id="cb21-95"><a href="#cb21-95" tabindex="-1"></a><span class="do">##   VAL &lt;~ val1        0.7163      0.0936    7.6540    0.0000 [ 0.5283; 0.8944 ] </span></span>
-<span id="cb21-96"><a href="#cb21-96" tabindex="-1"></a><span class="do">##   VAL &lt;~ val2        0.2202      0.0935    2.3548    0.0185 [ 0.0471; 0.3835 ] </span></span>
-<span id="cb21-97"><a href="#cb21-97" tabindex="-1"></a><span class="do">##   VAL &lt;~ val3        0.2082      0.0583    3.5714    0.0004 [ 0.0906; 0.3171 ] </span></span>
-<span id="cb21-98"><a href="#cb21-98" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat1        0.3209      0.0156   20.5427    0.0000 [ 0.2934; 0.3572 ] </span></span>
-<span id="cb21-99"><a href="#cb21-99" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat2        0.3059      0.0131   23.2739    0.0000 [ 0.2846; 0.3342 ] </span></span>
-<span id="cb21-100"><a href="#cb21-100" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat3        0.2474      0.0111   22.2428    0.0000 [ 0.2260; 0.2698 ] </span></span>
-<span id="cb21-101"><a href="#cb21-101" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat4        0.2692      0.0117   23.0572    0.0000 [ 0.2456; 0.2898 ] </span></span>
-<span id="cb21-102"><a href="#cb21-102" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy1        0.3834      0.0251   15.2717    0.0000 [ 0.3321; 0.4262 ] </span></span>
-<span id="cb21-103"><a href="#cb21-103" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy2        0.2434      0.0283    8.6166    0.0000 [ 0.1841; 0.2891 ] </span></span>
-<span id="cb21-104"><a href="#cb21-104" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy3        0.3812      0.0264   14.4438    0.0000 [ 0.3270; 0.4346 ] </span></span>
-<span id="cb21-105"><a href="#cb21-105" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy4        0.2073      0.0360    5.7586    0.0000 [ 0.1368; 0.2782 ] </span></span>
+<span id="cb21-84"><a href="#cb21-84" tabindex="-1"></a><span class="do">##   IMAG &lt;~ imag1      0.0156      0.1171    0.1335    0.8938 [-0.2110; 0.2467 ] </span></span>
+<span id="cb21-85"><a href="#cb21-85" tabindex="-1"></a><span class="do">##   IMAG &lt;~ imag2      0.4473      0.1471    3.0398    0.0024 [ 0.1571; 0.7249 ] </span></span>
+<span id="cb21-86"><a href="#cb21-86" tabindex="-1"></a><span class="do">##   IMAG &lt;~ imag3      0.6020      0.1389    4.3348    0.0000 [ 0.3074; 0.8543 ] </span></span>
+<span id="cb21-87"><a href="#cb21-87" tabindex="-1"></a><span class="do">##   EXPE &lt;~ expe1      0.2946      0.1186    2.4844    0.0130 [ 0.0572; 0.5185 ] </span></span>
+<span id="cb21-88"><a href="#cb21-88" tabindex="-1"></a><span class="do">##   EXPE &lt;~ expe2      0.6473      0.0826    7.8394    0.0000 [ 0.4725; 0.7909 ] </span></span>
+<span id="cb21-89"><a href="#cb21-89" tabindex="-1"></a><span class="do">##   EXPE &lt;~ expe3      0.2374      0.0939    2.5292    0.0114 [ 0.0533; 0.4147 ] </span></span>
+<span id="cb21-90"><a href="#cb21-90" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual1      0.2370      0.0890    2.6622    0.0078 [ 0.0699; 0.4282 ] </span></span>
+<span id="cb21-91"><a href="#cb21-91" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual2      0.4712      0.0751    6.2735    0.0000 [ 0.3020; 0.5996 ] </span></span>
+<span id="cb21-92"><a href="#cb21-92" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual3      0.1831      0.0772    2.3703    0.0178 [ 0.0107; 0.3303 ] </span></span>
+<span id="cb21-93"><a href="#cb21-93" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual4      0.1037      0.0622    1.6680    0.0953 [-0.0148; 0.2340 ] </span></span>
+<span id="cb21-94"><a href="#cb21-94" tabindex="-1"></a><span class="do">##   QUAL &lt;~ qual5      0.2049      0.0633    3.2347    0.0012 [ 0.0799; 0.3139 ] </span></span>
+<span id="cb21-95"><a href="#cb21-95" tabindex="-1"></a><span class="do">##   VAL &lt;~ val1        0.7163      0.0953    7.5162    0.0000 [ 0.5239; 0.8774 ] </span></span>
+<span id="cb21-96"><a href="#cb21-96" tabindex="-1"></a><span class="do">##   VAL &lt;~ val2        0.2202      0.0907    2.4287    0.0152 [ 0.0566; 0.3986 ] </span></span>
+<span id="cb21-97"><a href="#cb21-97" tabindex="-1"></a><span class="do">##   VAL &lt;~ val3        0.2082      0.0589    3.5366    0.0004 [ 0.0964; 0.3326 ] </span></span>
+<span id="cb21-98"><a href="#cb21-98" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat1        0.3209      0.0156   20.5364    0.0000 [ 0.2933; 0.3541 ] </span></span>
+<span id="cb21-99"><a href="#cb21-99" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat2        0.3059      0.0139   22.0701    0.0000 [ 0.2814; 0.3358 ] </span></span>
+<span id="cb21-100"><a href="#cb21-100" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat3        0.2474      0.0109   22.7352    0.0000 [ 0.2254; 0.2681 ] </span></span>
+<span id="cb21-101"><a href="#cb21-101" tabindex="-1"></a><span class="do">##   SAT &lt;~ sat4        0.2692      0.0114   23.5559    0.0000 [ 0.2464; 0.2911 ] </span></span>
+<span id="cb21-102"><a href="#cb21-102" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy1        0.3834      0.0277   13.8455    0.0000 [ 0.3328; 0.4399 ] </span></span>
+<span id="cb21-103"><a href="#cb21-103" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy2        0.2434      0.0298    8.1591    0.0000 [ 0.1779; 0.2973 ] </span></span>
+<span id="cb21-104"><a href="#cb21-104" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy3        0.3812      0.0264   14.4145    0.0000 [ 0.3344; 0.4321 ] </span></span>
+<span id="cb21-105"><a href="#cb21-105" tabindex="-1"></a><span class="do">##   LOY &lt;~ loy4        0.2073      0.0375    5.5273    0.0000 [ 0.1312; 0.2756 ] </span></span>
 <span id="cb21-106"><a href="#cb21-106" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb21-107"><a href="#cb21-107" tabindex="-1"></a><span class="do">## Estimated indicator correlations:</span></span>
 <span id="cb21-108"><a href="#cb21-108" tabindex="-1"></a><span class="do">## =================================</span></span>
 <span id="cb21-109"><a href="#cb21-109" tabindex="-1"></a><span class="do">##                                                                 CI_percentile   </span></span>
 <span id="cb21-110"><a href="#cb21-110" tabindex="-1"></a><span class="do">##   Correlation       Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span id="cb21-111"><a href="#cb21-111" tabindex="-1"></a><span class="do">##   imag1 ~~ imag2      0.6437      0.0639   10.0670    0.0000 [ 0.5209; 0.7512 ] </span></span>
-<span id="cb21-112"><a href="#cb21-112" tabindex="-1"></a><span class="do">##   imag1 ~~ imag3      0.5433      0.0697    7.7919    0.0000 [ 0.4110; 0.6684 ] </span></span>
-<span id="cb21-113"><a href="#cb21-113" tabindex="-1"></a><span class="do">##   imag2 ~~ imag3      0.7761      0.0365   21.2424    0.0000 [ 0.7008; 0.8418 ] </span></span>
-<span id="cb21-114"><a href="#cb21-114" tabindex="-1"></a><span class="do">##   expe1 ~~ expe2      0.5353      0.0639    8.3798    0.0000 [ 0.3984; 0.6467 ] </span></span>
-<span id="cb21-115"><a href="#cb21-115" tabindex="-1"></a><span class="do">##   expe1 ~~ expe3      0.4694      0.0613    7.6528    0.0000 [ 0.3509; 0.5889 ] </span></span>
-<span id="cb21-116"><a href="#cb21-116" tabindex="-1"></a><span class="do">##   expe2 ~~ expe3      0.5467      0.0594    9.2079    0.0000 [ 0.4327; 0.6532 ] </span></span>
-<span id="cb21-117"><a href="#cb21-117" tabindex="-1"></a><span class="do">##   qual1 ~~ qual2      0.6053      0.0601   10.0717    0.0000 [ 0.4813; 0.7119 ] </span></span>
-<span id="cb21-118"><a href="#cb21-118" tabindex="-1"></a><span class="do">##   qual1 ~~ qual3      0.5406      0.0609    8.8770    0.0000 [ 0.4216; 0.6483 ] </span></span>
-<span id="cb21-119"><a href="#cb21-119" tabindex="-1"></a><span class="do">##   qual1 ~~ qual4      0.5662      0.0698    8.1170    0.0000 [ 0.4296; 0.6940 ] </span></span>
-<span id="cb21-120"><a href="#cb21-120" tabindex="-1"></a><span class="do">##   qual1 ~~ qual5      0.5180      0.0690    7.5130    0.0000 [ 0.3906; 0.6505 ] </span></span>
-<span id="cb21-121"><a href="#cb21-121" tabindex="-1"></a><span class="do">##   qual2 ~~ qual3      0.6187      0.0572   10.8188    0.0000 [ 0.5116; 0.7317 ] </span></span>
-<span id="cb21-122"><a href="#cb21-122" tabindex="-1"></a><span class="do">##   qual2 ~~ qual4      0.6517      0.0633   10.3027    0.0000 [ 0.5196; 0.7599 ] </span></span>
-<span id="cb21-123"><a href="#cb21-123" tabindex="-1"></a><span class="do">##   qual2 ~~ qual5      0.6291      0.0566   11.1109    0.0000 [ 0.5200; 0.7383 ] </span></span>
-<span id="cb21-124"><a href="#cb21-124" tabindex="-1"></a><span class="do">##   qual3 ~~ qual4      0.4752      0.0611    7.7731    0.0000 [ 0.3589; 0.5885 ] </span></span>
-<span id="cb21-125"><a href="#cb21-125" tabindex="-1"></a><span class="do">##   qual3 ~~ qual5      0.5074      0.0616    8.2395    0.0000 [ 0.3961; 0.6296 ] </span></span>
-<span id="cb21-126"><a href="#cb21-126" tabindex="-1"></a><span class="do">##   qual4 ~~ qual5      0.6402      0.0578   11.0709    0.0000 [ 0.5145; 0.7436 ] </span></span>
-<span id="cb21-127"><a href="#cb21-127" tabindex="-1"></a><span class="do">##   val1 ~~ val2        0.6344      0.0540   11.7536    0.0000 [ 0.5161; 0.7265 ] </span></span>
-<span id="cb21-128"><a href="#cb21-128" tabindex="-1"></a><span class="do">##   val1 ~~ val3        0.4602      0.0679    6.7759    0.0000 [ 0.3270; 0.5828 ] </span></span>
-<span id="cb21-129"><a href="#cb21-129" tabindex="-1"></a><span class="do">##   val2 ~~ val3        0.6288      0.0649    9.6855    0.0000 [ 0.4988; 0.7504 ] </span></span>
+<span id="cb21-111"><a href="#cb21-111" tabindex="-1"></a><span class="do">##   imag1 ~~ imag2      0.6437      0.0649    9.9228    0.0000 [ 0.5038; 0.7517 ] </span></span>
+<span id="cb21-112"><a href="#cb21-112" tabindex="-1"></a><span class="do">##   imag1 ~~ imag3      0.5433      0.0678    8.0175    0.0000 [ 0.3992; 0.6696 ] </span></span>
+<span id="cb21-113"><a href="#cb21-113" tabindex="-1"></a><span class="do">##   imag2 ~~ imag3      0.7761      0.0399   19.4337    0.0000 [ 0.6923; 0.8511 ] </span></span>
+<span id="cb21-114"><a href="#cb21-114" tabindex="-1"></a><span class="do">##   expe1 ~~ expe2      0.5353      0.0598    8.9479    0.0000 [ 0.3993; 0.6442 ] </span></span>
+<span id="cb21-115"><a href="#cb21-115" tabindex="-1"></a><span class="do">##   expe1 ~~ expe3      0.4694      0.0597    7.8598    0.0000 [ 0.3519; 0.5827 ] </span></span>
+<span id="cb21-116"><a href="#cb21-116" tabindex="-1"></a><span class="do">##   expe2 ~~ expe3      0.5467      0.0589    9.2857    0.0000 [ 0.4157; 0.6510 ] </span></span>
+<span id="cb21-117"><a href="#cb21-117" tabindex="-1"></a><span class="do">##   qual1 ~~ qual2      0.6053      0.0599   10.1037    0.0000 [ 0.4726; 0.7032 ] </span></span>
+<span id="cb21-118"><a href="#cb21-118" tabindex="-1"></a><span class="do">##   qual1 ~~ qual3      0.5406      0.0632    8.5588    0.0000 [ 0.4105; 0.6494 ] </span></span>
+<span id="cb21-119"><a href="#cb21-119" tabindex="-1"></a><span class="do">##   qual1 ~~ qual4      0.5662      0.0692    8.1803    0.0000 [ 0.4185; 0.6847 ] </span></span>
+<span id="cb21-120"><a href="#cb21-120" tabindex="-1"></a><span class="do">##   qual1 ~~ qual5      0.5180      0.0674    7.6885    0.0000 [ 0.3809; 0.6376 ] </span></span>
+<span id="cb21-121"><a href="#cb21-121" tabindex="-1"></a><span class="do">##   qual2 ~~ qual3      0.6187      0.0568   10.8878    0.0000 [ 0.4890; 0.7104 ] </span></span>
+<span id="cb21-122"><a href="#cb21-122" tabindex="-1"></a><span class="do">##   qual2 ~~ qual4      0.6517      0.0600   10.8551    0.0000 [ 0.5212; 0.7600 ] </span></span>
+<span id="cb21-123"><a href="#cb21-123" tabindex="-1"></a><span class="do">##   qual2 ~~ qual5      0.6291      0.0589   10.6757    0.0000 [ 0.5037; 0.7295 ] </span></span>
+<span id="cb21-124"><a href="#cb21-124" tabindex="-1"></a><span class="do">##   qual3 ~~ qual4      0.4752      0.0641    7.4160    0.0000 [ 0.3454; 0.5888 ] </span></span>
+<span id="cb21-125"><a href="#cb21-125" tabindex="-1"></a><span class="do">##   qual3 ~~ qual5      0.5074      0.0677    7.4971    0.0000 [ 0.3652; 0.6295 ] </span></span>
+<span id="cb21-126"><a href="#cb21-126" tabindex="-1"></a><span class="do">##   qual4 ~~ qual5      0.6402      0.0567   11.2819    0.0000 [ 0.5199; 0.7418 ] </span></span>
+<span id="cb21-127"><a href="#cb21-127" tabindex="-1"></a><span class="do">##   val1 ~~ val2        0.6344      0.0565   11.2226    0.0000 [ 0.5109; 0.7375 ] </span></span>
+<span id="cb21-128"><a href="#cb21-128" tabindex="-1"></a><span class="do">##   val1 ~~ val3        0.4602      0.0660    6.9724    0.0000 [ 0.3303; 0.5835 ] </span></span>
+<span id="cb21-129"><a href="#cb21-129" tabindex="-1"></a><span class="do">##   val2 ~~ val3        0.6288      0.0618   10.1816    0.0000 [ 0.5110; 0.7433 ] </span></span>
 <span id="cb21-130"><a href="#cb21-130" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb21-131"><a href="#cb21-131" tabindex="-1"></a><span class="do">## ------------------------------------ Effects -----------------------------------</span></span>
 <span id="cb21-132"><a href="#cb21-132" tabindex="-1"></a><span class="do">## </span></span>
@@ -925,36 +926,36 @@
 <span id="cb21-134"><a href="#cb21-134" tabindex="-1"></a><span class="do">## ========================</span></span>
 <span id="cb21-135"><a href="#cb21-135" tabindex="-1"></a><span class="do">##                                                               CI_percentile   </span></span>
 <span id="cb21-136"><a href="#cb21-136" tabindex="-1"></a><span class="do">##   Total effect    Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span id="cb21-137"><a href="#cb21-137" tabindex="-1"></a><span class="do">##   EXPE ~ IMAG       0.4714      0.0643    7.3304    0.0000 [ 0.3478; 0.5937 ] </span></span>
-<span id="cb21-138"><a href="#cb21-138" tabindex="-1"></a><span class="do">##   QUAL ~ IMAG       0.3933      0.0593    6.6272    0.0000 [ 0.2837; 0.5071 ] </span></span>
-<span id="cb21-139"><a href="#cb21-139" tabindex="-1"></a><span class="do">##   QUAL ~ EXPE       0.8344      0.0230   36.3520    0.0000 [ 0.7839; 0.8747 ] </span></span>
-<span id="cb21-140"><a href="#cb21-140" tabindex="-1"></a><span class="do">##   VAL ~ IMAG        0.2974      0.0595    4.9962    0.0000 [ 0.1919; 0.4245 ] </span></span>
-<span id="cb21-141"><a href="#cb21-141" tabindex="-1"></a><span class="do">##   VAL ~ EXPE        0.6309      0.0511   12.3516    0.0000 [ 0.5326; 0.7351 ] </span></span>
-<span id="cb21-142"><a href="#cb21-142" tabindex="-1"></a><span class="do">##   VAL ~ QUAL        0.7013      0.0807    8.6869    0.0000 [ 0.5286; 0.8452 ] </span></span>
-<span id="cb21-143"><a href="#cb21-143" tabindex="-1"></a><span class="do">##   SAT ~ IMAG        0.4807      0.0669    7.1871    0.0000 [ 0.3531; 0.6151 ] </span></span>
-<span id="cb21-144"><a href="#cb21-144" tabindex="-1"></a><span class="do">##   SAT ~ EXPE        0.5001      0.0598    8.3606    0.0000 [ 0.3751; 0.6134 ] </span></span>
-<span id="cb21-145"><a href="#cb21-145" tabindex="-1"></a><span class="do">##   SAT ~ QUAL        0.5911      0.0901    6.5587    0.0000 [ 0.3993; 0.7669 ] </span></span>
-<span id="cb21-146"><a href="#cb21-146" tabindex="-1"></a><span class="do">##   SAT ~ VAL         0.5270      0.0893    5.8988    0.0000 [ 0.3312; 0.6753 ] </span></span>
-<span id="cb21-147"><a href="#cb21-147" tabindex="-1"></a><span class="do">##   LOY ~ IMAG        0.4840      0.0657    7.3680    0.0000 [ 0.3555; 0.6246 ] </span></span>
-<span id="cb21-148"><a href="#cb21-148" tabindex="-1"></a><span class="do">##   LOY ~ EXPE        0.3142      0.0553    5.6808    0.0000 [ 0.2044; 0.4287 ] </span></span>
-<span id="cb21-149"><a href="#cb21-149" tabindex="-1"></a><span class="do">##   LOY ~ QUAL        0.3714      0.0819    4.5371    0.0000 [ 0.2196; 0.5416 ] </span></span>
-<span id="cb21-150"><a href="#cb21-150" tabindex="-1"></a><span class="do">##   LOY ~ VAL         0.3311      0.0745    4.4448    0.0000 [ 0.1762; 0.4586 ] </span></span>
-<span id="cb21-151"><a href="#cb21-151" tabindex="-1"></a><span class="do">##   LOY ~ SAT         0.6283      0.0824    7.6245    0.0000 [ 0.4449; 0.7869 ] </span></span>
+<span id="cb21-137"><a href="#cb21-137" tabindex="-1"></a><span class="do">##   EXPE ~ IMAG       0.4714      0.0709    6.6489    0.0000 [ 0.3331; 0.6053 ] </span></span>
+<span id="cb21-138"><a href="#cb21-138" tabindex="-1"></a><span class="do">##   QUAL ~ IMAG       0.3933      0.0649    6.0609    0.0000 [ 0.2677; 0.5227 ] </span></span>
+<span id="cb21-139"><a href="#cb21-139" tabindex="-1"></a><span class="do">##   QUAL ~ EXPE       0.8344      0.0231   36.1700    0.0000 [ 0.7818; 0.8723 ] </span></span>
+<span id="cb21-140"><a href="#cb21-140" tabindex="-1"></a><span class="do">##   VAL ~ IMAG        0.2974      0.0640    4.6435    0.0000 [ 0.1813; 0.4323 ] </span></span>
+<span id="cb21-141"><a href="#cb21-141" tabindex="-1"></a><span class="do">##   VAL ~ EXPE        0.6309      0.0520   12.1431    0.0000 [ 0.5212; 0.7206 ] </span></span>
+<span id="cb21-142"><a href="#cb21-142" tabindex="-1"></a><span class="do">##   VAL ~ QUAL        0.7013      0.0856    8.1943    0.0000 [ 0.5281; 0.8616 ] </span></span>
+<span id="cb21-143"><a href="#cb21-143" tabindex="-1"></a><span class="do">##   SAT ~ IMAG        0.4807      0.0699    6.8769    0.0000 [ 0.3318; 0.6113 ] </span></span>
+<span id="cb21-144"><a href="#cb21-144" tabindex="-1"></a><span class="do">##   SAT ~ EXPE        0.5001      0.0572    8.7408    0.0000 [ 0.3769; 0.5990 ] </span></span>
+<span id="cb21-145"><a href="#cb21-145" tabindex="-1"></a><span class="do">##   SAT ~ QUAL        0.5911      0.0938    6.3014    0.0000 [ 0.4271; 0.7741 ] </span></span>
+<span id="cb21-146"><a href="#cb21-146" tabindex="-1"></a><span class="do">##   SAT ~ VAL         0.5270      0.0856    6.1590    0.0000 [ 0.3592; 0.6844 ] </span></span>
+<span id="cb21-147"><a href="#cb21-147" tabindex="-1"></a><span class="do">##   LOY ~ IMAG        0.4840      0.0669    7.2332    0.0000 [ 0.3408; 0.6064 ] </span></span>
+<span id="cb21-148"><a href="#cb21-148" tabindex="-1"></a><span class="do">##   LOY ~ EXPE        0.3142      0.0530    5.9336    0.0000 [ 0.2181; 0.4271 ] </span></span>
+<span id="cb21-149"><a href="#cb21-149" tabindex="-1"></a><span class="do">##   LOY ~ QUAL        0.3714      0.0817    4.5446    0.0000 [ 0.2351; 0.5528 ] </span></span>
+<span id="cb21-150"><a href="#cb21-150" tabindex="-1"></a><span class="do">##   LOY ~ VAL         0.3311      0.0732    4.5242    0.0000 [ 0.2136; 0.4840 ] </span></span>
+<span id="cb21-151"><a href="#cb21-151" tabindex="-1"></a><span class="do">##   LOY ~ SAT         0.6283      0.0787    7.9872    0.0000 [ 0.4828; 0.7924 ] </span></span>
 <span id="cb21-152"><a href="#cb21-152" tabindex="-1"></a><span class="do">## </span></span>
 <span id="cb21-153"><a href="#cb21-153" tabindex="-1"></a><span class="do">## Estimated indirect effects:</span></span>
 <span id="cb21-154"><a href="#cb21-154" tabindex="-1"></a><span class="do">## ===========================</span></span>
 <span id="cb21-155"><a href="#cb21-155" tabindex="-1"></a><span class="do">##                                                                  CI_percentile   </span></span>
 <span id="cb21-156"><a href="#cb21-156" tabindex="-1"></a><span class="do">##   Indirect effect    Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span id="cb21-157"><a href="#cb21-157" tabindex="-1"></a><span class="do">##   QUAL ~ IMAG          0.3933      0.0593    6.6272    0.0000 [ 0.2837; 0.5071 ] </span></span>
-<span id="cb21-158"><a href="#cb21-158" tabindex="-1"></a><span class="do">##   VAL ~ IMAG           0.2974      0.0595    4.9962    0.0000 [ 0.1919; 0.4245 ] </span></span>
-<span id="cb21-159"><a href="#cb21-159" tabindex="-1"></a><span class="do">##   VAL ~ EXPE           0.5852      0.0700    8.3551    0.0000 [ 0.4344; 0.7130 ] </span></span>
-<span id="cb21-160"><a href="#cb21-160" tabindex="-1"></a><span class="do">##   SAT ~ IMAG           0.2357      0.0479    4.9239    0.0000 [ 0.1493; 0.3394 ] </span></span>
-<span id="cb21-161"><a href="#cb21-161" tabindex="-1"></a><span class="do">##   SAT ~ EXPE           0.5173      0.0688    7.5193    0.0000 [ 0.3900; 0.6627 ] </span></span>
-<span id="cb21-162"><a href="#cb21-162" tabindex="-1"></a><span class="do">##   SAT ~ QUAL           0.3696      0.0642    5.7537    0.0000 [ 0.2425; 0.4958 ] </span></span>
-<span id="cb21-163"><a href="#cb21-163" tabindex="-1"></a><span class="do">##   LOY ~ IMAG           0.3020      0.0581    5.1978    0.0000 [ 0.2007; 0.4292 ] </span></span>
-<span id="cb21-164"><a href="#cb21-164" tabindex="-1"></a><span class="do">##   LOY ~ EXPE           0.3142      0.0553    5.6808    0.0000 [ 0.2044; 0.4287 ] </span></span>
-<span id="cb21-165"><a href="#cb21-165" tabindex="-1"></a><span class="do">##   LOY ~ QUAL           0.3714      0.0819    4.5371    0.0000 [ 0.2196; 0.5416 ] </span></span>
-<span id="cb21-166"><a href="#cb21-166" tabindex="-1"></a><span class="do">##   LOY ~ VAL            0.3311      0.0745    4.4448    0.0000 [ 0.1762; 0.4586 ] </span></span>
+<span id="cb21-157"><a href="#cb21-157" tabindex="-1"></a><span class="do">##   QUAL ~ IMAG          0.3933      0.0649    6.0609    0.0000 [ 0.2677; 0.5227 ] </span></span>
+<span id="cb21-158"><a href="#cb21-158" tabindex="-1"></a><span class="do">##   VAL ~ IMAG           0.2974      0.0640    4.6435    0.0000 [ 0.1813; 0.4323 ] </span></span>
+<span id="cb21-159"><a href="#cb21-159" tabindex="-1"></a><span class="do">##   VAL ~ EXPE           0.5852      0.0731    8.0064    0.0000 [ 0.4387; 0.7221 ] </span></span>
+<span id="cb21-160"><a href="#cb21-160" tabindex="-1"></a><span class="do">##   SAT ~ IMAG           0.2357      0.0505    4.6666    0.0000 [ 0.1391; 0.3354 ] </span></span>
+<span id="cb21-161"><a href="#cb21-161" tabindex="-1"></a><span class="do">##   SAT ~ EXPE           0.5173      0.0667    7.7523    0.0000 [ 0.3970; 0.6524 ] </span></span>
+<span id="cb21-162"><a href="#cb21-162" tabindex="-1"></a><span class="do">##   SAT ~ QUAL           0.3696      0.0617    5.9940    0.0000 [ 0.2478; 0.4828 ] </span></span>
+<span id="cb21-163"><a href="#cb21-163" tabindex="-1"></a><span class="do">##   LOY ~ IMAG           0.3020      0.0571    5.2906    0.0000 [ 0.2061; 0.4280 ] </span></span>
+<span id="cb21-164"><a href="#cb21-164" tabindex="-1"></a><span class="do">##   LOY ~ EXPE           0.3142      0.0530    5.9336    0.0000 [ 0.2181; 0.4271 ] </span></span>
+<span id="cb21-165"><a href="#cb21-165" tabindex="-1"></a><span class="do">##   LOY ~ QUAL           0.3714      0.0817    4.5446    0.0000 [ 0.2351; 0.5528 ] </span></span>
+<span id="cb21-166"><a href="#cb21-166" tabindex="-1"></a><span class="do">##   LOY ~ VAL            0.3311      0.0732    4.5242    0.0000 [ 0.2136; 0.4840 ] </span></span>
 <span id="cb21-167"><a href="#cb21-167" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span></code></pre></div>
 <p>Several bootstrap-based confidence intervals are implemented, see <code>?infer()</code>:</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">

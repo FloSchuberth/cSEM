@@ -22,4 +22,4 @@ plot(x, ...)
 
 ## See also
 
-[`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
+[`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md)

@@ -131,13 +131,13 @@ is based on Hesterberg (2015) and Davison and Hinkley (1997) .
   resamples of resamples. See
   [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md).
 
-By default, all but the student t-interval confidence interval and the
-bias-corrected and accelerated confidence interval are calculated. The
-reason for excluding these quantities by default are that both require
-an additional resampling step. The former requires jackknife estimates
-to compute influence values and the latter requires double bootstrap.
-Both can potentially be time consuming. Hence, computation is triggered
-only if explicitly chosen.
+By default, all but the studentized t-interval confidence interval and
+the bias-corrected and accelerated confidence interval are calculated.
+The reason for excluding these quantities by default are that both
+require an additional resampling step. The former requires jackknife
+estimates to compute influence values and the latter requires double
+bootstrap. Both can potentially be time consuming. Hence, computation is
+triggered only if explicitly chosen.
 
 ## References
 
@@ -187,17 +187,17 @@ a <- csem(satisfaction, model, .resample_method = "bootstrap", .R = 20,
 inf <- infer(a)
 
 inf$Path_estimates$CI_basic
-#>      EXPE ~ IMAG QUAL ~ EXPE VAL ~ EXPE VAL ~ QUAL   SAT ~ IMAG SAT ~ EXPE
-#> 95%L   0.6111537    1.025595  -5.519772   4.922898 -0.302052957   2.465248
-#> 95%U   0.7710611    1.078719  -4.018114   6.367852  0.005196601   3.724094
-#>      SAT ~ QUAL SAT ~ VAL  LOY ~ IMAG LOY ~ SAT
-#> 95%L  -5.324349  2.089718 -0.09370249 0.4398135
-#> 95%U  -3.411999  2.909916  0.32977934 0.8717407
+#>      EXPE ~ IMAG QUAL ~ EXPE VAL ~ EXPE VAL ~ QUAL  SAT ~ IMAG SAT ~ EXPE
+#> 95%L   0.6188149    1.013925  -5.168136   4.515820 -0.39615653   1.017378
+#> 95%U   0.7931585    1.069196  -3.637169   6.029488  0.08305188   3.108442
+#>      SAT ~ QUAL SAT ~ VAL LOY ~ IMAG LOY ~ SAT
+#> 95%L  -4.328858  1.511609  0.0838587 0.3669229
+#> 95%U  -1.682072  2.484558  0.4180167 0.7268059
 inf$Indirect_effect$sd
 #> QUAL ~ IMAG  VAL ~ IMAG  VAL ~ EXPE  SAT ~ IMAG  SAT ~ EXPE  SAT ~ QUAL 
-#>  0.05105230  0.04939081  0.48101573  0.05236750  0.34869353  0.46866576 
+#>  0.05676117  0.06012811  0.45195334  0.05499705  0.59877249  0.61236692 
 #>  LOY ~ IMAG  LOY ~ EXPE  LOY ~ QUAL   LOY ~ VAL 
-#>  0.05715704  0.10988429  0.29519328  0.18391415 
+#>  0.07369501  0.09182837  0.39689509  0.14354887 
 
 ### Compute the bias-corrected and accelerated and/or the studentized t-inverval.
 ## For the studentied t-interval confidence interval a double bootstrap is required.

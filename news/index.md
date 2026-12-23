@@ -2,6 +2,29 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html) for
+  multi-group models: only `.benchmark`, `.cv_folds`,
+  `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the
+  groups. All other arguments, including `.seed`, `.approach_predict`
+  and `.disattenuate`, were silently replaced by their defaults. Results
+  for multi-group models can therefore differ from earlier versions.
+
+- [`predict()`](https://rdrr.io/r/stats/predict.html) is now an S3
+  method for [`stats::predict()`](https://rdrr.io/r/stats/predict.html)
+  ([`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md))
+  instead of a separate exported function. Previously, attaching cSEM
+  masked [`stats::predict()`](https://rdrr.io/r/stats/predict.html), so
+  [`predict()`](https://rdrr.io/r/stats/predict.html) failed for other
+  model classes such as `lm`. The first argument is renamed from
+  `.object` to `object`. `predict(.object = res)` still works but is
+  deprecated. [`cSEM::predict()`](https://rdrr.io/r/stats/predict.html)
+  no longer exists; use
+  [`predict()`](https://rdrr.io/r/stats/predict.html) instead. Thanks to
+  stolucc for reporting this issue and proposing a fix, and to M-Colley
+  for this contribution
+  ([\#643](https://github.com/FloSchuberth/cSEM/issues/643),
+  [\#645](https://github.com/FloSchuberth/cSEM/issues/645)).
+
 - Fix bug in
   [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md): PCA
   weights, i.e., `.approach_weights = "PCA"` or `"PCA"` as a mode in
@@ -202,16 +225,14 @@ CRAN release: 2022-11-24
   ([\#441](https://github.com/FloSchuberth/cSEM/issues/441))
 
 - The default value for argument `.r` (the number of repetitions) of
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  was changed from 10 to 1 since more than one repetition is hardly ever
-  necessary.
+  [`predict()`](https://rdrr.io/r/stats/predict.html) was changed from
+  10 to 1 since more than one repetition is hardly ever necessary.
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  is now able to predict categorical indicators (a procedure known as
-  OrdPLScPredict).
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  therefore gains a number of new arguments, namely:
-  `.approach_score_target`, `.sim_points`, `.treat_as_continuous`, and
+- [`predict()`](https://rdrr.io/r/stats/predict.html) is now able to
+  predict categorical indicators (a procedure known as OrdPLScPredict).
+  [`predict()`](https://rdrr.io/r/stats/predict.html) therefore gains a
+  number of new arguments, namely: `.approach_score_target`,
+  `.sim_points`, `.treat_as_continuous`, and
   `.approach_score_benchmark`.
 
 - Removed argument `.verbose` from
@@ -224,9 +245,8 @@ CRAN release: 2022-11-24
   construct is supplied
   ([\#441](https://github.com/FloSchuberth/cSEM/issues/441))
 
-- Bug fix:
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  no longer fails when LOOCV is used
+- Bug fix: [`predict()`](https://rdrr.io/r/stats/predict.html) no longer
+  fails when LOOCV is used
   ([\#337](https://github.com/FloSchuberth/cSEM/issues/337))
 
 - Bug fix: fix print method for
@@ -240,15 +260,14 @@ CRAN release: 2022-11-24
   Ability Test (CVPAT) to compare the predictive performance of two
   models ([\#455](https://github.com/FloSchuberth/cSEM/issues/455))
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  is now able to perform predictions either based on the earliest
-  antecedents, i.e., the values of the indicators associated to
-  exogenous constructs or based on the direct antecedents, i.e., based
-  on the values or predictions associated to the direct antecedents
-  (3485)
+- [`predict()`](https://rdrr.io/r/stats/predict.html) is now able to
+  perform predictions either based on the earliest antecedents, i.e.,
+  the values of the indicators associated to exogenous constructs or
+  based on the direct antecedents, i.e., based on the values or
+  predictions associated to the direct antecedents (3485)
 
-- [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  a variety of prediction metrics are added
+- [`predict()`](https://rdrr.io/r/stats/predict.html) a variety of
+  prediction metrics are added
 
 ## cSEM 0.4.0 (2021-04-20)
 
@@ -260,7 +279,7 @@ CRAN release: 2021-04-19
   [`exportToExcel()`](https://floschuberth.github.io/cSEM/reference/exportToExcel.md).
   The function conveniently exports the results from
   [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md),
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md),
+  [`predict()`](https://rdrr.io/r/stats/predict.html),
   [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md)
   and
   [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md)
@@ -274,10 +293,9 @@ CRAN release: 2021-04-19
   (thanks to [@Benjamin](https://github.com/Benjamin) Liengaard for
   pointing it out).
 
-- Bug fix:
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  no longer silently returns empty predictions when `.test_data` does
-  not contain rownames.
+- Bug fix: [`predict()`](https://rdrr.io/r/stats/predict.html) no longer
+  silently returns empty predictions when `.test_data` does not contain
+  rownames.
 
 - Bug fix: calculation of the MSE in `modelSelectionCriteria()` resulted
   in a vector of incorrect length. In some cases this affected the
@@ -383,7 +401,7 @@ CRAN release: 2020-10-12
   ([\#393](https://github.com/FloSchuberth/cSEM/issues/393))
 
 - Add checks to plot methods for
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md),
+  [`predict()`](https://rdrr.io/r/stats/predict.html),
   `doFloodlightAnalysis`, and, `doFloodlightAnalysis`.
 
 - Several documentation updates and typo corrections.
@@ -532,13 +550,13 @@ CRAN release: 2020-03-29
 #### predict()
 
 - Update documentation for
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md).
+  [`predict()`](https://rdrr.io/r/stats/predict.html).
 
 - Integrate and document `cSEMPredict` method for generic function
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html). Now users
   may call [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on
   an object created by
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md).
+  [`predict()`](https://rdrr.io/r/stats/predict.html).
   ([\#337](https://github.com/FloSchuberth/cSEM/issues/337))
 
 - Add the density of the residuals as plot to
@@ -546,17 +564,15 @@ CRAN release: 2020-03-29
   ([\#337](https://github.com/FloSchuberth/cSEM/issues/337))
 
 - Remove argument `.only_common_factors` for postestimation function
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md).
-  Now
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
-  returns predictions for composite models as well. This will break
-  existing code that uses `predict(..., .only_common_factors = ...)`.
-  You will get an `unused argument (.only_common_factors = FALSE)`
-  error. Simply remove the argument to fix it.
+  [`predict()`](https://rdrr.io/r/stats/predict.html). Now
+  [`predict()`](https://rdrr.io/r/stats/predict.html) returns
+  predictions for composite models as well. This will break existing
+  code that uses `predict(..., .only_common_factors = ...)`. You will
+  get an `unused argument (.only_common_factors = FALSE)` error. Simply
+  remove the argument to fix it.
   ([\#330](https://github.com/FloSchuberth/cSEM/issues/330))
 
-- Fixed error in
-  [`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
+- Fixed error in [`predict()`](https://rdrr.io/r/stats/predict.html)
   when the dataset used to obtain `.object` contained a character
   column. ([\#345](https://github.com/FloSchuberth/cSEM/issues/345))
 

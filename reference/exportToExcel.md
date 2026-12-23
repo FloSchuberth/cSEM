@@ -33,7 +33,7 @@ exportToExcel(
 
 Export results from postestimation functions
 [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md),
-[`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md),
+[`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md),
 [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md)
 and
 [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md)
@@ -59,5 +59,5 @@ Note: rerunning `exportToExcel()` without changing `.filename` and
 
 [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md),
 [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md),
-[`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md),
+[`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md),
 [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md)

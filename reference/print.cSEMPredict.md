@@ -23,4 +23,4 @@ print(x, .metrics = c("MAE", "RMSE", "Q2"), ...)
 
 [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md),
 [cSEMResults](https://floschuberth.github.io/cSEM/reference/csem_results.md),
-[`predict()`](https://floschuberth.github.io/cSEM/reference/predict.md)
+[`predict.cSEMResults()`](https://floschuberth.github.io/cSEM/reference/predict.cSEMResults.md)
