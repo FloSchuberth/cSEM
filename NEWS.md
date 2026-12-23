@@ -11,7 +11,8 @@
   `stats::predict()`, so `predict()` failed for other model classes such as `lm`.
   The first argument is renamed from `.object` to `object`. `predict(.object = res)`
   still works but is deprecated. `cSEM::predict()` no longer exists; use
-  `predict()` instead. Thanks to M-Colley for this contribution (#643, #645).
+  `predict()` instead. Thanks to stolucc for reporting this issue and proposing a
+  fix, and to M-Colley for this contribution (#643, #645).
 
 - Fix bug in `csem()`: PCA weights, i.e., `.approach_weights = "PCA"` or `"PCA"` 
   as a mode in `.PLS_modes`, failed with an error if a construct had a single 

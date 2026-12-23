@@ -33,7 +33,8 @@ groups, etc.).
 - `predict()` is now an S3 method for `stats::predict()`. Previously, loading cSEM 
   masked `stats::predict()`, so `predict()` failed for other models such as `lm`. 
   The first argument is renamed from `.object` to `object`. `predict(.object = res)` 
-  still works but is deprecated. Thanks to M-Colley for this contribution.
+  still works but is deprecated. Thanks to stolucc for reporting this issue and to 
+  M-Colley for this contribution.
 
 - Fix: PCA weights (`.approach_weights = "PCA"` or mode `"PCA"` in `.PLS_modes`) 
   failed for constructs with a single indicator. Thanks to stolucc for 
