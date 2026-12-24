@@ -66,10 +66,8 @@ dat <- MASS::mvrnorm(300, rep(0, nrow(Sigma$Sigma)),
                      Sigma = Sigma$Sigma, empirical = TRUE)
 
 ## Estimate
-for(i in c("PLS-PM", "GSCA", "SUMCORR", "MAXVAR", "MINVAR", "GENVAR", "PCA",
-           "unit", "bartlett", "regression")) {
-  ## - "SSQCOR" is excluded as it is rather unstable, regularly producing differences
-  ##   between estimate and population value larger than 0.01.
+for(i in c("PLS-PM", "GSCA", "SUMCORR", "MAXVAR", "MINVAR", "GENVAR", "SSQCORR",
+           "PCA", "unit", "bartlett", "regression")) {
   
   if(i == "PLS-PM"){
     for(j in c("modeA","modeB")){
@@ -127,9 +125,7 @@ dat <- MASS::mvrnorm(300, rep(0, nrow(Sigma$Sigma)),
                      Sigma = Sigma$Sigma, empirical = TRUE)
 
 ## Estimate
-for(i in c("PLS-PM", "GSCA", "SUMCORR", "MAXVAR", "MINVAR", "GENVAR")) {
-  ## - "SSQCOR" is excluded as it is rather unstable, regularily producing differences
-  ##   between estimate and population value larger than 0.01.
+for(i in c("PLS-PM", "GSCA", "SUMCORR", "MAXVAR", "MINVAR", "GENVAR", "SSQCORR")) {
   ## - "PCA" is excluded as weights obtained by PCA are not population weights but 
   ##   simply the first principal component of S_jj.
   ## - "unit" is excluded as unit weights are inconsitent "estimates" for the
@@ -363,21 +359,44 @@ test_that("csem recovers the quadratic-times-linear effects", {
 # ==============================================================================
 # Kettenring's criteria
 # ==============================================================================
-test_that("GENVAR and SSQCORR optimize the composite correlation matrix", {
-  model <- "
-  eta1 <~ y11 + y12 + y13
-  eta2 <~ y21 + y22 + y23
-  eta3 <~ y31 + y32 + y33
-  eta1 ~~ eta2
-  eta1 ~~ eta3
-  eta2 ~~ eta3
-  "
-  vcv <- function(approach) {
-    set.seed(1)
-    csem(threecommonfactors, model, 
-         .approach_weights = approach)$Estimates$Proxy_VCV
+model_kettenring <- "
+IMAG <~ imag1 + imag2 + imag3 + imag4
+EXPE <~ expe1 + expe2
+QUAL <~ qual1 + qual2 + qual3
+IMAG ~~ EXPE
+IMAG ~~ QUAL
+EXPE ~~ QUAL
+"
+approaches_kettenring <- c("SUMCORR", "MAXVAR", "SSQCORR", "MINVAR", "GENVAR")
+res_kettenring <- lapply(approaches_kettenring, function(a) {
+  set.seed(1)
+  csem(satisfaction, model_kettenring, .approach_weights = a)
+})
+names(res_kettenring) <- approaches_kettenring
+
+test_that("GENVAR and SSQCORR optimize their criterion", {
+  P    <- lapply(res_kettenring, function(x) x$Estimates$Proxy_VCV)
+  ssq  <- sapply(P, function(x) sum(x^2))
+  dets <- sapply(P, det)
+  
+  # Each criterion beats the solutions of the other criteria. For this model, 
+  # the criteria lead to clearly different solutions.
+  expect_true(all(ssq["SSQCORR"] > ssq[setdiff(approaches_kettenring, "SSQCORR")]))
+  expect_true(all(dets["GENVAR"] < dets[setdiff(approaches_kettenring, "GENVAR")]))
+  
+  # Optima of an independent implementation (multistart optimization over 
+  # the unit spheres of the block-specific weights)
+  expect_equal(unname(dets["GENVAR"]), 0.2113091, tolerance = 1e-5)
+  expect_equal(unname(ssq["SSQCORR"]), 5.3923942, tolerance = 1e-5)
+})
+
+test_that("Kettenring's approaches return weights with positive loading sums", {
+  for(a in approaches_kettenring) {
+    loading_sums <- rowSums(res_kettenring[[a]]$Estimates$Loading_estimates)
+    if(a == "SUMCORR") {
+      expect_gt(sum(loading_sums), 0)
+    } else {
+      expect_true(all(loading_sums > 0), label = a)
+    }
   }
-  # Optima found by stats::optim() on the same criteria
-  expect_equal(det(vcv("GENVAR")), 0.4945064, tolerance = 1e-6)
-  expect_equal(sum(vcv("SSQCORR")^2), 4.520849, tolerance = 1e-5)
 })
