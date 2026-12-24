@@ -153,9 +153,11 @@ estimatePath <- function(
         r2    = NA
         r2adj = NA
         
-        # The VIF should be based on the second-stage equation 
-        vif <- if(length(names_Z) > 1) {
-          diag(solve(cov2cor(.P[names_Z, names_Z, drop = FALSE])))
+        # The VIF is based on the second-stage equation, i.e. on the fitted
+        # values of the independent variables: V(X_hat) = beta_1st' V(Z) beta_1st
+        vif <- if(length(names_X) > 1) {
+          diag(solve(cov2cor(
+            t(beta_1st) %*% .P[names_Z, names_Z, drop = FALSE] %*% beta_1st)))
         } else {
           NA
         }

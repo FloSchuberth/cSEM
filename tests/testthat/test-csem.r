@@ -400,3 +400,27 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
     }
   }
 })
+
+# ==============================================================================
+# VIF with 2SLS
+# ==============================================================================
+test_that("The 2SLS VIF refers to the regressors of the second stage", {
+  model <- "
+  IMAG <~ imag1 + imag2 + imag3
+  EXPE <~ expe1 + expe2 + expe3
+  QUAL <~ qual1 + qual2 + qual3
+  VAL  <~ val1 + val2 + val3
+  SAT  <~ sat1 + sat2 + sat3
+  EXPE ~ IMAG
+  VAL  ~ IMAG
+  QUAL ~ IMAG
+  SAT  ~ EXPE + QUAL
+  "
+  r <- csem(satisfaction, model, .disattenuate = FALSE, 
+            .approach_paths = "2SLS",
+            .instruments = list(SAT = c("IMAG", "VAL", "QUAL")))
+  H <- as.data.frame(r$Estimates$Construct_scores)
+  EXPE_hat <- fitted(lm(EXPE ~ IMAG + VAL + QUAL, H))
+  vif <- 1 / (1 - cor(EXPE_hat, H$QUAL)^2)
+  expect_equal(r$Estimates$VIF$SAT, c(EXPE = vif, QUAL = vif))
+})
