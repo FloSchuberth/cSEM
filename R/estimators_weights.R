@@ -266,21 +266,27 @@ calculateWeightsKettenring <- function(
     # nameInd := List with indicator names per block (indicator_names_ls)
     # name    := Vector of composites names (construct_names)
     
+    # Composite correlation matrix implied by wtilde
+    composite_cor <- function(wtilde, R, RDsqrt, nameInd) {
+      names(wtilde) <- unlist(nameInd)
+      A <- as.matrix(Matrix::bdiag(lapply(nameInd, function(x) cbind(wtilde[x]))))
+      t(A) %*% RDsqrt %*% R %*% RDsqrt %*% A
+    }
+    
     fn <- switch (.approach_gcca,
       "SUMCORR" = {
         function(wtilde, R, RDsqrt, nameInd, nameLV) {
-          -(t(wtilde) %*% RDsqrt %*% R %*% RDsqrt %*% t(t(wtilde)))
+          -sum(composite_cor(wtilde, R, RDsqrt, nameInd))
         }
       },
       "GENVAR"  = {
         function(wtilde, R, RDsqrt, nameInd, nameLV) {
-          det(-(t(wtilde) %*% RDsqrt %*% R %*% RDsqrt %*% t(t(wtilde))))
+          det(composite_cor(wtilde, R, RDsqrt, nameInd))
         }
       },
       "SSQCORR" = {
         function(wtilde, R, RDsqrt, nameInd, nameLV) {
-          norm(-(t(wtilde) %*% RDsqrt %*% R %*% RDsqrt %*% t(t(wtilde))), 
-               type = "F")
+          -sum(composite_cor(wtilde, R, RDsqrt, nameInd)^2)
         }
       }
     )
@@ -315,6 +321,12 @@ calculateWeightsKettenring <- function(
     W <- lapply(indicator_names_ls, function(x) {
       
       w <- as.vector(H[x, x] %*% wtilde[x])
+
+      # The GENVAR and SSQCORR criteria do not depend on the sign of a block.
+      # Choose the sign for which the sum of the composite loadings is positive.
+      if(.approach_gcca != "SUMCORR" && sum(.S[x, x] %*% w) < 0) {
+        w <- -w
+      }
 
       return(w)
     })

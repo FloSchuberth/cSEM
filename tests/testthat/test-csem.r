@@ -359,3 +359,25 @@ test_that("csem recovers the quadratic-times-linear effects", {
   expect_equal(get_est("ETA3 ~ ETA1.ETA1.ETA2"), 0.12, tolerance = tol)
   expect_equal(get_est("ETA3 ~ ETA2.ETA2.ETA1"), -0.10, tolerance = tol)
 })
+
+# ==============================================================================
+# Kettenring's criteria
+# ==============================================================================
+test_that("GENVAR and SSQCORR optimize the composite correlation matrix", {
+  model <- "
+  eta1 <~ y11 + y12 + y13
+  eta2 <~ y21 + y22 + y23
+  eta3 <~ y31 + y32 + y33
+  eta1 ~~ eta2
+  eta1 ~~ eta3
+  eta2 ~~ eta3
+  "
+  vcv <- function(approach) {
+    set.seed(1)
+    csem(threecommonfactors, model, 
+         .approach_weights = approach)$Estimates$Proxy_VCV
+  }
+  # Optima found by stats::optim() on the same criteria
+  expect_equal(det(vcv("GENVAR")), 0.4945064, tolerance = 1e-6)
+  expect_equal(sum(vcv("SSQCORR")^2), 4.520849, tolerance = 1e-5)
+})
