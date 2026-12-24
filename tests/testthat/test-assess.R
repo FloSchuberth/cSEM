@@ -282,3 +282,27 @@ test_that("print() still shows the HTMT with at least two common factors", {
   expect_true(any(grepl("HTMT2 matrix", printed)))
   expect_false(any(grepl("could not be computed", printed)))
 })
+
+test_that("VIFs of second-order models carry no '_temp' suffix", {
+  model <- "
+  LOY ~ c4 + IMAG
+  c4   =~ EXPE + VAL
+  EXPE =~ expe1 + expe2 + expe3
+  VAL  =~ val1 + val2 + val3
+  IMAG =~ imag1 + imag2 + imag3
+  LOY  =~ loy1 + loy2 + loy3
+  "
+  res <- csem(satisfaction, model)
+  vif <- assess(res, .quality_criterion = "vif")$VIF
+  expect_identical(rownames(vif), "LOY")
+  expect_setequal(colnames(vif), c("c4", "IMAG"))
+
+  # Two predictors: VIF = 1 / (1 - r^2)
+  P <- res$Second_stage$Estimates$Construct_VCV
+  i <- gsub("_temp", "", rownames(P))
+  r <- P[i == "c4", i == "IMAG"]
+  expect_equal(vif["LOY", "c4"], 1 / (1 - r^2))
+
+  vif_summarize <- summarize(res)$Second_stage$Estimates$VIF
+  expect_setequal(names(vif_summarize$LOY), c("c4", "IMAG"))
+})
