@@ -248,3 +248,14 @@ test_that("calculateGFI uses tr(A^2) for ML and GLS", {
   expect_equal(calculateGFI(res, .type_gfi = "GLS"), gfi(S))
   expect_equal(calculateGFI(res, .type_gfi = "ULS"), gfi(diag(nrow(S))))
 })
+
+test_that("print() works without an HTMT, i.e. with less than two common factors", {
+  model <- "
+  eta2 ~ eta1
+  eta1 <~ y11 + y12 + y13
+  eta2 <~ y21 + y22 + y23
+  "
+  out <- assess(csem(threecommonfactors, model))
+  expect_null(out$HTMT$htmts)
+  expect_output(print(out), "Discriminant validity assessment")
+})

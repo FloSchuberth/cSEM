@@ -305,7 +305,7 @@ print.cSEMAssess <- function(x, ...) {
   if(any(names(x) %in% c("Fornell-Larcker", "HTMT", "HTMT2"))) {
     cat2("\n\n", rule2("Discriminant validity assessment"))
     # HTMT
-    if(any(names(x) == "HTMT") && !is.null(x$HTMT)) {
+    if(any(names(x) == "HTMT") && !is.null(x$HTMT$htmts)) {
       header_htmt <- "Heterotrait-monotrait ratio of correlations matrix (HTMT matrix)"
       cat2("\n\n\t", header_htmt,
            "\n\t", makeLine(type = 1, width = nchar(header_htmt)), "\n",
@@ -326,7 +326,7 @@ print.cSEMAssess <- function(x, ...) {
       print(x$HTMT$htmts)
     }
 # HTMT2
-    if(any(names(x) == "HTMT2") && !is.null(x$HTMT2)) {
+    if(any(names(x) == "HTMT2") && !is.null(x$HTMT2$htmts)) {
       header_htmt2 <- "Advanced heterotrait-monotrait ratio of correlations matrix (HTMT2 matrix)"
       cat2("\n\n\t", header_htmt2,
            "\n\t", makeLine(type = 1, width = nchar(header_htmt2)), "\n",
