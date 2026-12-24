@@ -2,6 +2,25 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) with
+  `.approach_weights = "GENVAR"` or `"SSQCORR"`: both criteria were
+  evaluated on the sum of all composite correlations instead of the
+  composite correlation matrix. As a consequence, `"GENVAR"` returned
+  the `"SUMCORR"` solution, and `"SSQCORR"` minimized the absolute sum
+  of the composite correlations. Both criteria are now optimized as
+  defined by Kettenring (1971). Estimates obtained with `"GENVAR"` and
+  `"SSQCORR"` differ from earlier versions. Thanks to M-Colley for this
+  contribution
+  ([\#650](https://github.com/FloSchuberth/cSEM/issues/650)).
+
+- The signs of the weights obtained by Kettenring’s approaches
+  (`"SUMCORR"`, `"MAXVAR"`, `"SSQCORR"`, `"MINVAR"`, `"GENVAR"`) are now
+  determined. For `"SUMCORR"`, the sum of all composite loadings is
+  positive. For the other approaches, the sum of the composite loadings
+  of each block is positive. Previously, the signs were arbitrary. Signs
+  of weights and loadings can therefore differ from earlier versions.
+
 - Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html) for
   multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the

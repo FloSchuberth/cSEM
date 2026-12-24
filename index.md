@@ -25,7 +25,14 @@ procedures (e.g., verify admissibility of the estimates, assess the
 model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
-## News (2026-12-21):
+## News (2026-12-25):
+
+- Fix: `.approach_weights = "GENVAR"` returned the `"SUMCORR"` solution,
+  and `"SSQCORR"` minimized the absolute sum of the composite
+  correlations. Both criteria are now optimized as defined by Kettenring
+  (1971), so their estimates differ from earlier versions. The signs of
+  the weights of all Kettenring approaches are now determined by the
+  composite loadings. Thanks to M-Colley for this contribution.
 
 - [`predict()`](https://rdrr.io/r/stats/predict.html) is now an S3
   method for [`stats::predict()`](https://rdrr.io/r/stats/predict.html).
