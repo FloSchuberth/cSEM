@@ -444,7 +444,7 @@ a particular weight.
 1. If $\bm{W} = \hat{\bm{I}}$, the GFI is based on SSE and the SST from a unweighted least
    squares (ULS) estimation.
    
-Note that for any quadratic matrix \bm{X}, we have: $\text{trace}(\bm{X}^2) = \sum_{i,j} x^2_i$.
+Note that for any symmetric matrix \bm{X}, we have: $\text{trace}(\bm{X}^2) = \sum_{i,j} x^2_i$.
 
 Main references: @Joereskog1982, @Mulaik1989 and @Tanaka1985
 
