@@ -82,7 +82,7 @@
 #'   Moreover, `.approach_p_adjust` is ignored and no overall decision
 #'   is returned.
 #'   For a more detailed description, see also \insertCite{Henseler2009;textual}{cSEM}.}
-#' \item{`.approach_mgd = "CI_param"`: Approach mentioned in \insertCite{Sarstedt2011;textual}{cSEM}}{
+#' \item{`.approach_mgd = "CI_para"`: Approach mentioned in \insertCite{Sarstedt2011;textual}{cSEM}}{
 #'   This approach is based on the confidence intervals constructed around the 
 #'   parameter estimates of the two groups. If the parameter of one group falls within 
 #'   the confidence interval of the other group and/or vice versa, it can be concluded 
@@ -1253,7 +1253,7 @@ testMGD <- function(
  
   ## Bootstrap-specific information
   if(any(.approach_mgd %in% c("all", "Sarstedt", "Keil", "Nitzl", "Henseler",
-                              "CI_param","CI_overlap"))) {
+                              "CI_para","CI_overlap"))) {
     # Collect bootstrap information
     info_boot <-lapply(.object, function(x){
       if(inherits(.object, "cSEMResults_2ndorder")) {
