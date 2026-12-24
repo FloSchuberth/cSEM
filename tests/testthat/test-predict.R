@@ -132,3 +132,17 @@ test_that("predict() passes .seed to all groups", {
   expect_equal(predict(res_multi_linear, .cv_folds = 2, .seed = 1),
                predict(res_multi_linear, .cv_folds = 2, .seed = 1))
 })
+
+test_that("predict() fits the lm benchmark with an intercept", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  out <- predict(csem(satisfaction, model), .benchmark = "lm", .test_data = test)
+  fit <- lm(cbind(sat1, sat2, sat3) ~ imag1 + imag2 + imag3, data = satisfaction)
+  res <- as.matrix(test[, c("sat1", "sat2", "sat3")]) - predict(fit, test)
+
+  expect_equal(unname(out$Residuals_benchmark[[1]]), unname(res))
+})
