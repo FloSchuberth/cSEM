@@ -400,3 +400,21 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
     }
   }
 })
+
+# ==============================================================================
+# Adjusted R2 of nonlinear models
+# ==============================================================================
+test_that("The adjusted R2 of a nonlinear model counts all regressors", {
+  model <- "
+  IMAG <~ imag1 + imag2 + imag3
+  EXPE <~ expe1 + expe2 + expe3
+  QUAL <~ qual1 + qual2 + qual3
+  EXPE ~ IMAG
+  QUAL ~ EXPE + IMAG + IMAG.IMAG
+  "
+  r <- csem(satisfaction, model, .disattenuate = FALSE)
+  n <- nrow(satisfaction)
+  k <- c(EXPE = 1, QUAL = 3)
+  expect_equal(r$Estimates$R2adj, 
+               1 - (1 - r$Estimates$R2) * (n - 1) / (n - k - 1))
+})

@@ -283,7 +283,7 @@ estimatePath <- function(
                  SIMPLIFY = FALSE)
     
     # Adjusted R^2 
-    r2adj <- mapply(function(x,y) 1-(1-x)*(n-1)/(n-nrow(y)),
+    r2adj <- mapply(function(x,y) 1-(1-x)*(n-1)/(n-nrow(y)-1),
                    x = r2,
                    y = coef)
     
@@ -403,7 +403,7 @@ estimatePath <- function(
           
           coef[[k]]  <- solve(vcv[[k]]) %*% t(cv_endo_explana_ls[[k]])
           r2[[k]]    <- t(coef[[k]]) %*% vcv[[k]] %*% coef[[k]]
-          r2adj[[k]] <- 1-(1-r2[[k]])*(n-1)/(n-nrow(coef[[k]]))
+          r2adj[[k]] <- 1-(1-r2[[k]])*(n-1)/(n-nrow(coef[[k]])-1)
           vif[[k]]   <-       tryCatch(
             expr  = {diag(solve(cov2cor(vcv[[k]])))},
             error = function(e) {
