@@ -172,9 +172,9 @@ f4 <- function(.i, .j, .Q, .H, .var_struc_error, .temp = NULL) {
 
       freq      <- tab_i$Component_freq
       component <- tab_i$Component
-      select    <- tab_i[tab_i$Component_freq == 1 && grepl("zeta", tab_i$Component)]
+      select    <- tab_i[tab_i$Component_freq == 1 & grepl("zeta", tab_i$Component), ]
 
-      if(length(select) != 0) {
+      if(nrow(select) != 0) {
 
       moment[k] <- 0
 

@@ -326,13 +326,9 @@ estimatePath <- function(
       # Add a "structural equation" for all exogenous constructs
       temp <- intersect(rownames(.csem_model$structural), vars_exo)
       
-      if(length(temp) > 0 ) {
-        
-        struc_coef_ls <- lapply(temp, function(x) {
-          struc_coef_ls[[x]] <- 1
-          names(struc_coef_ls[[x]]) <- x
-          struc_coef_ls
-        })[[1]] # there is a problem here 
+      for(x in temp) {
+        struc_coef_ls[[x]]        <- 1
+        names(struc_coef_ls[[x]]) <- x
       }
       
       ### Calculation ==========================================================

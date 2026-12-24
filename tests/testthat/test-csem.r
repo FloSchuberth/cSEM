@@ -400,3 +400,34 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
     }
   }
 })
+
+# ==============================================================================
+# Replacement approach
+# ==============================================================================
+test_that("The replacement approach recovers the population path coefficients", {
+  # population: E1 = .3 X1 + .2 X2 + .15 (X1^2 - 1), E2 = .5 E1 + .2 X1 + .1 X2
+  set.seed(1)
+  n  <- 1e5
+  X  <- MASS::mvrnorm(n, c(0, 0), matrix(c(1, .4, .4, 1), 2))
+  s1 <- .3 * X[, 1] + .2 * X[, 2] + .15 * (X[, 1]^2 - 1)
+  E1 <- s1 + rnorm(n, sd = sqrt(1 - var(s1)))
+  s2 <- .5 * E1 + .2 * X[, 1] + .1 * X[, 2]
+  E2 <- s2 + rnorm(n, sd = sqrt(1 - var(s2)))
+  ind <- function(f) sapply(c(.8, .75, .7), function(l) l * f + rnorm(n, sd = sqrt(1 - l^2)))
+  d <- as.data.frame(cbind(ind(X[, 1]), ind(X[, 2]), ind(E1), ind(E2)))
+  names(d) <- paste0(rep(c("a", "b", "c", "e"), each = 3), 1:3)
+  model <- "
+  X1 =~ a1 + a2 + a3
+  X2 =~ b1 + b2 + b3
+  E1 =~ c1 + c2 + c3
+  E2 =~ e1 + e2 + e3
+  E1 ~ X1 + X2 + X1.X1
+  E2 ~ E1 + X1 + X2
+  "
+  r <- csem(d, model, .approach_nl = "replace", .normality = TRUE)
+  P <- r$Estimates$Path_estimates
+  expect_equal(unname(P["E1", c("X1", "X2", "X1.X1")]), c(.3, .2, .15), 
+               tolerance = 0.03)
+  expect_equal(unname(P["E2", c("E1", "X1", "X2")]), c(.5, .2, .1), 
+               tolerance = 0.03)
+})
