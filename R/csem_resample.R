@@ -672,6 +672,15 @@ resamplecSEMResults <- function(
     }
     
     ## Add resamples and additional information 
+    # The jackknife draws one resample per observation, whatever .R is
+    n_obs <- if(inherits(.object, "cSEMResults_2ndorder")) {
+      nrow(.object$Second_stage$Information$Data)
+    } else {
+      nrow(.object$Information$Data)
+    }
+    if(.resample_method == "jackknife") .R <- n_obs
+    if(.resample_method2 == "jackknife") .R2 <- n_obs
+    
     if(inherits(.object, "cSEMResults_2ndorder")) {
       resample_out <- c(.object$Second_stage$Information)
       resample_out[[length(resample_out) + 1]] <- list(

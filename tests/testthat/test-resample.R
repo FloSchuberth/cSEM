@@ -21,3 +21,17 @@ test_that("reverseSign() flips only parameters whose sign differs", {
   expect_equal(out$Total_effect, x_ref$Total_effect)
   expect_equal(out$Indirect_effect, x_ref$Indirect_effect)
 })
+
+## Number of runs -------------------------------------------------------------
+test_that("the jackknife reports one run per observation", {
+  res <- csem(threecommonfactors[1:50, ], "
+  eta2 ~ eta1
+  eta1 =~ y11 + y12 + y13
+  eta2 =~ y21 + y22 + y23
+  ")
+  out <- resamplecSEMResults(res, .resample_method = "jackknife")
+  info <- out$Information$Information_resample
+  
+  expect_equal(info$Number_of_runs, 50)
+  expect_equal(info$Number_of_admissibles, 50)
+})
