@@ -746,10 +746,10 @@ calculateRelativeGoF <- function(
       # calculate the largest Eigenvalue
       denominator <- eigen(S[indicator_names,indicator_names])$values[1]
       
-      numerator/denominator
+      sum(numerator)/denominator
     })
     
-    T1 <- mean(unlist(T1))
+    T1 <- mean(T1)
     
 
     T2 <- sapply(cons_endo,function(x){
@@ -763,7 +763,8 @@ calculateRelativeGoF <- function(
       S_depind <- S[indicators_dep,indicators_ind,drop=FALSE]
       S_inddep <- t(S_depind)
       
-      rho2 <- eigen(solve(S_depdep)%*%S_depind%*%solve(S_indind)%*%S_inddep)$values[1]
+      # The matrix is not symmetric, so eigen() can return complex numbers
+      rho2 <- Re(eigen(solve(S_depdep)%*%S_depind%*%solve(S_indind)%*%S_inddep)$values[1])
       
       
       R2[x]/rho2
