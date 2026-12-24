@@ -400,3 +400,20 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
     }
   }
 })
+
+# ==============================================================================
+# Croon approach
+# ==============================================================================
+test_that("Croon's approach uses standardized loadings", {
+  model <- "
+  IMAG =~ imag1
+  EXPE =~ expe1 + expe2 + expe3 + expe4
+  EXPE ~ IMAG
+  "
+  r <- csem(satisfaction, model, .approach_weights = "unit")
+  f <- lavaan::cfa("EXPE =~ expe1 + expe2 + expe3 + expe4", satisfaction)
+  expect_equal(r$Estimates$Reliabilities[["IMAG"]], 1)
+  expect_equal(unname(r$Estimates$Loading_estimates["EXPE", 2:5]),
+               lavaan::standardizedSolution(f)$est.std[1:4], 
+               tolerance = 1e-5)
+})
