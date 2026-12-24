@@ -272,21 +272,31 @@ BcaCIResample <- function(.object, .first_resample, .probs) {
   cl <- 1 - .probs[seq(1, length(.probs), by = 2)]*2
   
   ## influence values (estimated via jackknife)
-  # Delete resamples and cSEMResults_resampled class tag 
-  # to be able to run resampling again. 
-  # if(any(class(.object) == "cSEMResults_2ndorder")) {
-  #   .object$Second_stage$Information$ResamplesEstimates$Estimates_resample <- NULL
-  #   .object$Second_stage$Estimates$Information_resample <- NULL
-  # } else {
-  #   .object$Estimates$Estimates_resample <- NULL
-  #   .object$Estimates$Information_resample <- NULL
-  # }
+  # Delete the resamples and the cSEMResults_resampled class tag. Otherwise the
+  # jackknife results are appended after the existing resamples and
+  # `$Estimates_resample` below returns the existing ones.
+  if(inherits(.object, "cSEMResults_2ndorder")) {
+    info <- .object$Second_stage$Information$Resamples$Information_resample
+    .object$Second_stage$Information[["Resamples"]] <- NULL
+  } else {
+    info <- .object$Information$Information_resample
+    .object$Estimates[["Estimates_resample"]] <- NULL
+    .object$Information[["Information_resample"]] <- NULL
+  }
   class(.object) <- setdiff(class(.object), "cSEMResults_resampled")
   
-  jack <- resamplecSEMResults(
-    .object = .object,
-    .resample_method = "jackknife"
-  )
+  # The jackknife must compute the same quantities as the original resampling.
+  # This includes the quantities of `.user_funs`.
+  jack <- do.call("resamplecSEMResults", c(
+    list(
+      .object               = quote(.object),
+      .resample_method      = "jackknife",
+      .user_funs            = info$User_funs,
+      .handle_inadmissibles = if(info$Handle_inadmissibles == "ignore") "ignore" else "drop",
+      .sign_change_option   = info$Sign_change_option
+    ),
+    info$User_funs_arguments
+  ))
   
   jack_estimates <- if(any(class(jack) == "cSEMResults_2ndorder")) {
     jack$Second_stage$Information$Resamples$Estimates$Estimates1
@@ -297,7 +307,7 @@ BcaCIResample <- function(.object, .first_resample, .probs) {
     1/6 * (sum(x^3) / sum(x^2)^1.5)
   }
   
-  a <- lapply(jack_estimates, function(x) {
+  a <- lapply(jack_estimates[names(.first_resample)], function(x) {
     jack_bar <- colMeans(x$Resampled)
     t(jack_bar - t(x$Resampled))
   }) %>% 
