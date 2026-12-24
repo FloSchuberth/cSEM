@@ -70,7 +70,7 @@ mutateVector <- function(.object,
 #' 
 #' @keywords internal
 calculateFitness <- function(.matrix_vector, 
-                             .data, 
+                             .args, 
                              .model_org,
                              .only_structural,
                              .ms_criterion,
@@ -94,7 +94,11 @@ calculateFitness <- function(.matrix_vector,
   model <- .model_org
   model$structural <- struc_model
   
-  out <- csem(.data = .data, .model = model)
+  args <- .args
+  args$.model <- model
+  args$.resample_method <- "none"
+  args[[".id"]] <- NULL
+  out <- do.call(csem, args)
   if (sum(verify(out)) != 0){
     return(.fbar)
   }
