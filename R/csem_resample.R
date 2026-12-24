@@ -155,10 +155,17 @@ resampleData <- function(
       data <- as.data.frame(.object$Information$Arguments$.data)
       id   <- NULL
     } else if(any(class(.object) %in% "cSEMResults_multi")) {
-      data        <- .object[[1]]$Information$Data_pooled
-      data_split  <- lapply(.object, function(x) x$Information$Arguments$.data)
-      id          <- ifelse(is.null(.object[[1]]$Information$Arguments$.id), 
-                            "id", .object[[1]]$Information$Arguments$.id)
+      data_split <- lapply(.object, function(x) x$Information$Arguments$.data)
+      id         <- .object[[1]]$Information$Arguments$.id
+      if(is.null(id)) {
+        # Data given as a list: the pooled data has no id column
+        id        <- "id"
+        data       <- as.data.frame(do.call(rbind, data_split))
+        data[, id] <- rep(names(data_split), times = sapply(data_split, nrow))
+      } else {
+        data <- .object[[1]]$Information$Data_pooled
+        if(is.numeric(id)) id <- colnames(data)[id]
+      }
     } else if(any(class(.object) %in% "cSEMResults_2ndorder")) {
       data <- .object$First_stage$Information$Arguments$.data
       id   <- NULL
@@ -197,7 +204,7 @@ resampleData <- function(
 
     } else if(any(class(.data) == "list")) {
       
-      data <- do.call(rbind, .data)
+      data <- as.data.frame(do.call(rbind, .data))
 
       if(is.null(names(.data))) {
         data[, "id"] <- rep(paste0("Data_", 1:length(.data)), 
