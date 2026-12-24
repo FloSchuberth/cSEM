@@ -163,3 +163,21 @@ test_that("predict() lm benchmark matches lm() with cross-validation", {
   }))
   expect_equal(unname(as.matrix(out$Residuals_benchmark[[1]])), unname(res))
 })
+
+test_that("predict() estimates the benchmark if .test_data is given", {
+  model <- "
+  EXPE ~ IMAG
+  SAT ~ IMAG + EXPE
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  res <- csem(satisfaction, model)
+  res_unit <- csem(satisfaction, model, .approach_weights = "unit")
+
+  out <- predict(res, .benchmark = "unit", .test_data = test)
+  out_unit <- predict(res_unit, .benchmark = "NA", .test_data = test)
+
+  expect_equal(out$Residuals_benchmark, out_unit$Residuals_target)
+})
