@@ -94,6 +94,14 @@ test_that("assess() works for list of data", {
   expect_equal(class(assess(res_multi_2ndorder)), "list")
 })
 
+test_that("calculateCN() and calculateDf() pass their arguments to each group", {
+  expect_equal(calculateCN(res_multi_linear, .alpha = 0.01),
+               lapply(res_multi_linear, calculateCN, .alpha = 0.01))
+  # 9 indicators: 9 * 8 / 2 correlations
+  expect_equal(unlist(calculateDf(res_multi_linear, .null_model = TRUE)),
+               c("group1" = 36, "group2" = 36, "group3" = 36))
+})
+
 ### Test individual assess's helper functions individually ---------------------
 
 ## calculateAVE()
