@@ -163,3 +163,18 @@ test_that("predict() lm benchmark matches lm() with cross-validation", {
   }))
   expect_equal(unname(as.matrix(out$Residuals_benchmark[[1]])), unname(res))
 })
+
+test_that("Q2_predict compares squared errors with the training mean", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  y <- c("sat1", "sat2", "sat3")
+  test <- satisfaction[201:250, ]
+  out <- predict(csem(satisfaction, model), .test_data = test)
+  press <- colSums(out$Residuals_target[[1]]^2)
+  sso <- colSums(sweep(as.matrix(test[, y]), 2, colMeans(satisfaction[, y]))^2)
+
+  expect_equal(out$Prediction_metrics$Q2_predict, unname(1 - press / sso))
+})
