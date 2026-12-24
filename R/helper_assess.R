@@ -1291,11 +1291,14 @@ calculateHTMTasymptoticSE <- function(.gradients, .X) {
 #' Internal: Calculate the nth root
 #' @noRd
 #' 
-calculateNthRoot <- function(.x, .n){
-  if(.x < 0 && .n %% 2 == 1){
-    sign(.x) * abs(.x)^(1/.n)
+calculateGeometricMean <- function(.x) {
+  # Average the logs. prod() underflows to zero for large indicator blocks.
+  root <- exp(mean(log(abs(.x))))
+  if(prod(sign(.x)) < 0) {
+    # A negative product only has a real root of odd degree
+    if(length(.x) %% 2 == 1) -root else NaN
   } else {
-    .x^(1/.n)
+    root
   }
 }
 
@@ -1403,13 +1406,13 @@ calculateHTMTcore <- function(
         warning2("The monotrait-heteromethod correlations show different signs.\n",
         "Hence the HTMT2 cannot be calculated.")
       }
-      temp1 <- calculateNthRoot(prod(x[[1]]), length(x[[1]]))
+      temp1 <- calculateGeometricMean(x[[1]])
       # monotrait 2
       if(abs(sum(sign(x[[2]]))) != length(x[[2]])){
         warning2("The monotrait-heteromethod correlations show different signs.\n",
         "Hence the HTMT2 cannot be calculated.")
       }
-      temp2 <- calculateNthRoot(prod(x[[2]]), length(x[[2]]))
+      temp2 <- calculateGeometricMean(x[[2]])
       # heterotrait
       # If all hetertrait correlations are negative take the absolute value
       # and return later the negative htmt value
@@ -1421,7 +1424,7 @@ calculateHTMTcore <- function(
         warning2("The heterotrait-heteromethod block could not be computed.\n",
                  "Hence the HTMT2 cannot be calculated.")
       }
-      temp3 <- calculateNthRoot(prod(x[[3]]), length(x[[3]]))
+      temp3 <- calculateGeometricMean(x[[3]])
       
       # return the geometric means
       c(temp1,temp2,temp3,sign_identification)

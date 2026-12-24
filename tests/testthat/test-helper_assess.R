@@ -279,3 +279,25 @@ test_that("the delta-method CI attains nominal coverage (Monte Carlo)", {
   # the delta-method SE tracks the Monte-Carlo sd of the estimates
   expect_equal(mean(ses), sd(ests), tolerance = 0.1 * sd(ests))
 })
+
+test_that("HTMT2 does not underflow for large indicator blocks", {
+  set.seed(1)
+  n <- 1000
+  f <- MASS::mvrnorm(n, c(0, 0), matrix(c(1, 0.5, 0.5, 1), 2))
+  X <- cbind(f[, rep(1, 30)], f[, rep(2, 30)]) * 0.7 +
+    matrix(rnorm(n * 60, sd = sqrt(1 - 0.7^2)), n)
+  colnames(X) <- c(paste0("x", 1:30), paste0("y", 1:30))
+  model <- paste0("B ~ A\nA =~ ", paste0("x", 1:30, collapse = " + "),
+                  "\nB =~ ", paste0("y", 1:30, collapse = " + "))
+  res <- csem(X, model)
+
+  R   <- cor(X)
+  gm  <- function(x) exp(mean(log(x)))
+  R_a <- R[1:30, 1:30]
+  R_b <- R[31:60, 31:60]
+  expected <- gm(R[31:60, 1:30]) /
+    sqrt(gm(R_a[lower.tri(R_a)]) * gm(R_b[lower.tri(R_b)]))
+
+  out <- calculateHTMT(res, .type_htmt = "htmt2")
+  expect_equal(out$htmts["B", "A"], expected)
+})
