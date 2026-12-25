@@ -691,16 +691,18 @@ weight.</p>
 the GFI is based on the SSE and the SST from a maximum likelihood
 estimation.</li>
 <li>If
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐖</mi><mo>=</mo><mover><mi>𝐒</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\boldsymbol{\mathbf{W}} = \hat{\boldsymbol{\mathbf{S}}}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐖</mi><mo>=</mo><mi>𝐒</mi></mrow><annotation encoding="application/x-tex">\boldsymbol{\mathbf{W}} = \boldsymbol{\mathbf{S}}</annotation></semantics></math>,
 the GFI is based on SSE and the SST from a generalized least squares
 (GLS) estimation.</li>
 <li>If
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐖</mi><mo>=</mo><mover><mi>𝐈</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\boldsymbol{\mathbf{W}} = \hat{\boldsymbol{\mathbf{I}}}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐖</mi><mo>=</mo><mi>𝐈</mi></mrow><annotation encoding="application/x-tex">\boldsymbol{\mathbf{W}} = \boldsymbol{\mathbf{I}}</annotation></semantics></math>,
 the GFI is based on SSE and the SST from a unweighted least squares
 (ULS) estimation.</li>
 </ol>
-<p>Note that for any quadratic matrix , we have:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">trace</mtext><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐗</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\text{trace}(\boldsymbol{\mathbf{X}}^2) = \sum_{i,j} x^2_i</annotation></semantics></math>.</p>
+<p>Note that for any symmetric matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐗</mi><annotation encoding="application/x-tex">\boldsymbol{\mathbf{X}}</annotation></semantics></math>,
+we have:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">trace</mtext><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐗</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msubsup><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\text{trace}(\boldsymbol{\mathbf{X}}^2) = \sum_{i,j} x^2_{ij}</annotation></semantics></math>.</p>
 <p>Main references: <span class="citation">Jöreskog and Sörbom
 (1982)</span>, <span class="citation">Mulaik et al. (1989)</span> and
 <span class="citation">Tanaka and Huba (1985)</span></p>

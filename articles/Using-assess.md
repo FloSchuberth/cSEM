@@ -487,15 +487,15 @@ computed by choosing a particular weight.
 1.  If $`\boldsymbol{\mathbf{W}} = \hat{\boldsymbol{\mathbf{\Sigma}}}`$,
     the GFI is based on the SSE and the SST from a maximum likelihood
     estimation.
-2.  If $`\boldsymbol{\mathbf{W}} = \hat{\boldsymbol{\mathbf{S}}}`$, the
-    GFI is based on SSE and the SST from a generalized least squares
-    (GLS) estimation.
-3.  If $`\boldsymbol{\mathbf{W}} = \hat{\boldsymbol{\mathbf{I}}}`$, the
-    GFI is based on SSE and the SST from a unweighted least squares
-    (ULS) estimation.
+2.  If $`\boldsymbol{\mathbf{W}} = \boldsymbol{\mathbf{S}}`$, the GFI is
+    based on SSE and the SST from a generalized least squares (GLS)
+    estimation.
+3.  If $`\boldsymbol{\mathbf{W}} = \boldsymbol{\mathbf{I}}`$, the GFI is
+    based on SSE and the SST from a unweighted least squares (ULS)
+    estimation.
 
-Note that for any quadratic matrix , we have:
-$`\text{trace}(\boldsymbol{\mathbf{X}}^2) = \sum_{i,j} x^2_i`$.
+Note that for any symmetric matrix $`\boldsymbol{\mathbf{X}}`$, we have:
+$`\text{trace}(\boldsymbol{\mathbf{X}}^2) = \sum_{i,j} x^2_{ij}`$.
 
 Main references: Jöreskog and Sörbom (1982), Mulaik et al. (1989) and
 Tanaka and Huba (1985)

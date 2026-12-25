@@ -2,6 +2,22 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in
+  [`calculateGFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  for `.type_gfi = "ML"` (the default) and `"GLS"`: the traces in the
+  GFI were computed as `trace(t(A) %*% A)` instead of `trace(A %*% A)`.
+  Since `A` is not symmetric, the two differ. The GFI is now computed as
+  in Mulaik et al. (1989) for ML and Tanaka and Huba (1985) for GLS.
+  This also affects the GFI reported by
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  and
+  [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md)
+  with `.fit_measures = TRUE`. GFI values for `"ML"` and `"GLS"`
+  therefore differ from earlier versions. For example, the GFI of the
+  model in the README changes from 0.728 to 0.813. `.type_gfi = "ULS"`
+  is not affected. Thanks to M-Colley for this contribution
+  ([\#646](https://github.com/FloSchuberth/cSEM/issues/646)).
+
 - Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html): the
   `lm` benchmark regressed the endogenous indicators on the exogenous
   indicators without an intercept. For data that are not centered,
