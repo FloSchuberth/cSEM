@@ -40,7 +40,7 @@ test_that("Assess works for all choices of .quality_criterion", {
   expect_equal(unname(a$Chi_square), 14.61547, tolerance = 1e-05)
   expect_equal(unname(a$Chi_square_df), 0.6643398, tolerance = 1e-07)
   expect_equal(unname(a$CFI), 1, tolerance = 1e-07)
-  expect_equal(unname(a$GFI), 0.9927503, tolerance = 1e-07)
+  expect_equal(unname(a$GFI), 0.9934548, tolerance = 1e-07)
   expect_equal(unname(a$CN), 1159.24462058346, tolerance = 1e-07)
   expect_equal(unname(a$IFI), 1.005165, tolerance = 1e-06)
   expect_equal(unname(a$NFI), 0.9899318 , tolerance = 1e-07)
@@ -153,4 +153,25 @@ test_that("Test that calculateGFI returns the correct output:", {
   expect_length(calculateGFI(res_single_2ndorder), 1)
   expect_length(calculateGFI(res_single_2ndorder, .type = "ULS"), 1)
   
+})
+
+test_that("calculateGFI uses tr(A^2) for ML and GLS", {
+  model <- "
+  EXPE ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3
+  "
+  res <- csem(satisfaction, model)
+  S <- res$Estimates$Indicator_VCV
+  Sigma <- fit(res)
+
+  # GFI with the symmetric matrices W^-1/2 X W^-1/2, see the vignette "Using assess"
+  gfi <- function(W) {
+    e <- eigen(W, symmetric = TRUE)
+    root <- e$vectors %*% diag(1 / sqrt(e$values)) %*% t(e$vectors)
+    1 - sum((root %*% (S - Sigma) %*% root)^2) / sum((root %*% S %*% root)^2)
+  }
+  expect_equal(calculateGFI(res), gfi(Sigma))
+  expect_equal(calculateGFI(res, .type_gfi = "GLS"), gfi(S))
+  expect_equal(calculateGFI(res, .type_gfi = "ULS"), gfi(diag(nrow(S))))
 })
