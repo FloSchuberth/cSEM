@@ -1,5 +1,15 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `calculateGFI()` for `.type_gfi = "ML"` (the default) and `"GLS"`:
+  the traces in the GFI were computed as `trace(t(A) %*% A)` instead of 
+  `trace(A %*% A)`. Since `A` is not symmetric, the two differ. The GFI is now 
+  computed as in Mulaik et al. (1989) for ML and Tanaka and Huba (1985) for GLS. 
+  This also affects the GFI reported by `assess()` and `testOMF()` with 
+  `.fit_measures = TRUE`. GFI values for `"ML"` and `"GLS"` therefore differ from 
+  earlier versions. For example, the GFI of the model in the README changes from 
+  0.728 to 0.813. `.type_gfi = "ULS"` is not affected. Thanks to M-Colley for 
+  this contribution (#646).
+  
 - Fix bug in `predict()`: the `lm` benchmark regressed the endogenous indicators
   on the exogenous indicators without an intercept. For data that are not
   centered, benchmark predictions, residuals, RMSE and MAE were wrong, which

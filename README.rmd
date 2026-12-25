@@ -30,6 +30,11 @@ model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
 ## News (2026-12-25):
+- Fix: the GFI returned by `assess()` and `calculateGFI()` was wrong for 
+  `.type_gfi = "ML"` (the default) and `"GLS"`. GFI values, including those used by 
+  `testOMF()` with `.fit_measures = TRUE`, therefore differ from earlier versions. 
+  The GFI based on ULS is not affected. Thanks to M-Colley for this contribution.
+
 - Fix: the default `lm` benchmark of `predict()` was fitted without an intercept,
   so its predictions, residuals, RMSE and MAE were wrong for data that are not
   centered. Results for `.benchmark = "lm"` therefore differ from earlier
