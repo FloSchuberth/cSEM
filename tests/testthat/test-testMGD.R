@@ -181,3 +181,21 @@ test_that("dropNAResamples() handles the degenerate inputs", {
   # Runs where only some approaches were requested must survive.
   expect_length(dropNAResamples(list(r1 = list(Chin = list(g = c(a = 0.1))))), 1)
 })
+
+test_that("testMGD() labels differences by name if .parameters_to_compare is reordered", {
+  res <- csem(list(a = threecommonfactors[1:250, ], b = threecommonfactors[251:500, ]),
+              "eta2 ~ eta1
+               eta3 ~ eta1 + eta2
+               eta1 =~ y11 + y12 + y13
+               eta2 =~ y21 + y22 + y23
+               eta3 =~ y31 + y32 + y33")
+  out <- testMGD(res, .parameters_to_compare = "eta1 =~ y13 + y11",
+                 .approach_mgd = "Chin", .R_permutation = 5, .seed = 1,
+                 .verbose = FALSE)
+  est <- lapply(res, function(x) x$Estimates$Loading_estimates[c("eta1", "eta1"),
+                                                             c("y11", "y13")][1, ])
+  
+  diff <- out$Chin$Test_statistic$a_b
+  expect_equal(diff[c("eta1 =~ y11", "eta1 =~ y13")],
+               stats::setNames(est$a - est$b, c("eta1 =~ y11", "eta1 =~ y13")))
+})
