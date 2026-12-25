@@ -27,6 +27,15 @@ groups, etc.).
 
 ## News (2026-12-25):
 
+- Fix: for multi-group results,
+  [`calculateDf()`](https://floschuberth.github.io/cSEM/reference/calculateDf.md)
+  ignored `.null_model` and
+  [`calculateCN()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  ignored `.alpha`, so both returned the values for the default
+  arguments.
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  is not affected. Thanks to M-Colley for this contribution.
+
 - Fix: the GFI returned by
   [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
   and

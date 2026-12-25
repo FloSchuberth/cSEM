@@ -3,6 +3,18 @@
 ## cSEM 0.7.1.9000 (development version)
 
 - Fix bug in
+  [`calculateDf()`](https://floschuberth.github.io/cSEM/reference/calculateDf.md)
+  and
+  [`calculateCN()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  for multi-group results: `.null_model` and `.alpha` were not passed on
+  to the groups, so both functions returned the values for the default
+  arguments without a warning. Results of direct calls with non-default
+  arguments therefore differ from earlier versions.
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  is not affected. Thanks to M-Colley for this contribution
+  ([\#648](https://github.com/FloSchuberth/cSEM/issues/648)).
+
+- Fix bug in
   [`calculateGFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
   for `.type_gfi = "ML"` (the default) and `"GLS"`: the traces in the
   GFI were computed as `trace(t(A) %*% A)` instead of `trace(A %*% A)`.
