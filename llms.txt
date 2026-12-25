@@ -27,6 +27,13 @@ groups, etc.).
 
 ## News (2026-12-25):
 
+- Fix: the default `lm` benchmark of
+  [`predict()`](https://rdrr.io/r/stats/predict.html) was fitted without
+  an intercept, so its predictions, residuals, RMSE and MAE were wrong
+  for data that are not centered. Results for `.benchmark = "lm"`
+  therefore differ from earlier versions. Thanks to M-Colley for this
+  contribution.
+
 - Fix: `.approach_weights = "GENVAR"` returned the `"SUMCORR"` solution,
   and `"SSQCORR"` minimized the absolute sum of the composite
   correlations. Both criteria are now optimized as defined by Kettenring

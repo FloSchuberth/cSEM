@@ -200,9 +200,10 @@ and `.r` are ignored and predict uses the estimated coefficients from
 `object` to predict the values in the columns of `.test_data`.
 
 In Shmueli et al. (2016) PLS-based predictions for indicator `i` are
-compared to the predictions based on a multiple regression of indicator
-`i` on all available exogenous indicators (`.benchmark = "lm"`) and a
-simple mean-based prediction summarized in the Q2_predict metric.
+compared to the predictions based on a multiple regression (with an
+intercept) of indicator `i` on all available exogenous indicators
+(`.benchmark = "lm"`) and a simple mean-based prediction summarized in
+the Q2_predict metric.
 [`predict()`](https://rdrr.io/r/stats/predict.html) is more general in
 that is allows users to compare the predictions based on a so-called
 target model/specification to predictions based on an alternative
@@ -309,10 +310,10 @@ pp
 #> 
 #> 
 #>   Name    MAE target  MAE benchmark  RMSE target RMSE benchmark   Q2_predict
-#>   AA0         1.2125         1.1621       1.5575         1.5045       0.4625
-#>   AA1         1.5319         1.5711       1.9005         1.9829       0.2794
-#>   AA2         0.9891         0.9804       1.3993         1.4029       0.4396
-#>   AA3         1.0564         1.0472       1.4434         1.4787       0.3656
+#>   AA0         1.2125         1.1715       1.5575         1.5071       0.4625
+#>   AA1         1.5319         1.6499       1.9005         1.9800       0.2794
+#>   AA2         0.9891         0.9491       1.3993         1.3619       0.4396
+#>   AA3         1.0564         1.0431       1.4434         1.4019       0.3656
 #> ________________________________________________________________________________
 
 ### Compute prediction metrics  ------------------------------------------------
