@@ -618,6 +618,14 @@ calculateFLCriterion <- function(
 #' measure of model fit in the sense of SEM. See e.g. \insertCite{Henseler2012a;textual}{cSEM}
 #' for a discussion.
 #' 
+#' The GoF is computed as in Eq. (2.21) of \insertCite{Vinzi2010a;textual}{cSEM}, 
+#' i.e., as the square root of the product of the mean squared loading of all 
+#' indicators of constructs with more than one indicator and the mean R squared 
+#' of the endogenous constructs. If constructs modeled as common factors are 
+#' disattenuated (e.g., PLSc), the disattenuated loadings and R squared values 
+#' are used. Use `.disattenuate = FALSE` in [csem()] to compute the GoF from 
+#' the PLS proxies as originally defined.
+#' 
 #' The GoF is inherently tied to the common factor model. It is therefore 
 #' unclear how to meaningfully interpret the GoF in the context of a 
 #' model that contains constructs modeled as composites.
