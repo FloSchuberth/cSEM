@@ -32,6 +32,16 @@ groups, etc.).
 
 ## News (2026-12-25):
 
+- Fix: `calculateRelativeGoF()` averaged the outer model term over all
+  indicators instead of over constructs, so the relative GoF was too
+  small by the factor sqrt(Q/P), with Q the number of constructs with
+  more than one indicator and P their number of indicators. It now
+  follows Tenenhaus et al. (2004) and reproduces Henseler and Sarstedt
+  (2013). The function warns if constructs modeled as common factors are
+  disattenuated (e.g., PLSc), since the index can then exceed 1. Results
+  therefore differ from earlier versions. Thanks to M-Colley for this
+  contribution.
+
 - Fix: for multi-group results, `calculateDf()` ignored `.null_model`
   and `calculateCN()` ignored `.alpha`, so both returned the values for
   the default arguments. `assess()` is not affected. Thanks to M-Colley
@@ -607,7 +617,7 @@ assess(res)
     ##  Chi_square_df    = 3.954137
     ##  CFI              = 0.8598825
     ##  CN               = 75.14588
-    ##  GFI              = 0.7280612
+    ##  GFI              = 0.812637
     ##  IFI              = 0.8615598
     ##  NFI              = 0.8229918
     ##  NNFI             = 0.8240917

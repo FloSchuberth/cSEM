@@ -176,7 +176,8 @@ test_that("calculateRelativeGoF() returns a real number for one predictor indica
   IMAG =~ imag1
   EXPE =~ expe1 + expe2 + expe3 + expe4 + expe5
   "
-  expect_type(calculateRelativeGoF(csem(satisfaction, model)), "double")
+  res <- csem(satisfaction, model, .disattenuate = FALSE)
+  expect_type(calculateRelativeGoF(res), "double")
 })
 
 test_that("calculateRelativeGoF() relates each block to its largest eigenvalue", {
@@ -189,9 +190,31 @@ test_that("calculateRelativeGoF() relates each block to its largest eigenvalue",
               .disattenuate = FALSE)
   # PCA weights maximize the sum of squared loadings of each block, so the
   # outer model term is 1
-  r <- cancor(res$Information$Data[, 4:7], res$Information$Data[, 1:3])$cor[1]
+  X <- res$Information$Data
+  r <- cancor(X[, paste0("expe", 1:4)], X[, paste0("imag", 1:3)])$cor[1]
   expect_equal(calculateRelativeGoF(res),
                sqrt(unname(res$Estimates$R2) / r^2))
+})
+
+
+test_that("calculateRelativeGoF() warns only for disattenuated common factors", {
+  model_cf <- "
+  EXPE ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3 + expe4
+  "
+  model_co <- "
+  EXPE ~ IMAG
+  IMAG <~ imag1 + imag2 + imag3
+  EXPE <~ expe1 + expe2 + expe3 + expe4
+  "
+  expect_warning(calculateRelativeGoF(csem(satisfaction, model_cf)),
+                 "disattenuated")
+  expect_warning(calculateRelativeGoF(csem(satisfaction, model_cf,
+                                           .disattenuate = FALSE)),
+                 regexp = NA)
+  expect_warning(calculateRelativeGoF(csem(satisfaction, model_co)),
+                 regexp = NA)
 })
 
 ## Fit indices
