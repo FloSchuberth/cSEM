@@ -1986,12 +1986,12 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
   
   if(.type_gfi == "ML") {
     # If ML; See Mulaik (1989, p. 345)
-    1 - trace(t(solve(Sigma_hat) %*% S - diag(nrow(S))) %*% 
+    1 - trace((solve(Sigma_hat) %*% S - diag(nrow(S))) %*% 
               (solve(Sigma_hat) %*% S - diag(nrow(S)))) / 
-      trace(t(solve(Sigma_hat) %*% S) %*% (solve(Sigma_hat) %*% S))
+      trace((solve(Sigma_hat) %*% S) %*% (solve(Sigma_hat) %*% S))
   } else if(.type_gfi == "GLS") {
     # If GLS; See Tanaka & Huba (1985, p. 199; Eq. 16)
-    1 - trace(t(diag(nrow(S)) - Sigma_hat %*% solve(S)) %*% 
+    1 - trace((diag(nrow(S)) - Sigma_hat %*% solve(S)) %*% 
               (diag(nrow(S)) - Sigma_hat %*% solve(S))) / nrow(S)
   } else if(.type_gfi == "ULS") {
     # If ULS; See Mulaik (1989, p. 345)
