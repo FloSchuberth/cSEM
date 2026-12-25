@@ -141,7 +141,7 @@ ignored and predict uses the estimated coefficients from \code{object} to
 predict the values in the columns of \code{.test_data}.
 
 In \insertCite{Shmueli2016;textual}{cSEM} PLS-based predictions for indicator \code{i}
-are compared to the predictions based on a multiple regression of indicator \code{i}
+are compared to the predictions based on a multiple regression (with an intercept) of indicator \code{i}
 on all available exogenous indicators (\code{.benchmark = "lm"}) and
 a simple mean-based prediction summarized in the Q2_predict metric.
 \code{predict()} is more general in that is allows users to compare the predictions

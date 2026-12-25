@@ -1,5 +1,45 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
+  `.null_model` and `.alpha` were not passed on to the groups, so both
+  functions returned the values for the default arguments without a warning.
+  Results of direct calls with non-default arguments therefore differ from
+  earlier versions. `assess()` is not affected. Thanks to M-Colley for this
+  contribution (#648).
+
+- Fix bug in `calculateGFI()` for `.type_gfi = "ML"` (the default) and `"GLS"`:
+  the traces in the GFI were computed as `trace(t(A) %*% A)` instead of 
+  `trace(A %*% A)`. Since `A` is not symmetric, the two differ. The GFI is now 
+  computed as in Mulaik et al. (1989) for ML and Tanaka and Huba (1985) for GLS. 
+  This also affects the GFI reported by `assess()` and `testOMF()` with 
+  `.fit_measures = TRUE`. GFI values for `"ML"` and `"GLS"` therefore differ from 
+  earlier versions. For example, the GFI of the model in the README changes from 
+  0.728 to 0.813. `.type_gfi = "ULS"` is not affected. Thanks to M-Colley for 
+  this contribution (#646).
+  
+- Fix bug in `predict()`: the `lm` benchmark regressed the endogenous indicators
+  on the exogenous indicators without an intercept. For data that are not
+  centered, benchmark predictions, residuals, RMSE and MAE were wrong, which
+  typically made the benchmark look worse than the target model. The regression
+  now includes an intercept and matches `lm()`. Q2_predict is not affected.
+  Results for `.benchmark = "lm"` (the default) will therefore differ from
+  earlier versions. Thanks to M-Colley for this contribution (#651).
+
+- Fix bug in `csem()` with `.approach_weights = "GENVAR"` or `"SSQCORR"`: both
+  criteria were evaluated on the sum of all composite correlations instead of 
+  the composite correlation matrix. As a consequence, `"GENVAR"` returned the 
+  `"SUMCORR"` solution, and `"SSQCORR"` minimized the absolute sum of the 
+  composite correlations. Both criteria are now optimized as defined by 
+  Kettenring (1971). Estimates obtained with `"GENVAR"` and `"SSQCORR"` 
+  differ from earlier versions. Thanks to M-Colley for this contribution (#650).
+
+- The signs of the weights obtained by Kettenring's approaches (`"SUMCORR"`, 
+  `"MAXVAR"`, `"SSQCORR"`, `"MINVAR"`, `"GENVAR"`) are now determined. For 
+  `"SUMCORR"`, the sum of all composite loadings is positive. For the other 
+  approaches, the sum of the composite loadings of each block is positive. 
+  Previously, the signs were arbitrary. Signs of weights and loadings can 
+  therefore differ from earlier versions.
+
 - Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,

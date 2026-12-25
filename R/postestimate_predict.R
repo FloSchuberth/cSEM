@@ -24,7 +24,7 @@
 #' predict the values in the columns of `.test_data`.
 #' 
 #' In \insertCite{Shmueli2016;textual}{cSEM} PLS-based predictions for indicator `i`
-#' are compared to the predictions based on a multiple regression of indicator `i`
+#' are compared to the predictions based on a multiple regression (with an intercept) of indicator `i`
 #' on all available exogenous indicators (`.benchmark = "lm"`) and 
 #' a simple mean-based prediction summarized in the Q2_predict metric.
 #' `predict()` is more general in that is allows users to compare the predictions
@@ -655,17 +655,16 @@ predict.cSEMResults <- function(
         } else if(.benchmark == "lm") {
           ## Compute naive predictions based on a linear model that explains each
           ## endogenous indicator by all exogenous indicators
-          beta_exo <- solve(t(X_train[, exo_indicators]) %*% 
-                              X_train[, exo_indicators]) %*% 
-            t(X_train[, exo_indicators]) %*% X_train[, endo_indicators, drop = FALSE]
+          beta_exo <- qr.solve(cbind(1, X_train[, exo_indicators, drop = FALSE]),
+                               X_train[, endo_indicators, drop = FALSE])
           if(!all(.object$Information$Type_of_indicator_correlation == 'Pearson')){
-          predictions_benchmark <- as.matrix(X_test[, exo_indicators]) %*% beta_exo
+          predictions_benchmark <- cbind(1, as.matrix(X_test[, exo_indicators, drop = FALSE])) %*% beta_exo
           predictions_benchmark[,colnames(predictions_benchmark) %in% cat_indicators] <- round(predictions_benchmark[,colnames(predictions_benchmark) %in% cat_indicators])
           
           residuals_benchmark   <- X_test[, endo_indicators] - predictions_benchmark
           residuals_benchmark[,colnames(residuals_benchmark) %in% cat_indicators] <- round(residuals_benchmark[,colnames(residuals_benchmark) %in% cat_indicators])
           }else{
-            predictions_benchmark <- as.matrix(X_test[, exo_indicators]) %*% beta_exo
+            predictions_benchmark <- cbind(1, as.matrix(X_test[, exo_indicators, drop = FALSE])) %*% beta_exo
             residuals_benchmark   <- X_test[, endo_indicators, drop = FALSE] - predictions_benchmark 
           }
         } else if(.benchmark == "NA"){
