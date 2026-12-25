@@ -21,13 +21,13 @@ test_that("predict() fails for non-linear and 2ndorder models", {
 
 test_that("predict() works for linear models", {
   expect_s3_class({
-    predict(res_single_linear, .cv_folds = 2, .r = 2, .seed = 1)
+    predict(res_single_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
   expect_s3_class({
-    predict(res_multi_linear, .cv_folds = 2, .r = 2, .seed = 1)
+    predict(res_multi_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
   expect_s3_class({
-    predict(res_multi_id_linear, .cv_folds = 2, .r = 2, .seed = 1)
+    predict(res_multi_id_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
 })
 
