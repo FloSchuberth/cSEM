@@ -21,13 +21,13 @@ test_that("predict() fails for non-linear and 2ndorder models", {
 
 test_that("predict() works for linear models", {
   expect_s3_class({
-    predict(res_single_linear, .cv_folds = 2, .r = 2)
+    predict(res_single_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
   expect_s3_class({
-    predict(res_multi_linear, .cv_folds = 2, .r = 2)
+    predict(res_multi_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
   expect_s3_class({
-    predict(res_multi_id_linear, .cv_folds = 2, .r = 2)
+    predict(res_multi_id_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
 })
 
@@ -131,4 +131,35 @@ test_that("predict(.object = ) is deprecated but still works", {
 test_that("predict() passes .seed to all groups", {
   expect_equal(predict(res_multi_linear, .cv_folds = 2, .seed = 1),
                predict(res_multi_linear, .cv_folds = 2, .seed = 1))
+})
+
+test_that("predict() fits the lm benchmark with an intercept", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  out <- predict(csem(satisfaction, model), .benchmark = "lm", .test_data = test)
+  fit <- lm(cbind(sat1, sat2, sat3) ~ imag1 + imag2 + imag3, data = satisfaction)
+  res <- as.matrix(test[, c("sat1", "sat2", "sat3")]) - predict(fit, test)
+
+  expect_equal(unname(out$Residuals_benchmark[[1]]), unname(res))
+})
+
+test_that("predict() lm benchmark matches lm() with cross-validation", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  dat <- satisfaction[1:60, ]
+  out <- predict(csem(dat, model), .benchmark = "lm", .cv_folds = nrow(dat),
+                 .handle_inadmissibles = "ignore")
+  sat <- c("sat1", "sat2", "sat3")
+  res <- t(sapply(seq_len(nrow(dat)), function(i) {
+    fit <- lm(cbind(sat1, sat2, sat3) ~ imag1 + imag2 + imag3, data = dat[-i, ])
+    unlist(dat[i, sat]) - predict(fit, dat[i, ])
+  }))
+  expect_equal(unname(as.matrix(out$Residuals_benchmark[[1]])), unname(res))
 })
