@@ -531,6 +531,12 @@ predict.cSEMResults <- function(
                 u <- u[-1]
                 names(l) <- exo_indicators
                 names(u) <- exo_indicators
+
+                # A category that does not occur in the training data has two equal
+                # thresholds, or the upper one is -Inf if it is the first category. Shift
+                # the upper one, as the truncation needs l < u.
+                empty <- u <= l
+                u[empty] <- l[empty] + 0.0001
                 
                 # Simulation of values of the truncated normal distribution for the categorical indicators
                 if(length(exo_indicators)==1){
