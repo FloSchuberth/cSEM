@@ -3,6 +3,20 @@
 ## cSEM 0.7.1.9000 (development version)
 
 - Fix bug in
+  [`calculateRelativeGoF()`](https://floschuberth.github.io/cSEM/reference/calculateRelativeGoF.md):
+  the outer model term averaged `loading^2 / eigenvalue` over all
+  indicators instead of averaging the sum of squared loadings divided by
+  the largest eigenvalue over constructs (Tenenhaus et al. 2004, Eq. 3).
+  Values were too small by the factor sqrt(Q/P), with Q the number of
+  constructs with more than one indicator and P their number of
+  indicators. The function now also returns a real instead of a complex
+  number and reproduces the relative GoF of Henseler and Sarstedt
+  (2013). It warns if constructs modeled as common factors are
+  disattenuated, since the index can then exceed 1. Results therefore
+  differ from earlier versions. Thanks to M-Colley for this contribution
+  ([\#649](https://github.com/FloSchuberth/cSEM/issues/649)).
+
+- Fix bug in
   [`calculateDf()`](https://floschuberth.github.io/cSEM/reference/calculateDf.md)
   and
   [`calculateCN()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)

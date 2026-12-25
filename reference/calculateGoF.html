@@ -80,7 +80,15 @@ for a discussion.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The GoF is inherently tied to the common factor model. It is therefore
+    <p>The GoF is computed as in Eq. (2.21) of Vinzi et al. (2010)
+,
+i.e., as the square root of the product of the mean squared loading of all
+indicators of constructs with more than one indicator and the mean R squared
+of the endogenous constructs. If constructs modeled as common factors are
+disattenuated (e.g., PLSc), the disattenuated loadings and R squared values
+are used. Use <code>.disattenuate = FALSE</code> in <code><a href="csem.html">csem()</a></code> to compute the GoF from
+the PLS proxies as originally defined.</p>
+<p>The GoF is inherently tied to the common factor model. It is therefore
 unclear how to meaningfully interpret the GoF in the context of a
 model that contains constructs modeled as composites.</p>
     </div>
@@ -92,7 +100,10 @@ model that contains constructs modeled as composites.</p>
 <a href="https://doi.org/10.1007/s00180-012-0317-1" class="external-link">doi:10.1007/s00180-012-0317-1</a>
 .<br><br> Tenenhaus M, Amanto S, Vinzi VE (2004).
 “A Global Goodness-of-Fit Index for PLS Structural Equation Modelling.”
-In <em>Proceedings of the XLII SIS Scientific Meeting</em>, 739–742.</p>
+In <em>Proceedings of the XLII SIS Scientific Meeting</em>, 739–742.<br><br> Vinzi VE, Trinchera L, Amato S (2010).
+“PLS path modeling: From foundations to recent developments and open issues for model assessment and improvement.”
+In Vinzi VE, Wang H (eds.), <em>Handbook of Partial Least Squares</em>, 47–82.
+Springer.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

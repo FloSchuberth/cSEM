@@ -67,6 +67,7 @@
 <h2 id="news-2026-12-25">News (2026-12-25):<a class="anchor" aria-label="anchor" href="#news-2026-12-25"></a>
 </h2>
 <ul>
+<li><p>Fix: <code><a href="reference/calculateRelativeGoF.html">calculateRelativeGoF()</a></code> averaged the outer model term over all indicators instead of over constructs, so the relative GoF was too small by the factor sqrt(Q/P), with Q the number of constructs with more than one indicator and P their number of indicators. It now follows Tenenhaus et al. (2004) and reproduces Henseler and Sarstedt (2013). The function warns if constructs modeled as common factors are disattenuated (e.g., PLSc), since the index can then exceed 1. Results therefore differ from earlier versions. Thanks to M-Colley for this contribution.</p></li>
 <li><p>Fix: for multi-group results, <code><a href="reference/calculateDf.html">calculateDf()</a></code> ignored <code>.null_model</code> and <code><a href="reference/fit_measures.html">calculateCN()</a></code> ignored <code>.alpha</code>, so both returned the values for the default arguments. <code><a href="reference/assess.html">assess()</a></code> is not affected. Thanks to M-Colley for this contribution.</p></li>
 <li><p>Fix: the GFI returned by <code><a href="reference/assess.html">assess()</a></code> and <code><a href="reference/fit_measures.html">calculateGFI()</a></code> was wrong for <code>.type_gfi = "ML"</code> (the default) and <code>"GLS"</code>. GFI values, including those used by <code><a href="reference/testOMF.html">testOMF()</a></code> with <code>.fit_measures = TRUE</code>, therefore differ from earlier versions. The GFI based on ULS is not affected. Thanks to M-Colley for this contribution.</p></li>
 <li><p>Fix: the default <code>lm</code> benchmark of <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> was fitted without an intercept, so its predictions, residuals, RMSE and MAE were wrong for data that are not centered. Results for <code>.benchmark = "lm"</code> therefore differ from earlier versions. Thanks to M-Colley for this contribution.</p></li>
@@ -539,7 +540,7 @@
 <span id="cb16-33"><a href="#cb16-33" tabindex="-1"></a><span class="do">##  Chi_square_df    = 3.954137</span></span>
 <span id="cb16-34"><a href="#cb16-34" tabindex="-1"></a><span class="do">##  CFI              = 0.8598825</span></span>
 <span id="cb16-35"><a href="#cb16-35" tabindex="-1"></a><span class="do">##  CN               = 75.14588</span></span>
-<span id="cb16-36"><a href="#cb16-36" tabindex="-1"></a><span class="do">##  GFI              = 0.7280612</span></span>
+<span id="cb16-36"><a href="#cb16-36" tabindex="-1"></a><span class="do">##  GFI              = 0.812637</span></span>
 <span id="cb16-37"><a href="#cb16-37" tabindex="-1"></a><span class="do">##  IFI              = 0.8615598</span></span>
 <span id="cb16-38"><a href="#cb16-38" tabindex="-1"></a><span class="do">##  NFI              = 0.8229918</span></span>
 <span id="cb16-39"><a href="#cb16-39" tabindex="-1"></a><span class="do">##  NNFI             = 0.8240917</span></span>
