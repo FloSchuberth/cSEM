@@ -379,10 +379,11 @@ predict.cSEMResults <- function(
             # equals .disattenuate of .object and if all indicators are numeric
             # and should be treated in their original form, the estimates equal
             # the estimates of .object.
-            if((!is.null(.test_data) && args_list[[k]]$.disattenuate == .disattenuate &&
-               all(.object$Information$Type_of_indicator_correlation == 'Pearson'))|
-               (!is.null(.test_data) && args_list[[k]]$.disattenuate == .disattenuate &&
-               .treat_as_continuous == FALSE)){
+            if(!is.null(.test_data) &&
+               args_list[[k]]$.approach_weights == args$.approach_weights &&
+               args_list[[k]]$.disattenuate == .disattenuate &&
+               (all(.object$Information$Type_of_indicator_correlation == 'Pearson') ||
+                .treat_as_continuous == FALSE)){
                  Est <- .object
             }else{
               
