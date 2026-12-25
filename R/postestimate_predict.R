@@ -24,7 +24,7 @@
 #' predict the values in the columns of `.test_data`.
 #' 
 #' In \insertCite{Shmueli2016;textual}{cSEM} PLS-based predictions for indicator `i`
-#' are compared to the predictions based on a multiple regression of indicator `i`
+#' are compared to the predictions based on a multiple regression (with an intercept) of indicator `i`
 #' on all available exogenous indicators (`.benchmark = "lm"`) and 
 #' a simple mean-based prediction summarized in the Q2_predict metric.
 #' `predict()` is more general in that is allows users to compare the predictions
