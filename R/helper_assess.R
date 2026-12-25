@@ -1985,7 +1985,7 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
   Sigma_hat <- fit(.object)
   
   if(.type_gfi == "ML") {
-    # If ML; See Mulaik (1989, p. 345)
+    # If ML; See Mulaik (1989, p. 435)
     1 - trace((solve(Sigma_hat) %*% S - diag(nrow(S))) %*% 
               (solve(Sigma_hat) %*% S - diag(nrow(S)))) / 
       trace((solve(Sigma_hat) %*% S) %*% (solve(Sigma_hat) %*% S))
@@ -1994,7 +1994,7 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
     1 - trace((diag(nrow(S)) - Sigma_hat %*% solve(S)) %*% 
               (diag(nrow(S)) - Sigma_hat %*% solve(S))) / nrow(S)
   } else if(.type_gfi == "ULS") {
-    # If ULS; See Mulaik (1989, p. 345)
+    # If ULS; See Mulaik (1989, p. 435)
     1 - trace(t(S - Sigma_hat) %*% (S - Sigma_hat)) / 
       trace(t(S) %*% S)
   }
