@@ -877,7 +877,7 @@ convertModel <- function(
           x2b <- paste(x2b, paste0(i, "~", paste0(col_names_1, collapse = "+" )), sep = "\n")
         } else {
           x2ba <- c()
-          for(j in i_linear_original) {
+          for(j in col_names_1_linear) {
             x2ba <- paste(x2ba, paste0(j, "~", i), sep = "\n")
           }
           x2b <- paste(x2b, x2ba, sep = "\n")
