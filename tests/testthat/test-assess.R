@@ -165,4 +165,5 @@ test_that("calculateGFI uses tr(A^2) for ML and GLS", {
   }
   expect_equal(calculateGFI(res), gfi(Sigma))
   expect_equal(calculateGFI(res, .type_gfi = "GLS"), gfi(S))
+  expect_equal(calculateGFI(res, .type_gfi = "ULS"), gfi(diag(nrow(S))))
 })
