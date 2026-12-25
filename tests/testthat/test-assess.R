@@ -102,6 +102,11 @@ test_that("calculateCN() and calculateDf() pass their arguments to each group", 
                c("group1" = 36, "group2" = 36, "group3" = 36))
 })
 
+test_that("calculateDf() passes .null_model to each group of a second-order model", {
+  expect_equal(calculateDf(res_multi_2ndorder, .null_model = TRUE),
+               lapply(res_multi_2ndorder, calculateDf, .null_model = TRUE))
+})
+
 ### Test individual assess's helper functions individually ---------------------
 
 ## calculateAVE()

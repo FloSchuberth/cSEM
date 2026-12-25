@@ -30,6 +30,10 @@ model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
 ## News (2026-12-25):
+- Fix: for multi-group results, `calculateDf()` ignored `.null_model` and 
+  `calculateCN()` ignored `.alpha`, so both returned the values for the default 
+  arguments. `assess()` is not affected. Thanks to M-Colley for this contribution.
+
 - Fix: the GFI returned by `assess()` and `calculateGFI()` was wrong for 
   `.type_gfi = "ML"` (the default) and `"GLS"`. GFI values, including those used by 
   `testOMF()` with `.fit_measures = TRUE`, therefore differ from earlier versions. 

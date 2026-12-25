@@ -531,7 +531,7 @@ calculateDf <- function(
     }
   } else {
     stop2(
-      "The following error occured in the calculateDL() function:\n",
+      "The following error occured in the calculateDf() function:\n",
       "`.object` must be of class `cSEMResults`."
     )
   }
@@ -2015,7 +2015,7 @@ calculateCN <- function(.object, .alpha = 0.05, ...) {
     N    <- nrow(.object$First_stage$Information$Data)
   } else {
     stop2(
-      "The following error occured in the calculateHoeltersN() function:\n",
+      "The following error occured in the calculateCN() function:\n",
       "`.object` must be of class `cSEMResults`."
     )
   }
