@@ -29,7 +29,18 @@ procedures (e.g., verify admissibility of the estimates, assess the
 model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
-## News (2026-12-21):
+## News (2026-12-25):
+- Fix: the default `lm` benchmark of `predict()` was fitted without an intercept,
+  so its predictions, residuals, RMSE and MAE were wrong for data that are not
+  centered. Results for `.benchmark = "lm"` therefore differ from earlier
+  versions. Thanks to M-Colley for this contribution.
+
+- Fix: `.approach_weights = "GENVAR"` returned the `"SUMCORR"` solution, and 
+  `"SSQCORR"` minimized the absolute sum of the composite correlations. Both criteria 
+  are now optimized as defined by Kettenring (1971), so their estimates differ from 
+  earlier versions. The signs of the weights of all Kettenring approaches are now 
+  determined by the composite loadings. Thanks to M-Colley for this contribution.
+  
 - `predict()` is now an S3 method for `stats::predict()`. Previously, loading cSEM 
   masked `stats::predict()`, so `predict()` failed for other models such as `lm`. 
   The first argument is renamed from `.object` to `object`. `predict(.object = res)` 

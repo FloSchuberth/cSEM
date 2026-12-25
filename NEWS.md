@@ -1,5 +1,28 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `predict()`: the `lm` benchmark regressed the endogenous indicators
+  on the exogenous indicators without an intercept. For data that are not
+  centered, benchmark predictions, residuals, RMSE and MAE were wrong, which
+  typically made the benchmark look worse than the target model. The regression
+  now includes an intercept and matches `lm()`. Q2_predict is not affected.
+  Results for `.benchmark = "lm"` (the default) will therefore differ from
+  earlier versions. Thanks to M-Colley for this contribution (#651).
+
+- Fix bug in `csem()` with `.approach_weights = "GENVAR"` or `"SSQCORR"`: both
+  criteria were evaluated on the sum of all composite correlations instead of 
+  the composite correlation matrix. As a consequence, `"GENVAR"` returned the 
+  `"SUMCORR"` solution, and `"SSQCORR"` minimized the absolute sum of the 
+  composite correlations. Both criteria are now optimized as defined by 
+  Kettenring (1971). Estimates obtained with `"GENVAR"` and `"SSQCORR"` 
+  differ from earlier versions. Thanks to M-Colley for this contribution (#650).
+
+- The signs of the weights obtained by Kettenring's approaches (`"SUMCORR"`, 
+  `"MAXVAR"`, `"SSQCORR"`, `"MINVAR"`, `"GENVAR"`) are now determined. For 
+  `"SUMCORR"`, the sum of all composite loadings is positive. For the other 
+  approaches, the sum of the composite loadings of each block is positive. 
+  Previously, the signs were arbitrary. Signs of weights and loadings can 
+  therefore differ from earlier versions.
+
 - Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
