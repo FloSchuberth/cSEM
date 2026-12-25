@@ -338,7 +338,7 @@ calculateDf <- function(
   
   if(inherits(.object, "cSEMResults_multi")) {
     
-    df <- lapply(.object, calculateDf)
+    df <- lapply(.object, calculateDf, .null_model = .null_model)
     
     ## Return
     names(df) <- names(.object)
@@ -531,7 +531,7 @@ calculateDf <- function(
     }
   } else {
     stop2(
-      "The following error occured in the calculateDL() function:\n",
+      "The following error occured in the calculateDf() function:\n",
       "`.object` must be of class `cSEMResults`."
     )
   }
@@ -2006,7 +2006,7 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
 calculateCN <- function(.object, .alpha = 0.05, ...) {
   
   if(inherits(.object, "cSEMResults_multi")) {
-    out <- lapply(.object, calculateCN)
+    out <- lapply(.object, calculateCN, .alpha = .alpha)
     return(out)
   }
   if(inherits(.object, "cSEMResults_default")) {
@@ -2015,7 +2015,7 @@ calculateCN <- function(.object, .alpha = 0.05, ...) {
     N    <- nrow(.object$First_stage$Information$Data)
   } else {
     stop2(
-      "The following error occured in the calculateHoeltersN() function:\n",
+      "The following error occured in the calculateCN() function:\n",
       "`.object` must be of class `cSEMResults`."
     )
   }

@@ -1,5 +1,12 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
+  `.null_model` and `.alpha` were not passed on to the groups, so both
+  functions returned the values for the default arguments without a warning.
+  Results of direct calls with non-default arguments therefore differ from
+  earlier versions. `assess()` is not affected. Thanks to M-Colley for this
+  contribution (#648).
+
 - Fix bug in `calculateGFI()` for `.type_gfi = "ML"` (the default) and `"GLS"`:
   the traces in the GFI were computed as `trace(t(A) %*% A)` instead of 
   `trace(A %*% A)`. Since `A` is not symmetric, the two differ. The GFI is now 
