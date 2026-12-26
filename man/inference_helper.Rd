@@ -31,7 +31,13 @@ StandardCIResample(
 
 PercentilCIResample(.first_resample, .probs)
 
-BasicCIResample(.first_resample, .bias_corrected, .probs)
+BasicCIResample(
+  .first_resample,
+  .bias_corrected,
+  .resample_method,
+  .n,
+  .probs
+)
 
 TStatCIResample(
   .first_resample,
