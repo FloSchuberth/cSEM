@@ -53,6 +53,10 @@
   Previously, the signs were arbitrary. Signs of weights and loadings can 
   therefore differ from earlier versions.
 
+- Fix bug in the replacement approach (`.approach_nl = "replace"`): `csem()`
+  stopped with an error if an endogenous construct of a nonlinear model
+  explained another construct (#662).
+
 - Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
