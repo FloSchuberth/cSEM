@@ -30,6 +30,11 @@
   0.728 to 0.813. `.type_gfi = "ULS"` is not affected. Thanks to M-Colley for 
   this contribution (#646).
   
+- Fix bug in `predict()` with ordinal indicators: it failed with `inequality
+  a < b not fulfilled` if a test observation had an exogenous category that does
+  not occur in the training data and therefore has two equal thresholds. The
+  upper threshold is now shifted by 0.0001 (#506).
+
 - Fix bug in `predict()`: the `lm` benchmark regressed the endogenous indicators
   on the exogenous indicators without an intercept. For data that are not
   centered, benchmark predictions, residuals, RMSE and MAE were wrong, which
