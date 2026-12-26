@@ -32,6 +32,27 @@ groups, etc.).
 
 ## News (2026-12-25):
 
+- Fix: `calculateRelativeGoF()` averaged the outer model term over all
+  indicators instead of over constructs, so the relative GoF was too
+  small by the factor sqrt(Q/P), with Q the number of constructs with
+  more than one indicator and P their number of indicators. It now
+  follows Tenenhaus et al. (2004) and reproduces Henseler and Sarstedt
+  (2013). The function warns if constructs modeled as common factors are
+  disattenuated (e.g., PLSc), since the index can then exceed 1. Results
+  therefore differ from earlier versions. Thanks to M-Colley for this
+  contribution.
+
+- Fix: for multi-group results, `calculateDf()` ignored `.null_model`
+  and `calculateCN()` ignored `.alpha`, so both returned the values for
+  the default arguments. `assess()` is not affected. Thanks to M-Colley
+  for this contribution.
+
+- Fix: the GFI returned by `assess()` and `calculateGFI()` was wrong for
+  `.type_gfi = "ML"` (the default) and `"GLS"`. GFI values, including
+  those used by `testOMF()` with `.fit_measures = TRUE`, therefore
+  differ from earlier versions. The GFI based on ULS is not affected.
+  Thanks to M-Colley for this contribution.
+
 - Fix: the default `lm` benchmark of `predict()` was fitted without an
   intercept, so its predictions, residuals, RMSE and MAE were wrong for
   data that are not centered. Results for `.benchmark = "lm"` therefore
@@ -596,7 +617,7 @@ assess(res)
     ##  Chi_square_df    = 3.954137
     ##  CFI              = 0.8598825
     ##  CN               = 75.14588
-    ##  GFI              = 0.7280612
+    ##  GFI              = 0.812637
     ##  IFI              = 0.8615598
     ##  NFI              = 0.8229918
     ##  NNFI             = 0.8240917
@@ -817,25 +838,25 @@ predict(res, .seed = 2026)
     ## 
     ## 
     ##   Name      MAE target  MAE benchmark  RMSE target RMSE benchmark   Q2_predict
-    ##   expe1         1.4532         1.5866       1.9004         2.0952       0.0631
-    ##   expe2         1.4217         1.5136       1.9432         2.0557       0.1961
-    ##   expe3         1.6329         1.7466       2.1318         2.2322       0.1152
-    ##   qual1         1.4806         1.5711       1.9320         2.0865       0.1172
-    ##   qual2         1.5966         1.5541       2.0563         2.0832       0.2128
-    ##   qual3         1.7353         1.7418       2.2299         2.2922       0.1113
-    ##   qual4         1.2348         1.2087       1.6014         1.6580       0.2319
-    ##   qual5         1.5132         1.5111       1.9493         1.9520       0.1926
-    ##   val1          1.4588         1.3788       1.8922         1.7834       0.2402
-    ##   val2          1.2273         1.2274       1.6524         1.7312       0.1746
-    ##   val3          1.4783         1.3913       1.9662         1.9427       0.1486
-    ##   sat1          1.2634         1.2420       1.6664         1.6366       0.3263
-    ##   sat2          1.2440         1.2118       1.6606         1.6434       0.2992
-    ##   sat3          1.3457         1.3049       1.6799         1.7319       0.2035
-    ##   sat4          1.3257         1.2728       1.6797         1.6537       0.2656
-    ##   loy1          1.7154         1.6938       2.2619         2.2644       0.2580
-    ##   loy2          1.4833         1.4944       1.9092         2.0058       0.1365
-    ##   loy3          1.7231         1.6983       2.3143         2.3074       0.2538
-    ##   loy4          1.7023         1.7175       2.1922         2.3625       0.0796
+    ##   expe1         1.4532         1.4590       1.9004         1.9010       0.0631
+    ##   expe2         1.4217         1.4297       1.9432         1.9497       0.1961
+    ##   expe3         1.6329         1.6363       2.1318         2.1406       0.1152
+    ##   qual1         1.4806         1.4925       1.9320         1.9655       0.1172
+    ##   qual2         1.5966         1.5783       2.0563         2.0517       0.2128
+    ##   qual3         1.7353         1.7315       2.2299         2.2411       0.1113
+    ##   qual4         1.2348         1.1802       1.6014         1.5670       0.2319
+    ##   qual5         1.5132         1.4832       1.9493         1.8764       0.1926
+    ##   val1          1.4588         1.3789       1.8922         1.7820       0.2402
+    ##   val2          1.2273         1.1849       1.6524         1.6031       0.1746
+    ##   val3          1.4783         1.3772       1.9662         1.8878       0.1486
+    ##   sat1          1.2634         1.2410       1.6664         1.6331       0.3263
+    ##   sat2          1.2440         1.2215       1.6606         1.6359       0.2992
+    ##   sat3          1.3457         1.2995       1.6799         1.6617       0.2035
+    ##   sat4          1.3257         1.2865       1.6797         1.6477       0.2656
+    ##   loy1          1.7154         1.7065       2.2619         2.2821       0.2580
+    ##   loy2          1.4833         1.4593       1.9092         1.9004       0.1365
+    ##   loy3          1.7231         1.7177       2.3143         2.3332       0.2538
+    ##   loy4          1.7023         1.7152       2.1922         2.2272       0.0796
     ## ________________________________________________________________________________
 
 #### Resampling and Inference

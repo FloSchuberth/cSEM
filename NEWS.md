@@ -1,5 +1,35 @@
 # cSEM 0.7.1.9000 (development version)
 
+- Fix bug in `calculateRelativeGoF()`: the outer model term averaged
+  `loading^2 / eigenvalue` over all indicators instead of averaging the sum
+  of squared loadings divided by the largest eigenvalue over constructs
+  (Tenenhaus et al. 2004, Eq. 3). Values were too small by the factor
+  sqrt(Q/P), with Q the number of constructs with more than one indicator and
+  P their number of indicators. The function now also returns a real instead
+  of a complex number and reproduces the relative GoF of Henseler and
+  Sarstedt (2013). It warns if constructs modeled as common factors are
+  disattenuated, since the index can then exceed 1. Results therefore differ
+  from earlier versions. Thanks to M-Colley for this
+  contribution (#649).
+
+
+- Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
+  `.null_model` and `.alpha` were not passed on to the groups, so both
+  functions returned the values for the default arguments without a warning.
+  Results of direct calls with non-default arguments therefore differ from
+  earlier versions. `assess()` is not affected. Thanks to M-Colley for this
+  contribution (#648).
+
+- Fix bug in `calculateGFI()` for `.type_gfi = "ML"` (the default) and `"GLS"`:
+  the traces in the GFI were computed as `trace(t(A) %*% A)` instead of 
+  `trace(A %*% A)`. Since `A` is not symmetric, the two differ. The GFI is now 
+  computed as in Mulaik et al. (1989) for ML and Tanaka and Huba (1985) for GLS. 
+  This also affects the GFI reported by `assess()` and `testOMF()` with 
+  `.fit_measures = TRUE`. GFI values for `"ML"` and `"GLS"` therefore differ from 
+  earlier versions. For example, the GFI of the model in the README changes from 
+  0.728 to 0.813. `.type_gfi = "ULS"` is not affected. Thanks to M-Colley for 
+  this contribution (#646).
+  
 - Fix bug in `predict()` with ordinal indicators: it failed with `inequality
   a < b not fulfilled` if a test observation had an exogenous category that does
   not occur in the training data and therefore has two equal thresholds. The

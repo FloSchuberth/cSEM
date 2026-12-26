@@ -40,7 +40,7 @@ test_that("Assess works for all choices of .quality_criterion", {
   expect_equal(unname(a$Chi_square), 14.61547, tolerance = 1e-05)
   expect_equal(unname(a$Chi_square_df), 0.6643398, tolerance = 1e-07)
   expect_equal(unname(a$CFI), 1, tolerance = 1e-07)
-  expect_equal(unname(a$GFI), 0.9927503, tolerance = 1e-07)
+  expect_equal(unname(a$GFI), 0.9934548, tolerance = 1e-07)
   expect_equal(unname(a$CN), 1159.24462058346, tolerance = 1e-07)
   expect_equal(unname(a$IFI), 1.005165, tolerance = 1e-06)
   expect_equal(unname(a$NFI), 0.9899318 , tolerance = 1e-07)
@@ -94,6 +94,19 @@ test_that("assess() works for list of data", {
   expect_equal(class(assess(res_multi_2ndorder)), "list")
 })
 
+test_that("calculateCN() and calculateDf() pass their arguments to each group", {
+  expect_equal(calculateCN(res_multi_linear, .alpha = 0.01),
+               lapply(res_multi_linear, calculateCN, .alpha = 0.01))
+  # 9 indicators: 9 * 8 / 2 correlations
+  expect_equal(unlist(calculateDf(res_multi_linear, .null_model = TRUE)),
+               c("group1" = 36, "group2" = 36, "group3" = 36))
+})
+
+test_that("calculateDf() passes .null_model to each group of a second-order model", {
+  expect_equal(calculateDf(res_multi_2ndorder, .null_model = TRUE),
+               lapply(res_multi_2ndorder, calculateDf, .null_model = TRUE))
+})
+
 ### Test individual assess's helper functions individually ---------------------
 
 ## calculateAVE()
@@ -136,6 +149,74 @@ test_that("Test that calculatef2() returns the correct output:", {
   expect_equal(class(calculatef2(res_multi_2ndorder)), "list")
 })
 
+## calculateRelativeGoF()
+test_that("calculateRelativeGoF() returns the value of Henseler & Sarstedt (2013)", {
+  # Correlation matrix of Table 2
+  l <- c(0.6, 0.7, 0.8)
+  S <- kronecker(matrix(c(1, 0.6, 0.36, 0.6, 1, 0.6, 0.36, 0.6, 1), 3), tcrossprod(l))
+  diag(S) <- 1
+  dimnames(S) <- rep(list(paste0("x", 1:9)), 2)
+  X <- MASS::mvrnorm(100, rep(0, 9), S, empirical = TRUE)
+  model <- "
+  e2 ~ e1
+  e3 ~ e1 + e2
+  e1 =~ x1 + x2 + x3
+  e2 =~ x4 + x5 + x6
+  e3 =~ x7 + x8 + x9
+  "
+  res <- csem(X, model, .disattenuate = FALSE)
+  # Table 1, Model 1
+  expect_equal(round(calculateGoF(res), 3), 0.371)
+  expect_equal(round(calculateRelativeGoF(res), 3), 0.987)
+})
+
+test_that("calculateRelativeGoF() returns a real number for one predictor indicator", {
+  model <- "
+  EXPE ~ IMAG
+  IMAG =~ imag1
+  EXPE =~ expe1 + expe2 + expe3 + expe4 + expe5
+  "
+  res <- csem(satisfaction, model, .disattenuate = FALSE)
+  expect_type(calculateRelativeGoF(res), "double")
+})
+
+test_that("calculateRelativeGoF() relates each block to its largest eigenvalue", {
+  model <- "
+  EXPE ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3 + expe4
+  "
+  res <- csem(satisfaction, model, .approach_weights = "PCA",
+              .disattenuate = FALSE)
+  # PCA weights maximize the sum of squared loadings of each block, so the
+  # outer model term is 1
+  X <- res$Information$Data
+  r <- cancor(X[, paste0("expe", 1:4)], X[, paste0("imag", 1:3)])$cor[1]
+  expect_equal(calculateRelativeGoF(res),
+               sqrt(unname(res$Estimates$R2) / r^2))
+})
+
+
+test_that("calculateRelativeGoF() warns only for disattenuated common factors", {
+  model_cf <- "
+  EXPE ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3 + expe4
+  "
+  model_co <- "
+  EXPE ~ IMAG
+  IMAG <~ imag1 + imag2 + imag3
+  EXPE <~ expe1 + expe2 + expe3 + expe4
+  "
+  expect_warning(calculateRelativeGoF(csem(satisfaction, model_cf)),
+                 "disattenuated")
+  expect_warning(calculateRelativeGoF(csem(satisfaction, model_cf,
+                                           .disattenuate = FALSE)),
+                 regexp = NA)
+  expect_warning(calculateRelativeGoF(csem(satisfaction, model_co)),
+                 regexp = NA)
+})
+
 ## Fit indices
 test_that("Test that calculateGFI returns the correct output:", {
   expect_length(calculateGFI(res_single_linear), 1)
@@ -145,4 +226,25 @@ test_that("Test that calculateGFI returns the correct output:", {
   expect_length(calculateGFI(res_single_2ndorder), 1)
   expect_length(calculateGFI(res_single_2ndorder, .type = "ULS"), 1)
   
+})
+
+test_that("calculateGFI uses tr(A^2) for ML and GLS", {
+  model <- "
+  EXPE ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3
+  "
+  res <- csem(satisfaction, model)
+  S <- res$Estimates$Indicator_VCV
+  Sigma <- fit(res)
+
+  # GFI with the symmetric matrices W^-1/2 X W^-1/2, see the vignette "Using assess"
+  gfi <- function(W) {
+    e <- eigen(W, symmetric = TRUE)
+    root <- e$vectors %*% diag(1 / sqrt(e$values)) %*% t(e$vectors)
+    1 - sum((root %*% (S - Sigma) %*% root)^2) / sum((root %*% S %*% root)^2)
+  }
+  expect_equal(calculateGFI(res), gfi(Sigma))
+  expect_equal(calculateGFI(res, .type_gfi = "GLS"), gfi(S))
+  expect_equal(calculateGFI(res, .type_gfi = "ULS"), gfi(diag(nrow(S))))
 })
