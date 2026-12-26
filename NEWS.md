@@ -13,6 +13,9 @@
   contribution (#649).
 
 
+- Fix bug in the adjusted R2 of models with nonlinear terms: the intercept was
+  not counted in the degrees of freedom (#666).
+
 - Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
   `.null_model` and `.alpha` were not passed on to the groups, so both
   functions returned the values for the default arguments without a warning.
