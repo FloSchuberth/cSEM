@@ -59,6 +59,10 @@
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
 
+- Fix bug in `predict()`: `Q2_predict` was computed after the test mean had been
+  subtracted from the prediction errors. It now uses the raw prediction errors,
+  so a biased prediction lowers `Q2_predict` (#663).
+
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked
   `stats::predict()`, so `predict()` failed for other model classes such as `lm`.
