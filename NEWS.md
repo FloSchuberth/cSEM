@@ -79,6 +79,10 @@
 
 -Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
+- Fix bug in `doModelSearch()`: the candidate models were estimated with the
+  default arguments of `csem()`. They now use the arguments of `.object`
+  (#665).
+
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 
   instead of the resampled estimates, so resampling failed with an error as soon 
