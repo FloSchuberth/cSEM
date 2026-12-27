@@ -27,6 +27,14 @@ groups, etc.).
 
 ## News (2026-12-25):
 
+- Fix: [`print()`](https://rdrr.io/r/base/print.html) for the output of
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  failed for models with fewer than two constructs modeled as common
+  factors. It now states that the HTMT and HTMT2 could not be computed.
+  [`exportToExcel()`](https://floschuberth.github.io/cSEM/reference/exportToExcel.md)
+  now writes `NA` to the HTMT and HTMT2 sheets in this case. Thanks to
+  M-Colley for this contribution.
+
 - Fix: [`predict()`](https://rdrr.io/r/stats/predict.html) with ordinal
   indicators failed, or assigned test observations to the wrong
   category, if a category did not occur in the training data (e.g., in a

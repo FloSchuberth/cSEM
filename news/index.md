@@ -2,6 +2,17 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in [`print()`](https://rdrr.io/r/base/print.html) for the
+  output of
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md):
+  it stopped with an error for models with fewer than two constructs
+  modeled as common factors. It now states that the HTMT and HTMT2 could
+  not be computed instead. In this case,
+  [`exportToExcel()`](https://floschuberth.github.io/cSEM/reference/exportToExcel.md)
+  now writes `NA` to the HTMT and HTMT2 sheets, as intended. Thanks to
+  M-Colley for this contribution
+  ([\#674](https://github.com/FloSchuberth/cSEM/issues/674)).
+
 - Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html) with
   ordinal indicators if a category does not occur in the training data,
   e.g., in a cross-validation fold. The thresholds were taken from the
@@ -137,7 +148,7 @@
   stolucc for reporting this issue
   ([\#642](https://github.com/FloSchuberth/cSEM/issues/642)).
 
--Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+- Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
 - Fix bug in
   [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md):
