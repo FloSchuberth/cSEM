@@ -113,7 +113,7 @@ testMGD(
   Character string. Which confidence interval should be calculated? For
   possible choices, see the `.quantity` argument of the
   [`infer()`](https://floschuberth.github.io/cSEM/reference/infer.md)
-  function. Only used if `.approch_mgd` is one of "*CI_para*" or
+  function. Only used if `.approach_mgd` is one of "*CI_para*" or
   "*CI_overlap*". Ignored otherwise. Defaults to "*CI_percentile*".
 
 - .type_vcv:
@@ -308,7 +308,7 @@ The following tests are implemented:
   ignored and no overall decision is returned. For a more detailed
   description, see also Henseler et al. (2009) .
 
-- `.approach_mgd = "CI_param"`: Approach mentioned in Sarstedt et
+- `.approach_mgd = "CI_para"`: Approach mentioned in Sarstedt et
   al. (2011) :
 
   This approach is based on the confidence intervals constructed around

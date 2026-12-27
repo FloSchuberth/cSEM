@@ -2,16 +2,27 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
-- Fix bug in [`print()`](https://rdrr.io/r/base/print.html) for the
-  output of
-  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md):
-  it stopped with an error for models with fewer than two constructs
-  modeled as common factors. It now states that the HTMT and HTMT2 could
-  not be computed instead. In this case,
-  [`exportToExcel()`](https://floschuberth.github.io/cSEM/reference/exportToExcel.md)
-  now writes `NA` to the HTMT and HTMT2 sheets, as intended. Thanks to
-  M-Colley for this contribution
-  ([\#674](https://github.com/FloSchuberth/cSEM/issues/674)).
+- Fix:
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md)
+  with `.approach_mgd = "CI_para"` alone returned `NA` for the bootstrap
+  seed, the number of bootstrap runs and the number of admissible
+  results, and [`print()`](https://rdrr.io/r/base/print.html) showed
+  `NA` as well. The test decisions were not affected. The help page now
+  names the approach `"CI_para"` instead of `"CI_param"`, which
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md)
+  did not accept. Thanks to M-Colley for this contribution
+  ([\#672](https://github.com/FloSchuberth/cSEM/issues/672)).
+
+  - Fix bug in [`print()`](https://rdrr.io/r/base/print.html) for the
+    output of
+    [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md):
+    it stopped with an error for models with fewer than two constructs
+    modeled as common factors. It now states that the HTMT and HTMT2
+    could not be computed instead. In this case,
+    [`exportToExcel()`](https://floschuberth.github.io/cSEM/reference/exportToExcel.md)
+    now writes `NA` to the HTMT and HTMT2 sheets, as intended. Thanks to
+    M-Colley for this contribution
+    ([\#674](https://github.com/FloSchuberth/cSEM/issues/674)).
 
 - Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html) with
   ordinal indicators if a category does not occur in the training data,
@@ -115,6 +126,12 @@
   groups. All other arguments, including `.seed`, `.approach_predict`
   and `.disattenuate`, were silently replaced by their defaults. Results
   for multi-group models can therefore differ from earlier versions.
+
+- Fix bug in
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md):
+  the bootstrap seed, the number of runs and the number of admissible
+  results were `NA` if `.approach_mgd = "CI_para"` was used alone
+  ([\#672](https://github.com/FloSchuberth/cSEM/issues/672)).
 
 - [`predict()`](https://rdrr.io/r/stats/predict.html) is now an S3
   method for [`stats::predict()`](https://rdrr.io/r/stats/predict.html)

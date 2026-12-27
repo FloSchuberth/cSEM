@@ -762,7 +762,7 @@ To list all arguments and their possible choices, use
   Character string. Which confidence interval should be calculated? For
   possible choices, see the `.quantity` argument of the
   [`infer()`](https://floschuberth.github.io/cSEM/reference/infer.md)
-  function. Only used if `.approch_mgd` is one of "*CI_para*" or
+  function. Only used if `.approach_mgd` is one of "*CI_para*" or
   "*CI_overlap*". Ignored otherwise. Defaults to "*CI_percentile*".
 
 - .type_htmt:
