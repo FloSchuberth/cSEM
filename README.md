@@ -32,6 +32,17 @@ groups, etc.).
 
 ## News (2026-12-25):
 
+- `print()` for the output of `assess()` now states why the HTMT and
+  HTMT2 are missing if the model contains fewer than two constructs
+  modeled as common factors, instead of printing an empty “Discriminant
+  validity assessment” section. Thanks to M-Colley for this
+  contribution.
+
+- Fix bug in `exportToExcel()`: for models with fewer than two common
+  factors, the HTMT and HTMT2 sheets did not receive the intended `NA`,
+  because the check tested whether the HTMT element exists instead of
+  whether the HTMT matrix was computed.
+
 - Fix: `predict()` with ordinal indicators failed, or assigned test
   observations to the wrong category, if a category did not occur in the
   training data (e.g., in a cross-validation fold). Empty categories,
