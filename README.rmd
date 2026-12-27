@@ -30,6 +30,15 @@ model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
 ## News (2026-12-25):
+- Fix: `predict()` with ordinal indicators failed, or assigned test observations
+  to the wrong category, if a category did not occur in the training data
+  (e.g., in a cross-validation fold). Empty categories, including the last one,
+  are now handled, and `.approach_score_target = "mode"` and
+  `.approach_score_benchmark = "mode"` return the correct category in this case.
+  Estimates are not affected. Predictions differ from earlier versions only for
+  data with empty categories or extreme scores. Thanks to M-Colley for this
+  contribution.
+
 - Fix: `calculateRelativeGoF()` averaged the outer model term over all indicators 
   instead of over constructs, so the relative GoF was too small by the factor 
   sqrt(Q/P), with Q the number of constructs with more than one indicator and P 
