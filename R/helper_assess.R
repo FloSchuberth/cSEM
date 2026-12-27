@@ -86,7 +86,7 @@ calculateModelSelectionCriteria <- function(
     
     x1 <- summarize(.object)$Second_stage$Estimates
     x2 <- summarize(.object)$Second_stage$Information$Model
-    S  <- .object$First_stage$Estimates$Indicator_VCV
+    S  <- getIndicatorVCV(.object)
     # Sample size
     n <- nrow(.object$First_stage$Information$Data)
     
@@ -439,7 +439,7 @@ calculateDf <- function(
     
     # Number of non-redundant off-diagonal elements of the indicator covariance 
     # matrix (S) of the first stage
-    vS <- sum(lower.tri(x11$Indicator_VCV)) # same as dim_nS *(dim_nS - 1) / 2
+    vS <- sum(lower.tri(getIndicatorVCV(.object))) # same as dim_nS *(dim_nS - 1) / 2
     
     # Caculate the degrees of freedom of a null model (Sigma_hat = I)
     if(.null_model) {
@@ -1811,7 +1811,7 @@ calculateDG <- function(
     if(inherits(.object, "cSEMResults_default")) {
       S <- .object$Estimates$Indicator_VCV
     } else if(inherits(.object, "cSEMResults_2ndorder")) {
-      S <- .object$First_stage$Estimates$Indicator_VCV
+      S <- getIndicatorVCV(.object)
     } else {
       stop2(
         "The following error occured in the calculateDG() function:\n",
@@ -1852,7 +1852,7 @@ calculateDL <- function(
     if(inherits(.object, "cSEMResults_default")) {
       S <- .object$Estimates$Indicator_VCV
     } else if(inherits(.object, "cSEMResults_2ndorder")) {
-      S <- .object$First_stage$Estimates$Indicator_VCV
+      S <- getIndicatorVCV(.object)
     } else {
       stop2(
         "The following error occured in the calculateDL() function:\n",
@@ -1889,7 +1889,7 @@ calculateDML <- function(
     if(inherits(.object, "cSEMResults_default")) {
       S <- .object$Estimates$Indicator_VCV
     } else if(inherits(.object, "cSEMResults_2ndorder")) {
-      S <- .object$First_stage$Estimates$Indicator_VCV
+      S <- getIndicatorVCV(.object)
     } else {
       stop2(
         "The following error occured in the calculateDML() function:\n",
@@ -1987,7 +1987,7 @@ calculateCFI <- function(.object) {
     S    <- .object$Estimates$Indicator_VCV
   } else if(inherits(.object, "cSEMResults_2ndorder")) {
     n    <- nrow(.object$First_stage$Information$Data)
-    S    <- .object$First_stage$Estimates$Indicator_VCV
+    S    <- getIndicatorVCV(.object)
   } else {
     stop2(
       "The following error occured in the calculateCFI() function:\n",
@@ -2021,7 +2021,7 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
   if(inherits(.object, "cSEMResults_default")) {
     S    <- .object$Estimates$Indicator_VCV
   } else if(inherits(.object, "cSEMResults_2ndorder")) {
-    S    <- .object$First_stage$Estimates$Indicator_VCV
+    S    <- getIndicatorVCV(.object)
   } else {
     stop2(
       "The following error occured in the calculateGFI() function:\n",
@@ -2095,7 +2095,7 @@ calculateIFI <- function(.object) {
     S    <- .object$Estimates$Indicator_VCV
   } else if(inherits(.object, "cSEMResults_2ndorder")) {
     n    <- nrow(.object$First_stage$Information$Data)
-    S    <- .object$First_stage$Estimates$Indicator_VCV
+    S    <- getIndicatorVCV(.object)
   } else {
     stop2(
       "The following error occured in the calculateIFI() function:\n",
@@ -2126,7 +2126,7 @@ calculateNFI <- function(.object) {
   if(inherits(.object, "cSEMResults_default")) {
     S    <- .object$Estimates$Indicator_VCV
   } else if(inherits(.object, "cSEMResults_2ndorder")) {
-    S    <- .object$First_stage$Estimates$Indicator_VCV
+    S    <- getIndicatorVCV(.object)
   } else {
     stop2(
       "The following error occured in the calculateNFI() function:\n",
@@ -2158,7 +2158,7 @@ calculateNNFI <- function(.object) {
     S    <- .object$Estimates$Indicator_VCV
   } else if(inherits(.object, "cSEMResults_2ndorder")) {
     n    <- nrow(.object$First_stage$Information$Data)
-    S    <- .object$First_stage$Estimates$Indicator_VCV
+    S    <- getIndicatorVCV(.object)
   } else {
     stop2(
       "The following error occured in the calculateNNFI() function:\n",
@@ -2272,7 +2272,7 @@ calculateSRMR <- function(
     if(inherits(.object, "cSEMResults_default")) {
       S <- .object$Estimates$Indicator_VCV
     } else if(inherits(.object, "cSEMResults_2ndorder")) {
-      S <- .object$First_stage$Estimates$Indicator_VCV
+      S <- getIndicatorVCV(.object)
     } else {
       stop2(
         "The following error occured in the calculateSRMR() function:\n",

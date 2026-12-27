@@ -114,6 +114,10 @@ testOMF <- function(
     ## Append the 2ndorder approach to args
     arguments$.approach_2ndorder <- x22$Approach_2ndorder
     
+    ## Remove repeated indicators ("mixed" approach). csem() adds them again.
+    x11$Indicator_VCV <- getIndicatorVCV(.object)
+    x12$Data          <- x12$Data[, colnames(x11$Indicator_VCV)]
+    
   } else {
     stop2(
       "The following error occured in the testOMF() function:\n",

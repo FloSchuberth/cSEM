@@ -200,11 +200,8 @@ fit.cSEMResults_2ndorder <- function(
   vars_2nd <- .object$Second_stage$Information$Arguments_original$.model$vars_2nd
   
   ## Get relevant quantities
-  S <- .object$First_stage$Estimates$Indicator_VCV
-  # Select only columns/rows that are not repeated indicators (if there are no
-  # repeated indicators this will simply select all columns of S)
-  selector <- !grepl("_2nd_", colnames(S))
-  S <- S[selector, selector]
+  S        <- getIndicatorVCV(.object)
+  selector <- colnames(S)
   
   # vcv_construct is the "indicator" vcv of the second stage. 
   vcv_construct <- fit.cSEMResults_default(.object$Second_stage, 
@@ -241,5 +238,24 @@ fit.cSEMResults_2ndorder <- function(
   Sigma
   
   return(Sigma)
+}
+
+#' Internal: Indicator VCV of a second-order model
+#'
+#' The first stage of the "mixed" approach contains repeated indicators. They are
+#' identified by the string `"_2nd_"` (see `processData()`). They are not part of
+#' the original model and are therefore removed. If there are no repeated
+#' indicators, the complete matrix is returned.
+#'
+#' @param .object An R object of class `cSEMResults_2ndorder`.
+#'
+#' @return The indicator VCV of the first stage without repeated indicators.
+#' @noRd
+
+getIndicatorVCV <- function(.object) {
+  S        <- .object$First_stage$Estimates$Indicator_VCV
+  selector <- !grepl("_2nd_", colnames(S))
+  
+  S[selector, selector]
 }
   
