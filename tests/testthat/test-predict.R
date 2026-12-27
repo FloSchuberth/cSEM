@@ -185,3 +185,36 @@ test_that("predict() works if two thresholds are equal", {
                     "cSEMPredict")
   }
 })
+
+test_that("predict() works with empty categories and only ordinal indicators", {
+  indicators <- c("y11", "y12", "y13", "y21", "y22", "y23")
+  dat <- as.data.frame(cSEM::threecommonfactors[, indicators])
+  for (v in indicators) {
+    dat[[v]] <- cut(dat[[v]], c(-Inf, -1, 0, 1, Inf), ordered_result = TRUE)
+  }
+  model <- "
+    eta2 ~ eta1
+    eta1 =~ y11 + y12 + y13
+    eta2 =~ y21 + y22 + y23
+  "
+  # An empty first, inner and last category of an exogenous (y12) and an
+  # endogenous (y22) indicator
+  for (category in c(1, 3, 4)) {
+    train_dat <- dat[1:400, ]
+    train_dat <- train_dat[as.integer(train_dat$y12) != category &
+                             as.integer(train_dat$y22) != category, ]
+    # polychor() warns about the empty category
+    res <- suppressWarnings(csem(train_dat, model))
+    thr <- res$Information$Threshold_parameter_estimates
+    expect_length(thr$y12, 3)
+    expect_length(thr$y22, 3)
+    for (approach in c("mean", "mode")) {
+      out <- predict(res, .test_data = dat[401:500, ], .seed = 1,
+                     .approach_score_target = approach)
+      expect_s3_class(out, "cSEMPredict")
+      pred <- as.matrix(out$Predictions_target[[1]])
+      expect_true(all(pred %in% 1:4))
+      expect_false(any(pred[, "y22"] == category))   # new
+    }
+  }
+})

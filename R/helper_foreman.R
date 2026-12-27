@@ -275,10 +275,7 @@ calculateIndicatorCor <- function(
                              dimnames = list(colnames(.X_cleaned), colnames(.X_cleaned)))
               # matrix containing the type of correlation 
               cor_type <- S
-              
-              # list for the thresholds
-              # thres_est <- list()
-              
+
               # temp is used to only calculate the correlations between two 
               # indicators once (upper triangular matrix)
               temp <- colnames(.X_cleaned)
@@ -326,7 +323,7 @@ calculateIndicatorCor <- function(
               # depend on the pairs of indicators the correlations are computed
               # for, and categories without observations are kept (#506).
               thres_est <- lapply(.X_cleaned, function(x) {
-                     if (is.numeric(x)) NA else calculateThresholds(x)
+                      if (is.numeric(x)) NA else calculateThresholds(x)
                      })            
               
               # The lavCor function does no smoothing in case of empty cells, which creates problems during bootstrap

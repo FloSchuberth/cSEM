@@ -491,13 +491,7 @@ predict.cSEMResults <- function(
             if(any(apply(X_test[, cat_indicators, drop = FALSE], 2, max) > n_categories)){
               stop2("The test dataset contains more categories than the train dataset.")
             }
-            
-            # thresholds <- lapply(thresholds, function(x) c(Tmin, x, Tmax))
-            # 
-            # if(any(apply(X_test[, cat_indicators,drop=FALSE], 2, max) >= lapply(thresholds, function(x) length(x)))){
-            #   stop2("The test dataset contains more categories than the train dataset.")
-            # }
-            
+
             Cov_ind <- Est$Estimates$Indicator_VCV
             X_hat <- matrix(0, nrow = nrow(X_test), ncol = length(endo_indicators),
                                      dimnames = list(rownames(X_test),endo_indicators))
@@ -549,8 +543,7 @@ predict.cSEMResults <- function(
                 names(u) <- exo_indicators
 
                 # A category that does not occur in the training data has two equal
-                # thresholds, or the upper one is -Inf if it is the first category. Shift
-                # the upper one, as the truncation needs l < u.
+                # bounds. Shift the upper one, as the truncation needs l < u.
                 empty <- u <= l
                 u[empty] <- l[empty] + 0.0001
                 
