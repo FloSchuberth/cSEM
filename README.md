@@ -32,6 +32,12 @@ groups, etc.).
 
 ## News (2026-12-25):
 
+- Fix: `print()` for the output of `assess()` failed for models with
+  fewer than two constructs modeled as common factors. It now states
+  that the HTMT and HTMT2 could not be computed. `exportToExcel()` now
+  writes `NA` to the HTMT and HTMT2 sheets in this case. Thanks to
+  M-Colley for this contribution.
+
 - Fix: `predict()` with ordinal indicators failed, or assigned test
   observations to the wrong category, if a category did not occur in the
   training data (e.g., in a cross-validation fold). Empty categories,
