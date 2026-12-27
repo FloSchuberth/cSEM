@@ -164,6 +164,7 @@ test_that("predict() lm benchmark matches lm() with cross-validation", {
   expect_equal(unname(as.matrix(out$Residuals_benchmark[[1]])), unname(res))
 })
 
+
 test_that("predict() works if two thresholds are equal", {
   indicators <- c("y11", "y12", "y13", "y21", "y22", "y23")
   dat <- cSEM::threecommonfactors[, indicators]
