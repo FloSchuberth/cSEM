@@ -338,7 +338,7 @@ calculateDf <- function(
   
   if(inherits(.object, "cSEMResults_multi")) {
     
-    df <- lapply(.object, calculateDf)
+    df <- lapply(.object, calculateDf, .null_model = .null_model)
     
     ## Return
     names(df) <- names(.object)
@@ -531,7 +531,7 @@ calculateDf <- function(
     }
   } else {
     stop2(
-      "The following error occured in the calculateDL() function:\n",
+      "The following error occured in the calculateDf() function:\n",
       "`.object` must be of class `cSEMResults`."
     )
   }
@@ -618,6 +618,14 @@ calculateFLCriterion <- function(
 #' measure of model fit in the sense of SEM. See e.g. \insertCite{Henseler2012a;textual}{cSEM}
 #' for a discussion.
 #' 
+#' The GoF is computed as in Eq. (2.21) of \insertCite{Vinzi2010a;textual}{cSEM}, 
+#' i.e., as the square root of the product of the mean squared loading of all 
+#' indicators of constructs with more than one indicator and the mean R squared 
+#' of the endogenous constructs. If constructs modeled as common factors are 
+#' disattenuated (e.g., PLSc), the disattenuated loadings and R squared values 
+#' are used. Use `.disattenuate = FALSE` in [csem()] to compute the GoF from 
+#' the PLS proxies as originally defined.
+#' 
 #' The GoF is inherently tied to the common factor model. It is therefore 
 #' unclear how to meaningfully interpret the GoF in the context of a 
 #' model that contains constructs modeled as composites.
@@ -695,11 +703,39 @@ calculateGoF <- function(
 
 #' Relative Goodness of Fit (relative GoF)
 #'
-#' Calculate the Relative Goodness of Fit (GoF) proposed by \insertCite{Vinzi2010a;textual}{cSEM}. 
-#' Note that, contrary to what the name suggests, the Relative GoF is **not** a 
+#' Calculate the relative Goodness of Fit (GoF) proposed by 
+#' \insertCite{Tenenhaus2004;textual}{cSEM}, see also 
+#' \insertCite{Vinzi2010a;textual}{cSEM}. 
+#' Note that, contrary to what the name suggests, the relative GoF is **not** a 
 #' measure of model fit in the sense of SEM. See e.g. \insertCite{Henseler2012a;textual}{cSEM}
 #' for a discussion.
 #' 
+#' The relative GoF is computed as
+#' \deqn{GoF_{rel} = \sqrt{T_1 \times T_2}}
+#' with
+#' \deqn{T_1 = \frac{1}{Q}\sum_{q=1}^{Q}\frac{\sum_{p=1}^{P_q}\lambda_{pq}^2}{\gamma_q}}
+#' \deqn{T_2 = \frac{1}{J}\sum_{j=1}^{J}\frac{R^2_j}{\rho^2_j}}
+#' where \eqn{Q} is the number of constructs with more than one indicator, 
+#' \eqn{P_q} the number of indicators of construct \eqn{q}, \eqn{\lambda_{pq}} 
+#' the loading of the \eqn{p}th indicator of construct \eqn{q}, \eqn{\gamma_q} 
+#' the largest eigenvalue of the indicator correlation matrix of construct \eqn{q}, 
+#' \eqn{J} the number of endogenous constructs, \eqn{R^2_j} the R squared of the 
+#' \eqn{j}th endogenous construct, and \eqn{\rho_j} the first canonical correlation 
+#' between the indicators of the \eqn{j}th endogenous construct and the indicators 
+#' of all constructs explaining it. Constructs with a single indicator are 
+#' excluded from \eqn{T_1}.
+#' 
+#' \eqn{T_1} follows Eq. (3) in \insertCite{Tenenhaus2004;textual}{cSEM}. 
+#' Eq. (2.22) in \insertCite{Vinzi2010a;textual}{cSEM} divides by the total 
+#' number of indicators instead of the number of constructs. As printed, this 
+#' bounds the relative GoF by \eqn{1/\sqrt{2}}, which contradicts the upper 
+#' bound of 1 stated there.
+#' 
+#' The relative GoF is defined for PLS without correction for attenuation. 
+#' If constructs modeled as common factors are disattenuated (e.g., PLSc, the 
+#' default for such constructs), \eqn{R^2_j} can exceed \eqn{\rho^2_j} and the 
+#' relative GoF can exceed 1. A warning is given in this case. Use 
+#' `.disattenuate = FALSE` in [csem()] to obtain the index as originally defined.
 #' 
 #' @usage calculateRelativeGoF(
 #'  .object              = NULL
@@ -734,6 +770,16 @@ calculateRelativeGoF <- function(
     
     cons_endo <- .object$Information$Model$cons_endo
     
+    # The relative GoF is defined for PLS without correction for attenuation
+    if(isTRUE(.object$Information$Arguments$.disattenuate) &&
+       any(.object$Information$Model$construct_type == "Common factor")) {
+      warning2("This warning occured in the `calculateRelativeGoF()` function.\n",
+               "Constructs modeled as common factors are disattenuated.",
+               " The relative GoF is defined for PLS without correction for",
+               " attenuation and may exceed 1. Use `.disattenuate = FALSE` in",
+               " `csem()` to obtain the index as originally defined.\n")
+    }
+    
     constructs_with_more_than_one_indicator <- construct_names[rowSums(measurement)!=1]
     
     if(length(constructs_with_more_than_one_indicator)!=0){
@@ -746,10 +792,10 @@ calculateRelativeGoF <- function(
       # calculate the largest Eigenvalue
       denominator <- eigen(S[indicator_names,indicator_names])$values[1]
       
-      numerator/denominator
+      sum(numerator)/denominator
     })
     
-    T1 <- mean(unlist(T1))
+    T1 <- mean(T1)
     
 
     T2 <- sapply(cons_endo,function(x){
@@ -763,7 +809,8 @@ calculateRelativeGoF <- function(
       S_depind <- S[indicators_dep,indicators_ind,drop=FALSE]
       S_inddep <- t(S_depind)
       
-      rho2 <- eigen(solve(S_depdep)%*%S_depind%*%solve(S_indind)%*%S_inddep)$values[1]
+      # The matrix is not symmetric, so eigen() can return complex numbers
+      rho2 <- Re(eigen(solve(S_depdep)%*%S_depind%*%solve(S_indind)%*%S_inddep)$values[1])
       
       
       R2[x]/rho2
@@ -1985,16 +2032,16 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
   Sigma_hat <- fit(.object)
   
   if(.type_gfi == "ML") {
-    # If ML; See Mulaik (1989, p. 345)
-    1 - trace(t(solve(Sigma_hat) %*% S - diag(nrow(S))) %*% 
+    # If ML; See Mulaik (1989, p. 435)
+    1 - trace((solve(Sigma_hat) %*% S - diag(nrow(S))) %*% 
               (solve(Sigma_hat) %*% S - diag(nrow(S)))) / 
-      trace(t(solve(Sigma_hat) %*% S) %*% (solve(Sigma_hat) %*% S))
+      trace((solve(Sigma_hat) %*% S) %*% (solve(Sigma_hat) %*% S))
   } else if(.type_gfi == "GLS") {
     # If GLS; See Tanaka & Huba (1985, p. 199; Eq. 16)
-    1 - trace(t(diag(nrow(S)) - Sigma_hat %*% solve(S)) %*% 
+    1 - trace((diag(nrow(S)) - Sigma_hat %*% solve(S)) %*% 
               (diag(nrow(S)) - Sigma_hat %*% solve(S))) / nrow(S)
   } else if(.type_gfi == "ULS") {
-    # If ULS; See Mulaik (1989, p. 345)
+    # If ULS; See Mulaik (1989, p. 435)
     1 - trace(t(S - Sigma_hat) %*% (S - Sigma_hat)) / 
       trace(t(S) %*% S)
   }
@@ -2006,7 +2053,7 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
 calculateCN <- function(.object, .alpha = 0.05, ...) {
   
   if(inherits(.object, "cSEMResults_multi")) {
-    out <- lapply(.object, calculateCN)
+    out <- lapply(.object, calculateCN, .alpha = .alpha)
     return(out)
   }
   if(inherits(.object, "cSEMResults_default")) {
@@ -2015,7 +2062,7 @@ calculateCN <- function(.object, .alpha = 0.05, ...) {
     N    <- nrow(.object$First_stage$Information$Data)
   } else {
     stop2(
-      "The following error occured in the calculateHoeltersN() function:\n",
+      "The following error occured in the calculateCN() function:\n",
       "`.object` must be of class `cSEMResults`."
     )
   }

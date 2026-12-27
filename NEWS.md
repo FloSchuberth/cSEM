@@ -1,10 +1,95 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA` for the 
+  bootstrap seed, the number of bootstrap runs and the number of admissible 
+  results, and `print()` showed `NA` as well. The test decisions were not 
+  affected. The help page now names the approach `"CI_para"` instead of 
+  `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
+  contribution (#672).
+  
+  - Fix bug in `print()` for the output of `assess()`: it stopped with an error
+  for models with fewer than two constructs modeled as common factors. It now
+  states that the HTMT and HTMT2 could not be computed instead. In this case,
+  `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
+  Thanks to M-Colley for this contribution (#674).
+
+- Fix bug in `predict()` with ordinal indicators if a category does not occur
+  in the training data, e.g., in a cross-validation fold. The thresholds were
+  taken from the last correlation computed for an indicator. Polyserial
+  correlations gave two equal thresholds or a threshold of `-Inf`, so
+  `predict()` failed with `inequality a < b not fulfilled`. Polychoric
+  correlations dropped the empty category, so test observations were assigned
+  to the interval of the next category, or `predict()` stopped with "The test
+  dataset contains more categories than the train dataset". The thresholds are
+  now computed once per indicator from its category frequencies and keep empty
+  categories, including the last one. In addition, `predict()` no longer
+  predicts category 0 or K + 1 for scores outside [-4, 4], and
+  `.approach_score_target = "mode"` and `.approach_score_benchmark = "mode"`
+  now return the correct category if a category is empty. Estimates are not
+  affected. `$Information$Threshold_parameter_estimates` and predictions
+  differ from earlier versions only if a category is empty or a score is
+  outside [-4, 4]. Thanks to M-Colley for this contribution (#506, #654).
+
+- Fix bug in `calculateRelativeGoF()`: the outer model term averaged
+  `loading^2 / eigenvalue` over all indicators instead of averaging the sum
+  of squared loadings divided by the largest eigenvalue over constructs
+  (Tenenhaus et al. 2004, Eq. 3). Values were too small by the factor
+  sqrt(Q/P), with Q the number of constructs with more than one indicator and
+  P their number of indicators. The function now also returns a real instead
+  of a complex number and reproduces the relative GoF of Henseler and
+  Sarstedt (2013). It warns if constructs modeled as common factors are
+  disattenuated, since the index can then exceed 1. Results therefore differ
+  from earlier versions. Thanks to M-Colley for this
+  contribution (#649).
+
+- Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
+  `.null_model` and `.alpha` were not passed on to the groups, so both
+  functions returned the values for the default arguments without a warning.
+  Results of direct calls with non-default arguments therefore differ from
+  earlier versions. `assess()` is not affected. Thanks to M-Colley for this
+  contribution (#648).
+
+- Fix bug in `calculateGFI()` for `.type_gfi = "ML"` (the default) and `"GLS"`:
+  the traces in the GFI were computed as `trace(t(A) %*% A)` instead of 
+  `trace(A %*% A)`. Since `A` is not symmetric, the two differ. The GFI is now 
+  computed as in Mulaik et al. (1989) for ML and Tanaka and Huba (1985) for GLS. 
+  This also affects the GFI reported by `assess()` and `testOMF()` with 
+  `.fit_measures = TRUE`. GFI values for `"ML"` and `"GLS"` therefore differ from 
+  earlier versions. For example, the GFI of the model in the README changes from 
+  0.728 to 0.813. `.type_gfi = "ULS"` is not affected. Thanks to M-Colley for 
+  this contribution (#646).
+  
+- Fix bug in `predict()`: the `lm` benchmark regressed the endogenous indicators
+  on the exogenous indicators without an intercept. For data that are not
+  centered, benchmark predictions, residuals, RMSE and MAE were wrong, which
+  typically made the benchmark look worse than the target model. The regression
+  now includes an intercept and matches `lm()`. Q2_predict is not affected.
+  Results for `.benchmark = "lm"` (the default) will therefore differ from
+  earlier versions. Thanks to M-Colley for this contribution (#651).
+
+- Fix bug in `csem()` with `.approach_weights = "GENVAR"` or `"SSQCORR"`: both
+  criteria were evaluated on the sum of all composite correlations instead of 
+  the composite correlation matrix. As a consequence, `"GENVAR"` returned the 
+  `"SUMCORR"` solution, and `"SSQCORR"` minimized the absolute sum of the 
+  composite correlations. Both criteria are now optimized as defined by 
+  Kettenring (1971). Estimates obtained with `"GENVAR"` and `"SSQCORR"` 
+  differ from earlier versions. Thanks to M-Colley for this contribution (#650).
+
+- The signs of the weights obtained by Kettenring's approaches (`"SUMCORR"`, 
+  `"MAXVAR"`, `"SSQCORR"`, `"MINVAR"`, `"GENVAR"`) are now determined. For 
+  `"SUMCORR"`, the sum of all composite loadings is positive. For the other 
+  approaches, the sum of the composite loadings of each block is positive. 
+  Previously, the signs were arbitrary. Signs of weights and loadings can 
+  therefore differ from earlier versions.
 
 - Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
+
+- Fix bug in `testMGD()`: the bootstrap seed, the number of runs and the number
+  of admissible results were `NA` if `.approach_mgd = "CI_para"` was used alone
+  (#672).
 
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked
@@ -24,7 +109,7 @@
   indicator obtain a weight of 1. Weights of constructs with more than one 
   indicator are unchanged. Thanks to stolucc for reporting this issue (#642).
 
--Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+- Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 

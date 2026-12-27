@@ -44,7 +44,11 @@ Authors@R: c(person(given = "Manuel E.", family = "Rademaker",
             person(given = "Michael S.", family = "Truong",
                    role = c("ctb"),
                    email = "emstruonger@gmail.com",
-                   comment = c(ORCID = "0009-0006-4521-6528")))
+                   comment = c(ORCID = "0009-0006-4521-6528")),
+            person(given = "Mark", family = "Colley",
+                   role = c("ctb"),
+                   email = "",
+                   comment = c(ORCID = "0000-0001-5207-5029"))      )
 Maintainer: Florian Schuberth <f.schuberth@utwente.nl>
 Depends: R (>= 4.2.0)
 Description: Estimate, assess, test, and study linear, nonlinear, hierarchical 

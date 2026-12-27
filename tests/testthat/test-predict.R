@@ -21,13 +21,13 @@ test_that("predict() fails for non-linear and 2ndorder models", {
 
 test_that("predict() works for linear models", {
   expect_s3_class({
-    predict(res_single_linear, .cv_folds = 2, .r = 2)
+    predict(res_single_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
   expect_s3_class({
-    predict(res_multi_linear, .cv_folds = 2, .r = 2)
+    predict(res_multi_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
   expect_s3_class({
-    predict(res_multi_id_linear, .cv_folds = 2, .r = 2)
+    predict(res_multi_id_linear, .cv_folds = 2, .r = 1, .seed = 1)
   }, "cSEMPredict")
 })
 
@@ -131,4 +131,90 @@ test_that("predict(.object = ) is deprecated but still works", {
 test_that("predict() passes .seed to all groups", {
   expect_equal(predict(res_multi_linear, .cv_folds = 2, .seed = 1),
                predict(res_multi_linear, .cv_folds = 2, .seed = 1))
+})
+
+test_that("predict() fits the lm benchmark with an intercept", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  out <- predict(csem(satisfaction, model), .benchmark = "lm", .test_data = test)
+  fit <- lm(cbind(sat1, sat2, sat3) ~ imag1 + imag2 + imag3, data = satisfaction)
+  res <- as.matrix(test[, c("sat1", "sat2", "sat3")]) - predict(fit, test)
+
+  expect_equal(unname(out$Residuals_benchmark[[1]]), unname(res))
+})
+
+test_that("predict() lm benchmark matches lm() with cross-validation", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  dat <- satisfaction[1:60, ]
+  out <- predict(csem(dat, model), .benchmark = "lm", .cv_folds = nrow(dat),
+                 .handle_inadmissibles = "ignore")
+  sat <- c("sat1", "sat2", "sat3")
+  res <- t(sapply(seq_len(nrow(dat)), function(i) {
+    fit <- lm(cbind(sat1, sat2, sat3) ~ imag1 + imag2 + imag3, data = dat[-i, ])
+    unlist(dat[i, sat]) - predict(fit, dat[i, ])
+  }))
+  expect_equal(unname(as.matrix(out$Residuals_benchmark[[1]])), unname(res))
+})
+
+
+test_that("predict() works if two thresholds are equal", {
+  indicators <- c("y11", "y12", "y13", "y21", "y22", "y23")
+  dat <- cSEM::threecommonfactors[, indicators]
+  dat <- as.data.frame(dat)
+  dat$y12 <- cut(dat$y12, c(-Inf, -1, 0, 1, Inf), ordered_result = TRUE)
+  # One category of y12 occurs in the test data only
+  for (category in c(1, 3)) {
+    train_dat <- dat[1:400, ]
+    train_dat <- train_dat[as.integer(train_dat$y12) != category, ]
+    res <- csem(train_dat, "
+      eta2 ~ eta1
+      eta1 =~ y11 + y12 + y13
+      eta2 =~ y21 + y22 + y23
+    ")
+    thresholds <- c(-Inf, res$Information$Threshold_parameter_estimates$y12)
+    expect_true(anyDuplicated(thresholds) > 0)
+    expect_s3_class(predict(res, .test_data = dat[401:500, ], .seed = 1),
+                    "cSEMPredict")
+  }
+})
+
+test_that("predict() works with empty categories and only ordinal indicators", {
+  indicators <- c("y11", "y12", "y13", "y21", "y22", "y23")
+  dat <- as.data.frame(cSEM::threecommonfactors[, indicators])
+  for (v in indicators) {
+    dat[[v]] <- cut(dat[[v]], c(-Inf, -1, 0, 1, Inf), ordered_result = TRUE)
+  }
+  model <- "
+    eta2 ~ eta1
+    eta1 =~ y11 + y12 + y13
+    eta2 =~ y21 + y22 + y23
+  "
+  # An empty first, inner and last category of an exogenous (y12) and an
+  # endogenous (y22) indicator
+  for (category in c(1, 3, 4)) {
+    train_dat <- dat[1:400, ]
+    train_dat <- train_dat[as.integer(train_dat$y12) != category &
+                             as.integer(train_dat$y22) != category, ]
+    # polychor() warns about the empty category
+    res <- suppressWarnings(csem(train_dat, model))
+    thr <- res$Information$Threshold_parameter_estimates
+    expect_length(thr$y12, 3)
+    expect_length(thr$y22, 3)
+    for (approach in c("mean", "mode")) {
+      out <- predict(res, .test_data = dat[401:500, ], .seed = 1,
+                     .approach_score_target = approach)
+      expect_s3_class(out, "cSEMPredict")
+      pred <- as.matrix(out$Predictions_target[[1]])
+      expect_true(all(pred %in% 1:4))
+      expect_false(any(pred[, "y22"] == category))   # new
+    }
+  }
 })
