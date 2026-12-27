@@ -195,3 +195,42 @@ test_that("testMGD() reports the bootstrap seed if only CI_para is used", {
                rep(10, length(res_multi_linear)))
   expect_false(anyNA(unlist(info$Number_admissibles)))
 })
+
+test_that("testMGD() handles singular permutation subsamples", {
+  set.seed(42)
+  n2 <- 30
+  e1 <- rnorm(n2)
+  e2 <- 0.5 * e1 + rnorm(n2, sd = 0.5)
+  e3 <- 0.5 * e1 + 0.5 * e2 + rnorm(n2, sd = 0.5)
+  df_mg <- data.frame(
+    y11 = e1 + rnorm(n2, sd = 0.4), y12 = e1 + rnorm(n2, sd = 0.4), y13 = e1 + rnorm(n2, sd = 0.4),
+    y21 = c(rep(0, 14), 1, rep(0, 14), 1),
+    y22 = e2 + rnorm(n2, sd = 0.4), y23 = e2 + rnorm(n2, sd = 0.4),
+    y31 = e3 + rnorm(n2, sd = 0.4), y32 = e3 + rnorm(n2, sd = 0.4), y33 = e3 + rnorm(n2, sd = 0.4),
+    g = c(rep("A", 15), rep("B", 15))
+  )
+  model_comp <- "
+  eta2 ~ eta1
+  eta3 ~ eta1 + eta2
+  eta1 <~ y11 + y12 + y13
+  eta2 <~ y21 + y22 + y23
+  eta3 <~ y31 + y32 + y33
+  "
+  res_mg <- csem(df_mg, model_comp, .id = "g")
+  expect_equal(sum(unlist(verify(res_mg))), 0)
+
+  w_drop <- testthat::capture_warnings(
+    out_drop <- testMGD(res_mg, .approach_mgd = "Klesel", .R_permutation = 20,
+                        .seed = 1, .handle_inadmissibles = "drop", .verbose = FALSE)
+  )
+  expect_true(any(grepl("permutation run\\(s\\) produced an error and were dropped", w_drop)))
+  expect_lt(out_drop$Information$Information_permutation$Number_admissibles, 20)
+  expect_gte(out_drop$Information$Information_permutation$Number_admissibles, 1)
+
+  w_rep <- testthat::capture_warnings(
+    out_rep <- testMGD(res_mg, .approach_mgd = "Klesel", .R_permutation = 20,
+                       .seed = 1, .handle_inadmissibles = "replace", .verbose = FALSE)
+  )
+  expect_true(any(grepl("permutation run\\(s\\) produced an error and were treated as inadmissible", w_rep)))
+  expect_equal(out_rep$Information$Information_permutation$Number_admissibles, 20)
+})

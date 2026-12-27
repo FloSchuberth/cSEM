@@ -265,3 +265,22 @@ reverseSign <- function(.Est_temp, .summary_original) {
   ## Return
   x1
 }
+
+#' Helper to warn when resample runs fail with an error
+#' @noRd
+#' 
+warnResampleErrors <- function(.fun_name, .n_errors, .first_error,
+                               .handle_inadmissibles,
+                               .run_label = "resample") {
+  action_text <- if (.handle_inadmissibles == "replace") {
+    "treated as inadmissible"
+  } else {
+    "dropped"
+  }
+  warning2(
+    "The following issue was encountered in the `", .fun_name, "` function:\n",
+    .n_errors, " ", .run_label, " run(s) produced an error and were ",
+    action_text, ".\n",
+    "First error: ", .first_error
+  )
+}

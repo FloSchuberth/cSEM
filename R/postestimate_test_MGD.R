@@ -617,6 +617,8 @@ testMGD <- function(
   ## Calculate reference distribution
   ref_dist        <- list()
   n_inadmissibles  <- 0
+  n_errors         <- 0
+  first_error      <- NULL
   counter <- 0
   progressr::with_progress({
     progress_bar_csem <- progressr::progressor(along = 1:.R_permutation)
@@ -631,58 +633,79 @@ testMGD <- function(
       # Replace the old dataset by the new permutated dataset
       arguments[[".data"]] <- X_temp
       
-      # Estimate model
-      Est_temp <- do.call(csem, arguments)   
+      # Estimate model, check admissibility, and compute test statistics.
+      # Catch errors (e.g., singular subsamples) so permutation continues.
+      run_res <- tryCatch({
+        Est_temp <- do.call(csem, arguments)   
+        
+        # Check status
+        status_code <- sum(unlist(verify(Est_temp)))
+        if(is.na(status_code)) {
+          status_code <- 1
+        }
+        
+        # Distinguish depending on how inadmissibles should be handled
+        if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
+          # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
+          # not ok
+          
+          ### Calculation of the test statistic for each resample ==================
+          teststat_permutation <- list()
+          
+          ## Klesel et al. (2019) --------------------------------------------------
+          if(any(.approach_mgd %in% c("all", "Klesel"))) {
+            ## Get the model-implied VCV
+            fit_temp <- fit(Est_temp, .saturated = .saturated, .type_vcv = .type_vcv)
+            
+            ## Compute test statistic
+            temp <- c(
+              "dG" = calculateDistance(.matrices = fit_temp, .distance = "geodesic"),
+              "dL" = calculateDistance(.matrices = fit_temp, .distance = "squared_euclidean")
+            )
+            
+            ## Save test statistic
+            teststat_permutation[["Klesel"]] <- temp
+          }
+          
+          ## Chin & Dibbern (2010) -------------------------------------------------
+          if(any(.approach_mgd %in% c("all", "Chin"))) {
+            ## Compute and save test statistic
+            teststat_permutation[["Chin"]] <- calculateParameterDifference(
+              .object = Est_temp, 
+              .model  = .parameters_to_compare)
+          }
+          ## Sarstedt et al. (2011) ------------------------------------------------
+          if(any(.approach_mgd %in% c("all", "Sarstedt"))) {
+            
+            # Permutation of the bootstrap parameter estimates
+            all_comb_permutation <- all_comb
+            all_comb_permutation[ , "group_id"] <- sample(group_id)
+            
+            teststat_permutation[["Sarstedt"]] <- calculateFR(all_comb_permutation)
+          }
+          
+          list("status" = "ok", "value" = teststat_permutation)
+        } else {
+          list("status" = "inadmissible")
+        }
+      }, error = function(e) e)
       
-      # Check status
-      status_code <- sum(unlist(verify(Est_temp)))
-      
-      # Distinguish depending on how inadmissibles should be handled
-      if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
-        # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
-        # not ok
-        
-        ### Calculation of the test statistic for each resample ==================
-        teststat_permutation <- list()
-        
-        ## Klesel et al. (2019) --------------------------------------------------
-        if(any(.approach_mgd %in% c("all", "Klesel"))) {
-          ## Get the model-implied VCV
-          fit_temp <- fit(Est_temp, .saturated = .saturated, .type_vcv = .type_vcv)
-          
-          ## Compute test statistic
-          temp <- c(
-            "dG" = calculateDistance(.matrices = fit_temp, .distance = "geodesic"),
-            "dL" = calculateDistance(.matrices = fit_temp, .distance = "squared_euclidean")
-          )
-          
-          ## Save test statistic
-          teststat_permutation[["Klesel"]] <- temp
+      if(inherits(run_res, "error")) {
+        n_errors <- n_errors + 1
+        if(is.null(first_error)) {
+          first_error <- conditionMessage(run_res)
         }
-        
-        ## Chin & Dibbern (2010) -------------------------------------------------
-        if(any(.approach_mgd %in% c("all", "Chin"))) {
-          ## Compute and save test statistic
-          teststat_permutation[["Chin"]] <- calculateParameterDifference(
-            .object = Est_temp, 
-            .model  = .parameters_to_compare)
+        if(.handle_inadmissibles == "replace") {
+          counter <- counter - 1
+          n_inadmissibles <- n_inadmissibles + 1
+        } else {
+          ref_dist[[counter]] <- NA
         }
-        ## Sarstedt et al. (2011) ------------------------------------------------
-        if(any(.approach_mgd %in% c("all", "Sarstedt"))) {
-          
-          # Permutation of the bootstrap parameter estimates
-          all_comb_permutation <- all_comb
-          all_comb_permutation[ , "group_id"] <- sample(group_id)
-          
-          teststat_permutation[["Sarstedt"]] <- calculateFR(all_comb_permutation)
-        }
-        
-        ref_dist[[counter]] <- teststat_permutation
-        
-      } else if(status_code != 0 & .handle_inadmissibles == "drop") {
+      } else if(run_res$status == "ok") {
+        ref_dist[[counter]] <- run_res$value
+      } else if(.handle_inadmissibles == "drop") {
         # Set list element to zero if status is not okay and .handle_inadmissibles == "drop"
         ref_dist[[counter]] <- NA
-        
       } else {# status is not ok and .handle_inadmissibles == "replace"
         # Reset counter and raise number of inadmissibles by 1
         counter <- counter - 1
@@ -698,11 +721,20 @@ testMGD <- function(
       if(length(ref_dist) == .R_permutation) {
         break
       } else if(counter + n_inadmissibles == 10000) { 
+        if(n_errors > 0) {
+          warnResampleErrors("testMGD()", n_errors, first_error,
+                             .handle_inadmissibles, "permutation")
+        }
         # Stop if 10000 runs did not result in insufficient admissible results
         stop("Not enough admissible result.", call. = FALSE)
       }
     } # END repeat 
   }) # END with_progress
+  
+  if(n_errors > 0) {
+    warnResampleErrors("testMGD()", n_errors, first_error,
+                       .handle_inadmissibles, "permutation")
+  }
 
   
   # close progress bar
