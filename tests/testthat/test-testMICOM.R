@@ -283,3 +283,36 @@ test_that("testMICOM() stops for models with categorical indicators (OrdPLS)", {
   expect_error(testMICOM(csem(dl_mix, model_composite), .R = 2, .verbose = FALSE),
                "not applicable if polychoric or polyserial")
 })
+
+## 7. Singular permutation subsamples ------------------------------------------
+test_that("testMICOM() handles singular permutation subsamples", {
+  set.seed(42)
+  n2 <- 30
+  e1 <- rnorm(n2)
+  e2 <- 0.5 * e1 + rnorm(n2, sd = 0.5)
+  e3 <- 0.5 * e1 + 0.5 * e2 + rnorm(n2, sd = 0.5)
+  df_mg <- data.frame(
+    y11 = e1 + rnorm(n2, sd = 0.4), y12 = e1 + rnorm(n2, sd = 0.4), y13 = e1 + rnorm(n2, sd = 0.4),
+    y21 = c(rep(0, 14), 1, rep(0, 14), 1),
+    y22 = e2 + rnorm(n2, sd = 0.4), y23 = e2 + rnorm(n2, sd = 0.4),
+    y31 = e3 + rnorm(n2, sd = 0.4), y32 = e3 + rnorm(n2, sd = 0.4), y33 = e3 + rnorm(n2, sd = 0.4),
+    g = c(rep("A", 15), rep("B", 15))
+  )
+  res_mg <- csem(df_mg, model_composite, .id = "g")
+  expect_equal(sum(unlist(verify(res_mg))), 0)
+
+  w_drop <- testthat::capture_warnings(
+    out_drop <- testMICOM(res_mg, .R = 20, .seed = 1,
+                          .handle_inadmissibles = "drop", .verbose = FALSE)
+  )
+  expect_true(any(grepl("permutation run\\(s\\) produced an error and were dropped", w_drop)))
+  expect_lt(out_drop$Information$Number_admissibles, 20)
+  expect_gte(out_drop$Information$Number_admissibles, 1)
+
+  w_rep <- testthat::capture_warnings(
+    out_rep <- testMICOM(res_mg, .R = 20, .seed = 1,
+                         .handle_inadmissibles = "replace", .verbose = FALSE)
+  )
+  expect_true(any(grepl("permutation run\\(s\\) produced an error and were treated as inadmissible", w_rep)))
+  expect_equal(out_rep$Information$Number_admissibles, 20)
+})

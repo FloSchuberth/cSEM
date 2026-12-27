@@ -60,4 +60,46 @@ test_that(paste(".seed in testOMF works corretly"),  {
   expect_identical(r1, r2)
 })
 
+test_that("testOMF() handles singular bootstrap subsamples", {
+  set.seed(123)
+  n <- 20
+  y22 <- rnorm(n)
+  y23 <- rnorm(n)
+  eta1_lat <- rnorm(n)
+  eta2_lat <- 0.3 * y23 + rnorm(n, sd = 0.5)
+  df_bin <- data.frame(
+    y11 = eta1_lat + rnorm(n, sd = 0.3),
+    y12 = eta1_lat + rnorm(n, sd = 0.3),
+    y13 = eta1_lat + rnorm(n, sd = 0.3),
+    y21 = c(rep(0, 18), 1, 1),
+    y22 = y22,
+    y23 = y23,
+    y31 = 0.6 * eta1_lat + 0.5 * eta2_lat + rnorm(n, sd = 0.3),
+    y32 = 0.6 * eta1_lat + 0.5 * eta2_lat + rnorm(n, sd = 0.3),
+    y33 = 0.6 * eta1_lat + 0.5 * eta2_lat + rnorm(n, sd = 0.3)
+  )
+  model_comp <- "
+  eta2 ~ eta1
+  eta3 ~ eta1 + eta2
+  eta1 <~ y11 + y12 + y13
+  eta2 <~ y21 + y22 + y23
+  eta3 <~ y31 + y32 + y33
+  "
+  res_omf <- csem(df_bin, model_comp)
+  expect_equal(sum(unlist(verify(res_omf))), 0)
+
+  w_drop <- testthat::capture_warnings(
+    out_drop <- testOMF(res_omf, .R = 20, .seed = 1, .handle_inadmissibles = "drop")
+  )
+  expect_true(any(grepl("bootstrap run\\(s\\) produced an error and were dropped", w_drop)))
+  expect_lt(out_drop$Information$Number_admissibles, 20)
+  expect_gte(out_drop$Information$Number_admissibles, 3)
+
+  w_rep <- testthat::capture_warnings(
+    out_rep <- testOMF(res_omf, .R = 20, .seed = 1, .handle_inadmissibles = "replace")
+  )
+  expect_true(any(grepl("bootstrap run\\(s\\) produced an error and were treated as inadmissible", w_rep)))
+  expect_equal(out_rep$Information$Number_admissibles, 20)
+})
+
 

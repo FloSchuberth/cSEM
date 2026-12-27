@@ -208,6 +208,8 @@ testOMF <- function(
   ## Calculate reference distribution
   ref_dist         <- list()
   n_inadmissibles  <- 0
+  n_errors         <- 0
+  first_error      <- NULL
   counter <- 0
   progressr::with_progress({
     progress_bar_csem <- progressr::progressor(along = 1:.R)
@@ -222,66 +224,88 @@ testOMF <- function(
       # Replace the old dataset by the new one
       arguments[[".data"]] <- X_temp
       
-      # Estimate model
-      Est_temp <- if(inherits(.object, "cSEMResults_2ndorder")) {
+      # Estimate model, check admissibility, and compute test statistics.
+      # Catch errors (e.g., singular subsamples) so resampling continues.
+      run_res <- tryCatch({
+        Est_temp <- if(inherits(.object, "cSEMResults_2ndorder")) {
+          
+          do.call(csem, arguments) 
+          
+        } else {
+          
+          do.call(foreman, arguments)
+        }           
         
-        do.call(csem, arguments) 
-        
-      } else {
-        
-        do.call(foreman, arguments)
-      }           
-      
-      # Check status (Note: output of verify for second orders is a list)
-      status_code <- sum(unlist(verify(Est_temp)))
-
-      # Distinguish depending on how inadmissibles should be handled
-      if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
-        # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
-        # not ok
-        
-        if(inherits(.object, "cSEMResults_default")) {
-          S_temp         <- Est_temp$Estimates$Indicator_VCV
-        } else if(inherits(.object, "cSEMResults_2ndorder")) { 
-          S_temp         <- Est_temp$First_stage$Estimates$Indicator_VCV
+        # Check status (Note: output of verify for second orders is a list)
+        status_code <- sum(unlist(verify(Est_temp)))
+        if(is.na(status_code)) {
+          status_code <- 1
         }
         
-        Sigma_hat_temp <- fit(Est_temp,
-                              .saturated = .saturated,
-                              .type_vcv  = "indicator")
-        
-       ref_dist[[counter]] <- if(.fit_measures) {
-        c(
-          "dG"           = calculateDG(Est_temp,.saturated = .saturated),
-          "SRMR"         = calculateSRMR(Est_temp,.saturated = .saturated),
-          "dL"           = calculateDL(Est_temp,.saturated = .saturated),
-          "dML"          = calculateDML(Est_temp,.saturated = .saturated),
-          "Chi_square"   = calculateChiSquare(Est_temp,.saturated = .saturated),
-          # The following fit measures are not affected by the saturated argument since they are based on dfs,
-          # which calculation is a bit more more difficult in case of a saturated structural model. 
-          "Chi_square_df"= calculateChiSquareDf(Est_temp),
-          "CFI"          = calculateCFI(Est_temp),
-          "GFI"          = calculateGFI(Est_temp,...),
-          "IFI"          = calculateIFI(Est_temp),
-          "NFI"          = calculateNFI(Est_temp),
-          "NNFI"         = calculateNNFI(Est_temp),
-          "RMSEA"        = calculateRMSEA(Est_temp)
-          # "RMS_theta"    = calculateRMSTheta(Est_temp, .model_implied = FALSE),
-          # "RMS_theta_mi" = calculateRMSTheta(Est_temp, .model_implied = TRUE)
-        ) 
-      } else {
-        c(
-          "dG"           = calculateDG(Est_temp,.saturated = .saturated),
-          "SRMR"         = calculateSRMR(Est_temp,.saturated = .saturated),
-          "dL"           = calculateDL(Est_temp,.saturated = .saturated),
-          "dML"          = calculateDML(Est_temp,.saturated = .saturated)
-        ) 
-      }
-        
-      } else if(status_code != 0 & .handle_inadmissibles == "drop") {
+        # Distinguish depending on how inadmissibles should be handled
+        if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
+          # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
+          # not ok
+          
+          if(inherits(.object, "cSEMResults_default")) {
+            S_temp         <- Est_temp$Estimates$Indicator_VCV
+          } else if(inherits(.object, "cSEMResults_2ndorder")) { 
+            S_temp         <- Est_temp$First_stage$Estimates$Indicator_VCV
+          }
+          
+          Sigma_hat_temp <- fit(Est_temp,
+                                .saturated = .saturated,
+                                .type_vcv  = "indicator")
+          
+          vals <- if(.fit_measures) {
+            c(
+              "dG"           = calculateDG(Est_temp,.saturated = .saturated),
+              "SRMR"         = calculateSRMR(Est_temp,.saturated = .saturated),
+              "dL"           = calculateDL(Est_temp,.saturated = .saturated),
+              "dML"          = calculateDML(Est_temp,.saturated = .saturated),
+              "Chi_square"   = calculateChiSquare(Est_temp,.saturated = .saturated),
+              # The following fit measures are not affected by the saturated argument since they are based on dfs,
+              # which calculation is a bit more more difficult in case of a saturated structural model. 
+              "Chi_square_df"= calculateChiSquareDf(Est_temp),
+              "CFI"          = calculateCFI(Est_temp),
+              "GFI"          = calculateGFI(Est_temp,...),
+              "IFI"          = calculateIFI(Est_temp),
+              "NFI"          = calculateNFI(Est_temp),
+              "NNFI"         = calculateNNFI(Est_temp),
+              "RMSEA"        = calculateRMSEA(Est_temp)
+              # "RMS_theta"    = calculateRMSTheta(Est_temp, .model_implied = FALSE),
+              # "RMS_theta_mi" = calculateRMSTheta(Est_temp, .model_implied = TRUE)
+            ) 
+          } else {
+            c(
+              "dG"           = calculateDG(Est_temp,.saturated = .saturated),
+              "SRMR"         = calculateSRMR(Est_temp,.saturated = .saturated),
+              "dL"           = calculateDL(Est_temp,.saturated = .saturated),
+              "dML"          = calculateDML(Est_temp,.saturated = .saturated)
+            ) 
+          }
+          list("status" = "ok", "value" = vals)
+        } else {
+          list("status" = "inadmissible")
+        }
+      }, error = function(e) e)
+      
+      if(inherits(run_res, "error")) {
+        n_errors <- n_errors + 1
+        if(is.null(first_error)) {
+          first_error <- conditionMessage(run_res)
+        }
+        if(.handle_inadmissibles == "replace") {
+          counter <- counter - 1
+          n_inadmissibles <- n_inadmissibles + 1
+        } else {
+          ref_dist[[counter]] <- NA
+        }
+      } else if(run_res$status == "ok") {
+        ref_dist[[counter]] <- run_res$value
+      } else if(.handle_inadmissibles == "drop") {
         # Set list element to zero if status is not okay and .handle_inadmissibles == "drop"
         ref_dist[[counter]] <- NA
-        
       } else {# status is not ok and .handle_inadmissibles == "replace"
         # Reset counter and raise number of inadmissibles by 1
         counter <- counter - 1
@@ -291,9 +315,20 @@ testOMF <- function(
       # Break repeat loop if .R results have been created.
       if(length(ref_dist) == .R) {
         break
+      } else if(counter + n_inadmissibles >= max(10000, 2 * .R)) {
+        if(n_errors > 0) {
+          warnResampleErrors("testOMF()", n_errors, first_error,
+                             .handle_inadmissibles, "bootstrap")
+        }
+        stop("Not enough admissible result.", call. = FALSE)
       }
     } # END repeat 
   }) # END with_progress
+  
+  if(n_errors > 0) {
+    warnResampleErrors("testOMF()", n_errors, first_error,
+                       .handle_inadmissibles, "bootstrap")
+  }
   
   # Delete potential NA's
   ref_dist1 <- Filter(Negate(anyNA), ref_dist)

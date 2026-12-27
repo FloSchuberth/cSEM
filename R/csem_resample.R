@@ -597,7 +597,7 @@ resamplecSEMResults <- function(
     .seed <- sample(.Random.seed, 1)
   }
   
-  out <- resamplecSEMResultsCore(
+  core_res <- resamplecSEMResultsCore(
     .object                = .object, 
     .resample_method       = .resample_method,
     .resample_method2      = .resample_method2,
@@ -611,6 +611,22 @@ resamplecSEMResults <- function(
     .sign_change_option    = .sign_change_option,
     ...
   )
+  
+  out <- core_res$out
+  if (core_res$n_errors > 0) {
+    handle_label <- if (.resample_method == "jackknife" && .handle_inadmissibles == "replace") {
+      "drop"
+    } else {
+      .handle_inadmissibles
+    }
+    warnResampleErrors(
+      .fun_name             = "resamplecSEMResults()",
+      .n_errors             = core_res$n_errors,
+      .first_error          = core_res$first_error,
+      .handle_inadmissibles = handle_label,
+      .run_label            = .resample_method
+    )
+  }
   
   # Check if at least 3 admissible results were obtained
   n_admissibles <- length(out)
@@ -819,232 +835,251 @@ resamplecSEMResultsCore <- function(
       
       args[[".data"]] <- data_temp
       
-      # Estimate model
-      Est_temp <- if(inherits(.object, "cSEMResults_2ndorder")) {
-        ## NOTE: using do.call(csem, args) would be more elegant but is much 
-        # much much! slower (especially for larger data sets). 
-        do.call(csem, args) 
-        
-      } else {
-        # It is important to use foreman() here 
-        # instead of csem() to allow for lapply(x, resamplecSEMResults_default) when x 
-        # is of class cSEMResults_2ndorder.
-        
-        ## NOTE: 
-        #  01.03.2019: Using do.call(foreman, args) would be more elegant but is much 
-        #              much much! slower (especially for larger data sets).
-        #
-        #  15.05.2019: Apparently do.call(foreman, args) is not that bad
-        #              after all. I did several comparisons using microbenchmark
-        #              but there was no speed difference (anymore?!). When I compared and
-        #              thought that do.call is slow I fixed other parts of 
-        #              foreman as well...maybe they had been the real culprit.
-        #              So we use do.call again, as it avoids redundancy
-        do.call(foreman, args)
-      }
-      
-      # Check status
-      status_code <- sum(unlist(verify(Est_temp)))
-      
-      # Distinguish depending on how inadmissibles should be handled
-      if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
-        
-        
-        # ## Select relevant statistics/parameters/quantities
-        x1 <- selectAndVectorize(Est_temp)
-        
-        ### Sign change correction for PLS-PM
-        if(.sign_change_option != "none" && info1$Arguments$.approach_weights == "PLS-PM") {
+      # Estimate model, check admissibility, and apply sign-change correction.
+      # Catch errors (e.g., singular subsamples) so resampling continues.
+      est_res <- tryCatch({
+        Est_temp <- if(inherits(.object, "cSEMResults_2ndorder")) {
+          ## NOTE: using do.call(csem, args) would be more elegant but is much 
+          # much much! slower (especially for larger data sets). 
+          do.call(csem, args) 
           
-          if(inherits(.object, "cSEMResults_2ndorder")) {
+        } else {
+          # It is important to use foreman() here 
+          # instead of csem() to allow for lapply(x, resamplecSEMResults_default) when x 
+          # is of class cSEMResults_2ndorder.
+          
+          ## NOTE: 
+          #  01.03.2019: Using do.call(foreman, args) would be more elegant but is much 
+          #              much much! slower (especially for larger data sets).
+          #
+          #  15.05.2019: Apparently do.call(foreman, args) is not that bad
+          #              after all. I did several comparisons using microbenchmark
+          #              but there was no speed difference (anymore?!). When I compared and
+          #              thought that do.call is slow I fixed other parts of 
+          #              foreman as well...maybe they had been the real culprit.
+          #              So we use do.call again, as it avoids redundancy
+          do.call(foreman, args)
+        }
+        
+        # Check status
+        status_code <- sum(unlist(verify(Est_temp)))
+        if(is.na(status_code)) {
+          status_code <- 1
+        }
+        
+        # Distinguish depending on how inadmissibles should be handled
+        if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
+          
+          
+          # ## Select relevant statistics/parameters/quantities
+          x1 <- selectAndVectorize(Est_temp)
+          
+          ### Sign change correction for PLS-PM
+          if(.sign_change_option != "none" && info1$Arguments$.approach_weights == "PLS-PM") {
             
-            est1_temp_normal <- Est_temp$First_stage$Estimates
-            est2_temp_normal <- Est_temp$Second_stage$Estimates
-            
-            ### Individual_reestimate and construct_reestimate -------------------
-            if(.sign_change_option == "individual_reestimate" | 
-               .sign_change_option == "construct_reestimate") {
+            if(inherits(.object, "cSEMResults_2ndorder")) {
               
-              ## First stage
-              # Is there a sign difference between the first stage resample 
-              # and original weight estimates. If so, which weights differ?
-              sign_diff1 <- sign(est1_normal$Weight_estimates) != 
-                sign(est1_temp_normal$Weight_estimates)
+              est1_temp_normal <- Est_temp$First_stage$Estimates
+              est2_temp_normal <- Est_temp$Second_stage$Estimates
               
-              # Only if at least one sign differs a correction is needed
-              if(sum(sign_diff1) != 0) {
-                
-                W1_new <- est1_temp_normal$Weight_estimates
-                
-                # Individual_reestimate
-                if(.sign_change_option == "individual_reestimate"){
-                  
-                  W1_new[sign_diff1] <- W1_new[sign_diff1] * (-1)
-                } # END individual_reestimate
-                
-                if(.sign_change_option == "construct_reestimate"){
-                  
-                  # In line with Tenenhaus et al. (2005, p 177) loadings are used,
-                  # although they have not considered 2nd order models
-                  
-                  Lambda1 <- est1_normal$Loading_estimates
-                  Lambda1_temp <- est1_temp_normal$Loading_estimates
-                  
-                  Lambda_diff1 <- abs(rowSums(Lambda1 - Lambda1_temp))
-                  Lambda_sum1 <- abs(rowSums(Lambda1 + Lambda1_temp))
-                  
-                  W1_new[Lambda_diff1 > Lambda_sum1, ] <- W1_new[Lambda_diff1 > Lambda_sum1, ] * (-1)
-                } # END construct_reestimate
-                
-                # Put corrected weights in a list to be able to supply them as
-                # fixed weights to .PLS_modes
-                W1_list <- lapply(1:nrow(W1_new), function(x) {
-                  temp <- W1_new[x, ]
-                  temp[temp !=0]
-                })
-                names(W1_list) <- rownames(W1_new)
-                
-                ## Replace modes by fixed sign-corrected weights
-                args[[".PLS_modes"]] <- W1_list
-                
-                ## Reestimate
-                # Note: calling csem() directly is faster, however, i guess
-                # change option wont be used that often, so for now, I will
-                # use the more elegant, while slower, do.call construction.
-                Est_temp <- do.call(csem, args)
-                
-                ## Update
-                est2_temp_normal <- Est_temp$Second_stage$Estimates
-                
-              } # END first stage
-              
-              ## Second stage
-              # Is there a sign difference between the second stage (sign-corrected) 
-              # resample weight estimates and the original weight estimates. 
-              # If so, which weights differ?
-              sign_diff2 <- sign(est2_normal$Weight_estimates) != 
-                sign(est2_temp_normal$Weight_estimates)
-              
-              # Only if at least one sign differs a correction is needed
-              if(sum(sign_diff2) != 0) {
-                
-                W2_new <- est2_temp_normal$Weight_estimates
-                
-                # Individual_reestimate
-                if(.sign_change_option == "individual_reestimate"){
-                  
-                  W2_new[sign_diff2] <- W2_new[sign_diff2] * (-1)
-                } # END individual_reestimate
-                
-                if(.sign_change_option == "construct_reestimate"){
-                  
-                  # In line with Tenenhaus et al. (2005, p 177) loadings are used,
-                  # although they have not considered 2nd order models
-                  
-                  Lambda2 <- est2_normal$Loading_estimates
-                  Lambda2_temp <- est2_temp_normal$Loading_estimates
-                  
-                  Lambda_diff2 <- abs(rowSums(Lambda2 - Lambda2_temp))
-                  Lambda_sum2 <- abs(rowSums(Lambda2 + Lambda2_temp))
-                  
-                  W2_new[Lambda_diff2 > Lambda_sum2, ] <- W2_new[Lambda_diff2 > Lambda_sum2, ] * (-1)
-                } # END construct_reestimate
-                
-                # Put corrected weights in a list to be able to supply them as
-                # fixed weights to .PLS_modes
-                W2_list <- lapply(1:nrow(W2_new), function(x){
-                  temp <- W2_new[x, ]
-                  temp[temp != 0]
-                })
-                names(W2_list) <- rownames(W2_new)
-                
-                args[[".PLS_modes"]] = W2_list
-                
-                ## Reestimate
-                # Note: calling csem() directly is faster, however, i guess
-                # change option wont be used that often, so for now, I will
-                # use the more elegant, while slower, do.call construction.
-                Est_temp <- do.call(csem, args)
-                
-              } # END second stage
-              
-              # ## Update using estimates based on the sign-corrected weights
-              x1 <- selectAndVectorize(Est_temp)
-            } # END individual_reestimate, construct_reestimate
-            
-            if(.sign_change_option == "individual") {
-              
-              # Reverse the signs off ALL parameter estimates in a bootstrap run if 
-              # their sign differs from the sign of the original estimation
-              x1 <- reverseSign(.Est_temp = Est_temp, .summary_original = summary_original)
-              
-            }
-          } else {
-            est_temp_normal <- Est_temp$Estimates
-            
-            sign_diff <- sign(est_normal$Weight_estimates) != 
-              sign(est_temp_normal$Weight_estimates)
-            
-            # Is there a difference in the signs of th weights? Otherwise no correction of the signs is done
-            # Not sure whether this is a problem for the construct_reestimate approach which only compares the loadings
-            # I think not.
-            if(sum(sign_diff) !=0 ) {
-              
-              
-              # Sign change correction individual_reestimate and construct_reestimate
+              ### Individual_reestimate and construct_reestimate -------------------
               if(.sign_change_option == "individual_reestimate" | 
                  .sign_change_option == "construct_reestimate") {
                 
-                W_new <- est_temp_normal$Weight_estimates
+                ## First stage
+                # Is there a sign difference between the first stage resample 
+                # and original weight estimates. If so, which weights differ?
+                sign_diff1 <- sign(est1_normal$Weight_estimates) != 
+                  sign(est1_temp_normal$Weight_estimates)
                 
-                # Individual_reestimate
-                if(.sign_change_option == "individual_reestimate"){
+                # Only if at least one sign differs a correction is needed
+                if(sum(sign_diff1) != 0) {
                   
-                  W_new[sign_diff] <- W_new[sign_diff] * (-1)
-                } # END individual_reestimate
-                
-                if(.sign_change_option == "construct_reestimate"){
+                  W1_new <- est1_temp_normal$Weight_estimates
                   
-                  Lambda <- est_normal$Loading_estimates
-                  Lambda_temp <- est_temp_normal$Loading_estimates
+                  # Individual_reestimate
+                  if(.sign_change_option == "individual_reestimate"){
+                    
+                    W1_new[sign_diff1] <- W1_new[sign_diff1] * (-1)
+                  } # END individual_reestimate
                   
-                  Lambda_diff <- abs(rowSums(Lambda - Lambda_temp))
-                  Lambda_sum <- abs(rowSums(Lambda + Lambda_temp))
+                  if(.sign_change_option == "construct_reestimate"){
+                    
+                    # In line with Tenenhaus et al. (2005, p 177) loadings are used,
+                    # although they have not considered 2nd order models
+                    
+                    Lambda1 <- est1_normal$Loading_estimates
+                    Lambda1_temp <- est1_temp_normal$Loading_estimates
+                    
+                    Lambda_diff1 <- abs(rowSums(Lambda1 - Lambda1_temp))
+                    Lambda_sum1 <- abs(rowSums(Lambda1 + Lambda1_temp))
+                    
+                    W1_new[Lambda_diff1 > Lambda_sum1, ] <- W1_new[Lambda_diff1 > Lambda_sum1, ] * (-1)
+                  } # END construct_reestimate
                   
-                  W_new[Lambda_diff > Lambda_sum, ] <- W_new[Lambda_diff > Lambda_sum, ] * (-1)
-                }
+                  # Put corrected weights in a list to be able to supply them as
+                  # fixed weights to .PLS_modes
+                  W1_list <- lapply(1:nrow(W1_new), function(x) {
+                    temp <- W1_new[x, ]
+                    temp[temp !=0]
+                  })
+                  names(W1_list) <- rownames(W1_new)
+                  
+                  ## Replace modes by fixed sign-corrected weights
+                  args[[".PLS_modes"]] <- W1_list
+                  
+                  ## Reestimate
+                  # Note: calling csem() directly is faster, however, i guess
+                  # change option wont be used that often, so for now, I will
+                  # use the more elegant, while slower, do.call construction.
+                  Est_temp <- do.call(csem, args)
+                  
+                  ## Update
+                  est2_temp_normal <- Est_temp$Second_stage$Estimates
+                  
+                } # END first stage
                 
-                # Put corrected weights in a list to be able to supply them as
-                # fixed weights to .PLS_modes
-                W_list <- lapply(1:nrow(W_new), function(x){
-                  temp <- W_new[x, ]
-                  temp[temp != 0]
-                })
-                names(W_list) <- rownames(W_new)
+                ## Second stage
+                # Is there a sign difference between the second stage (sign-corrected) 
+                # resample weight estimates and the original weight estimates. 
+                # If so, which weights differ?
+                sign_diff2 <- sign(est2_normal$Weight_estimates) != 
+                  sign(est2_temp_normal$Weight_estimates)
                 
-                args[[".PLS_modes"]] = W_list
+                # Only if at least one sign differs a correction is needed
+                if(sum(sign_diff2) != 0) {
+                  
+                  W2_new <- est2_temp_normal$Weight_estimates
+                  
+                  # Individual_reestimate
+                  if(.sign_change_option == "individual_reestimate"){
+                    
+                    W2_new[sign_diff2] <- W2_new[sign_diff2] * (-1)
+                  } # END individual_reestimate
+                  
+                  if(.sign_change_option == "construct_reestimate"){
+                    
+                    # In line with Tenenhaus et al. (2005, p 177) loadings are used,
+                    # although they have not considered 2nd order models
+                    
+                    Lambda2 <- est2_normal$Loading_estimates
+                    Lambda2_temp <- est2_temp_normal$Loading_estimates
+                    
+                    Lambda_diff2 <- abs(rowSums(Lambda2 - Lambda2_temp))
+                    Lambda_sum2 <- abs(rowSums(Lambda2 + Lambda2_temp))
+                    
+                    W2_new[Lambda_diff2 > Lambda_sum2, ] <- W2_new[Lambda_diff2 > Lambda_sum2, ] * (-1)
+                  } # END construct_reestimate
+                  
+                  # Put corrected weights in a list to be able to supply them as
+                  # fixed weights to .PLS_modes
+                  W2_list <- lapply(1:nrow(W2_new), function(x){
+                    temp <- W2_new[x, ]
+                    temp[temp != 0]
+                  })
+                  names(W2_list) <- rownames(W2_new)
+                  
+                  args[[".PLS_modes"]] = W2_list
+                  
+                  ## Reestimate
+                  # Note: calling csem() directly is faster, however, i guess
+                  # change option wont be used that often, so for now, I will
+                  # use the more elegant, while slower, do.call construction.
+                  Est_temp <- do.call(csem, args)
+                  
+                } # END second stage
                 
-                ## Reestimate
-                # Note: calling csem() directly is faster, however, i guess
-                # change option wont be used that often, so for now, I will
-                # use the more elegant, while slower, do.call construction.
-                Est_temp <- do.call(csem, args)
-                
-                ## Update using estimates based on the sign-corrected weights
+                # ## Update using estimates based on the sign-corrected weights
                 x1 <- selectAndVectorize(Est_temp)
-                
-              } # end if individual_reestimate, construct_reestimate
+              } # END individual_reestimate, construct_reestimate
               
-              if(.sign_change_option == 'individual') {
+              if(.sign_change_option == "individual") {
                 
                 # Reverse the signs off ALL parameter estimates in a bootstrap run if 
                 # their sign differs from the sign of the original estimation
                 x1 <- reverseSign(.Est_temp = Est_temp, .summary_original = summary_original)
                 
-              } # END .sign_change_option == "individual" 
-            } # END sum(sign(.object$Estimates$Weight_estimates)!=sign(Est_temp$Estimates$Weight_estimates)
-          } # END else (= not 2ndorder)
-        } # END .sign_change_option
+              }
+            } else {
+              est_temp_normal <- Est_temp$Estimates
+              
+              sign_diff <- sign(est_normal$Weight_estimates) != 
+                sign(est_temp_normal$Weight_estimates)
+              
+              # Is there a difference in the signs of th weights? Otherwise no correction of the signs is done
+              # Not sure whether this is a problem for the construct_reestimate approach which only compares the loadings
+              # I think not.
+              if(sum(sign_diff) !=0 ) {
+                
+                
+                # Sign change correction individual_reestimate and construct_reestimate
+                if(.sign_change_option == "individual_reestimate" | 
+                   .sign_change_option == "construct_reestimate") {
+                  
+                  W_new <- est_temp_normal$Weight_estimates
+                  
+                  # Individual_reestimate
+                  if(.sign_change_option == "individual_reestimate"){
+                    
+                    W_new[sign_diff] <- W_new[sign_diff] * (-1)
+                  } # END individual_reestimate
+                  
+                  if(.sign_change_option == "construct_reestimate"){
+                    
+                    Lambda <- est_normal$Loading_estimates
+                    Lambda_temp <- est_temp_normal$Loading_estimates
+                    
+                    Lambda_diff <- abs(rowSums(Lambda - Lambda_temp))
+                    Lambda_sum <- abs(rowSums(Lambda + Lambda_temp))
+                    
+                    W_new[Lambda_diff > Lambda_sum, ] <- W_new[Lambda_diff > Lambda_sum, ] * (-1)
+                  }
+                  
+                  # Put corrected weights in a list to be able to supply them as
+                  # fixed weights to .PLS_modes
+                  W_list <- lapply(1:nrow(W_new), function(x){
+                    temp <- W_new[x, ]
+                    temp[temp != 0]
+                  })
+                  names(W_list) <- rownames(W_new)
+                  
+                  args[[".PLS_modes"]] = W_list
+                  
+                  ## Reestimate
+                  # Note: calling csem() directly is faster, however, i guess
+                  # change option wont be used that often, so for now, I will
+                  # use the more elegant, while slower, do.call construction.
+                  Est_temp <- do.call(csem, args)
+                  
+                  ## Update using estimates based on the sign-corrected weights
+                  x1 <- selectAndVectorize(Est_temp)
+                  
+                } # end if individual_reestimate, construct_reestimate
+                
+                if(.sign_change_option == 'individual') {
+                  
+                  # Reverse the signs off ALL parameter estimates in a bootstrap run if 
+                  # their sign differs from the sign of the original estimation
+                  x1 <- reverseSign(.Est_temp = Est_temp, .summary_original = summary_original)
+                  
+                } # END .sign_change_option == "individual" 
+              } # END sum(sign(.object$Estimates$Weight_estimates)!=sign(Est_temp$Estimates$Weight_estimates)
+            } # END else (= not 2ndorder)
+          } # END .sign_change_option
+          
+          list("status" = "ok", "Est_temp" = Est_temp, "x1" = x1)
+        } else {
+          list("status" = "inadmissible")
+        }
+      }, error = function(e) {
+        structure(list(message = conditionMessage(e)), class = "cSEMResampleError")
+      })
+      
+      if(inherits(est_res, "cSEMResampleError")) {
+        x1 <- est_res
+      } else if(est_res$status == "ok") {
+        Est_temp <- est_res$Est_temp
+        x1 <- est_res$x1
         
         ## Apply user defined function if specified
         user_funs <- if(!is.null(.user_funs)) {
@@ -1088,8 +1123,8 @@ resamplecSEMResultsCore <- function(
           )
           x1 <- list("Estimates1" = x1, "Estimates2" = Est_resamples2)
         }
-      } else if(status_code != 0 & .handle_inadmissibles != "ignore") {
-        # Retrun NA if status is not okay and .handle_inadmissibles == "drop" or
+      } else {
+        # Return NA if status is not okay and .handle_inadmissibles == "drop" or
         # "replace"
         x1 <- NA
       }
@@ -1100,6 +1135,12 @@ resamplecSEMResultsCore <- function(
   })
           
   ## Process data --------------------------------------------------------------
+  # Separate runs that threw an error (only store the message to keep IPC small)
+  is_error <- vapply(Est_ls, inherits, logical(1), "cSEMResampleError")
+  n_errors <- sum(is_error)
+  first_error <- if(n_errors > 0) Est_ls[[which(is_error)[1]]]$message else NULL
+  Est_ls <- Est_ls[!is_error]
+  
   # Delete potential NA's
   out <- Filter(Negate(anyNA), Est_ls)
   
@@ -1134,7 +1175,11 @@ resamplecSEMResultsCore <- function(
         ...
       )
       
-      out <- c(out, Est_replace)
+      n_errors <- n_errors + Est_replace$n_errors
+      if(is.null(first_error)) {
+        first_error <- Est_replace$first_error
+      }
+      out <- c(out, Est_replace$out)
       
       if(n_attempt == 10*.R) {
         warning2(
@@ -1147,5 +1192,5 @@ resamplecSEMResultsCore <- function(
     }
   }
   
-  out
+  list("out" = out, "n_errors" = n_errors, "first_error" = first_error)
 }

@@ -277,6 +277,8 @@ testMICOM <- function(
     ## Calculate reference distribution
     ref_dist         <- list()
     n_inadmissibles  <- 0
+    n_errors         <- 0
+    first_error      <- NULL
     counter <- 0
     progressr::with_progress({
       progress_bar_csem <- progressr::progressor(along = 1:.R)
@@ -292,38 +294,59 @@ testMICOM <- function(
         # Replace the old dataset by the new permutated dataset
         arguments[[".data"]] <- X_temp
         
-        # Estimate model
-        Est_temp <- do.call(csem, arguments)   
+        # Estimate model, check admissibility, and compute test statistic.
+        # Catch errors (e.g., singular subsamples) so permutation continues.
+        run_res <- tryCatch({
+          Est_temp <- do.call(csem, arguments)   
+          
+          # Check status
+          status_code <- sum(unlist(verify(Est_temp)))
+          if(is.na(status_code)) {
+            status_code <- 1
+          }
+          
+          # Distinguish depending on how inadmissibles should be handled
+          if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
+            # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
+            # not ok
+            
+            ## Compute weights for each group and use these to compute proxies/scores using
+            # the standardized pooled data.
+            H_temp <- lapply(Est_temp, function(x) X_pooled_std %*% t(x$Estimates$Weight_estimates))
+            
+            ## Compute the correlation of the scores for all group combinations
+            # Get the scores for all group combinations
+            H_combn_temp <- utils::combn(H_temp, 2, simplify = FALSE)
+            
+            # Compute the correlation c for each group combination
+            c_temp <- lapply(H_combn_temp, function(x) diag(cor(x[[1]], x[[2]])))
+            
+            # Set the names for each group combination
+            names(c_temp) <- utils::combn(names(H_temp), 2, FUN = paste0, 
+                                          collapse = "_", simplify = FALSE)
+            
+            list("status" = "ok", "value" = c_temp)
+          } else {
+            list("status" = "inadmissible")
+          }
+        }, error = function(e) e)
         
-        # Check status
-        status_code <- sum(unlist(verify(Est_temp)))
-        
-        # Distinguish depending on how inadmissibles should be handled
-        if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
-          # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
-          # not ok
-          
-          ## Compute weights for each group and use these to compute proxies/scores using
-          # the standardized pooled data.
-          H_temp <- lapply(Est_temp, function(x) X_pooled_std %*% t(x$Estimates$Weight_estimates))
-          
-          ## Compute the correlation of the scores for all group combinations
-          # Get the scores for all group combinations
-          H_combn_temp <- utils::combn(H_temp, 2, simplify = FALSE)
-          
-          # Compute the correlation c for each group combination
-          c_temp <- lapply(H_combn_temp, function(x) diag(cor(x[[1]], x[[2]])))
-          
-          # Set the names for each group combination
-          names(c_temp) <- utils::combn(names(H_temp), 2, FUN = paste0, 
-                                        collapse = "_", simplify = FALSE)
-          
-          ref_dist[[counter]] <- c_temp
-          
-        } else if(status_code != 0 & .handle_inadmissibles == "drop") {
+        if(inherits(run_res, "error")) {
+          n_errors <- n_errors + 1
+          if(is.null(first_error)) {
+            first_error <- conditionMessage(run_res)
+          }
+          if(.handle_inadmissibles == "replace") {
+            counter <- counter - 1
+            n_inadmissibles <- n_inadmissibles + 1
+          } else {
+            ref_dist[[counter]] <- NA
+          }
+        } else if(run_res$status == "ok") {
+          ref_dist[[counter]] <- run_res$value
+        } else if(.handle_inadmissibles == "drop") {
           # Set list element to NA if status is not okay and .handle_inadmissibles == "drop"
           ref_dist[[counter]] <- NA
-          
         } else {# status is not ok and .handle_inadmissibles == "replace"
           # Reset counter and raise number of inadmissibles by 1
           counter <- counter - 1
@@ -339,11 +362,20 @@ testMICOM <- function(
         if(length(ref_dist) == .R) {
           break
         } else if(counter + n_inadmissibles >= max(10000, 2*.R)) { 
+          if(n_errors > 0) {
+            warnResampleErrors("testMICOM()", n_errors, first_error,
+                               .handle_inadmissibles, "permutation")
+          }
           # Stop if too many runs were inadmissible
           stop("Not enough admissible result.", call. = FALSE)
         }
       } # END repeat 
     }) # END with_progress
+    
+    if(n_errors > 0) {
+      warnResampleErrors("testMICOM()", n_errors, first_error,
+                         .handle_inadmissibles, "permutation")
+    }
     
     # close progress bar
     # if(.verbose){
