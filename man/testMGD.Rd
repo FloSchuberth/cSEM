@@ -76,7 +76,7 @@ not be altered!}
 
 \item{.type_ci}{Character string. Which confidence interval should be calculated?
 For possible choices, see the \code{.quantity} argument of the \code{\link[=infer]{infer()}} function.
-Only used if \code{.approch_mgd} is one of "\emph{CI_para}" or "\emph{CI_overlap}". Ignored otherwise.
+Only used if \code{.approach_mgd} is one of "\emph{CI_para}" or "\emph{CI_overlap}". Ignored otherwise.
 Defaults to "\emph{CI_percentile}".}
 
 \item{.type_vcv}{Character string. Which model-implied correlation
@@ -199,7 +199,7 @@ level is divided by 2 and compared to p-value of the left and right-sided test.
 Moreover, \code{.approach_p_adjust} is ignored and no overall decision
 is returned.
 For a more detailed description, see also \insertCite{Henseler2009;textual}{cSEM}.}
-\item{\code{.approach_mgd = "CI_param"}: Approach mentioned in \insertCite{Sarstedt2011;textual}{cSEM}}{
+\item{\code{.approach_mgd = "CI_para"}: Approach mentioned in \insertCite{Sarstedt2011;textual}{cSEM}}{
 This approach is based on the confidence intervals constructed around the
 parameter estimates of the two groups. If the parameter of one group falls within
 the confidence interval of the other group and/or vice versa, it can be concluded
