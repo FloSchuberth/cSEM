@@ -302,10 +302,27 @@ print.cSEMAssess <- function(x, ...) {
   
   ## Validity assessment -------------------------------------------------------
   
-  if(any(names(x) %in% c("Fornell-Larcker", "HTMT", "HTMT2"))) {
+  htmt_requested  <- any(names(x) == "HTMT")
+  htmt2_requested <- any(names(x) == "HTMT2")
+  has_htmt        <- htmt_requested  && !is.null(x[["HTMT"]][["htmts"]])
+  has_htmt2       <- htmt2_requested && !is.null(x[["HTMT2"]][["htmts"]])
+  has_fl          <- any(names(x) == "Fornell-Larcker")
+  
+  if(htmt_requested || htmt2_requested || has_fl) {
     cat2("\n\n", rule2("Discriminant validity assessment"))
+    
+    not_computed <- c("HTMT", "HTMT2")[c(htmt_requested  && !has_htmt,
+                                         htmt2_requested && !has_htmt2)]
+    if(length(not_computed) > 0) {
+      not_computed <- paste(not_computed, collapse = " and ")
+      cat2("\n\n\tThe ", not_computed, " could not be computed: the model ",
+           "contains less than\n\ttwo constructs modeled as common factors. ",
+           "To compute the ", not_computed, "\n\tfor composites, use ",
+           "`.only_common_factors = FALSE`.\n")
+    }    
+    
     # HTMT
-    if(any(names(x) == "HTMT") && !is.null(x$HTMT)) {
+    if(has_htmt) {
       header_htmt <- "Heterotrait-monotrait ratio of correlations matrix (HTMT matrix)"
       cat2("\n\n\t", header_htmt,
            "\n\t", makeLine(type = 1, width = nchar(header_htmt)), "\n",
@@ -326,7 +343,7 @@ print.cSEMAssess <- function(x, ...) {
       print(x$HTMT$htmts)
     }
 # HTMT2
-    if(any(names(x) == "HTMT2") && !is.null(x$HTMT2)) {
+    if(has_htmt2) {
       header_htmt2 <- "Advanced heterotrait-monotrait ratio of correlations matrix (HTMT2 matrix)"
       cat2("\n\n\t", header_htmt2,
            "\n\t", makeLine(type = 1, width = nchar(header_htmt2)), "\n",
@@ -341,7 +358,7 @@ print.cSEMAssess <- function(x, ...) {
       print(x$HTMT2$htmts)
     }    
 
-    if(any(names(x) == "Fornell-Larcker")) {
+    if(has_fl) {
       fornell_text <- "Fornell-Larcker matrix"
       cat2("\n\n\t",fornell_text, 
            "\n\t", makeLine(type = 1, width = nchar(fornell_text)), "\n")

@@ -182,6 +182,20 @@ test_that("dropNAResamples() handles the degenerate inputs", {
   expect_length(dropNAResamples(list(r1 = list(Chin = list(g = c(a = 0.1))))), 1)
 })
 
+test_that("testMGD() reports the bootstrap seed if only CI_para is used", {
+  out <- testMGD(res_multi_linear, .approach_mgd = "CI_para", .R_bootstrap = 10,
+                 .seed = 1, .verbose = FALSE)
+  
+  info <- out$Information$Information_bootstrap
+  
+  # Do not test the seed value itself: it depends on how resamplecSEMResults()
+  # assigns seeds to groups.
+  expect_false(anyNA(unlist(info$Bootstrap_seed)))
+  expect_equal(unname(unlist(info$Total_runs)),
+               rep(10, length(res_multi_linear)))
+  expect_false(anyNA(unlist(info$Number_admissibles)))
+})
+
 test_that("testMGD() labels differences by name if .parameters_to_compare is reordered", {
   res <- csem(list(a = threecommonfactors[1:250, ], b = threecommonfactors[251:500, ]),
               "eta2 ~ eta1
