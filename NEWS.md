@@ -1,7 +1,9 @@
 # cSEM 0.7.1.9000 (development version)
-  - `print()` for the output of `assess()` now states why the HTMT/HTMT2 is
-  missing instead of printing an empty section. `exportToExcel()` now writes
-  NA to the HTMT/HTMT2 sheets in this case, as intended. Thanks to M-Colley for this contribution (#674).
+- Fix bug in `print()` for the output of `assess()`: it stopped with an error
+  for models with fewer than two constructs modeled as common factors. It now
+  states that the HTMT and HTMT2 could not be computed instead. In this case,
+  `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
+  Thanks to M-Colley for this contribution (#674).
 
 - Fix bug in `predict()` with ordinal indicators if a category does not occur
   in the training data, e.g., in a cross-validation fold. The thresholds were
