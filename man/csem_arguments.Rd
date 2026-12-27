@@ -467,7 +467,7 @@ Defaults to \emph{"ML"}.}
 
 \item{.type_ci}{Character string. Which confidence interval should be calculated?
 For possible choices, see the \code{.quantity} argument of the \code{\link[=infer]{infer()}} function.
-Only used if \code{.approch_mgd} is one of "\emph{CI_para}" or "\emph{CI_overlap}". Ignored otherwise.
+Only used if \code{.approach_mgd} is one of "\emph{CI_para}" or "\emph{CI_overlap}". Ignored otherwise.
 Defaults to "\emph{CI_percentile}".}
 
 \item{.type_htmt}{Character string indicating the type of HTMT that should be

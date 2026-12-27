@@ -1357,7 +1357,7 @@ testMGD <- function(
     )
   }
   
-  # Information CI_param
+  # Information CI_para
   if(any(.approach_mgd %in% c("all", "CI_para"))) {
     out[["CI_para"]] <- list(
       "Decision"           = decision_ci_para,
@@ -1365,7 +1365,7 @@ testMGD <- function(
     )
   }
   
-  # Information CI_param
+  # Information CI_overlap
   if(any(.approach_mgd %in% c("all", "CI_overlap"))) {
     out[["CI_overlap"]] <- list(
       "Decision"           = decision_ci_overlap,
