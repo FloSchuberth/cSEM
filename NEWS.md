@@ -53,6 +53,10 @@
   Previously, the signs were arbitrary. Signs of weights and loadings can 
   therefore differ from earlier versions.
 
+- Fix bug in `resampleData()`: `.resample_method = "permutation"` failed for
+  multi-group objects that were estimated from a list of data sets, and returned
+  no indicators if `.id` was a column index (#671).
+
 - Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
