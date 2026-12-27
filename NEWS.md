@@ -38,6 +38,10 @@
   Results for `.benchmark = "lm"` (the default) will therefore differ from
   earlier versions. Thanks to M-Colley for this contribution (#651).
 
+- Fix bug in `doNonlinearEffectsAnalysis()`: `.values_moderator`,
+  `.value_independent` and `.alpha` were ignored for multi-group results
+  (#669).
+
 - Fix bug in `csem()` with `.approach_weights = "GENVAR"` or `"SSQCORR"`: both
   criteria were evaluated on the sum of all composite correlations instead of 
   the composite correlation matrix. As a consequence, `"GENVAR"` returned the 
