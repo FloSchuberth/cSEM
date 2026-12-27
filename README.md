@@ -30,7 +30,29 @@ procedures (e.g., verify admissibility of the estimates, assess the
 model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
-## News (2026-12-25):
+## News (2026-12-27):
+
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA`
+  for the bootstrap seed, the number of bootstrap runs and the number of
+  admissible results, also in `print()`. The test decisions were not
+  affected. The help page now names the approach `"CI_para"` instead of
+  `"CI_param"`. Thanks to M-Colley for this contribution.
+
+- Fix: `print()` for the output of `assess()` failed for models with
+  fewer than two constructs modeled as common factors. It now states
+  that the HTMT and HTMT2 could not be computed. `exportToExcel()` now
+  writes `NA` to the HTMT and HTMT2 sheets in this case. Thanks to
+  M-Colley for this contribution.
+
+- Fix: `predict()` with ordinal indicators failed, or assigned test
+  observations to the wrong category, if a category did not occur in the
+  training data (e.g., in a cross-validation fold). Empty categories,
+  including the last one, are now handled, and
+  `.approach_score_target = "mode"` and
+  `.approach_score_benchmark = "mode"` return the correct category in
+  this case. Estimates are not affected. Predictions differ from earlier
+  versions only for data with empty categories or extreme scores. Thanks
+  to M-Colley for this contribution.
 
 - Fix: `calculateRelativeGoF()` averaged the outer model term over all
   indicators instead of over constructs, so the relative GoF was too
