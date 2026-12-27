@@ -1,4 +1,8 @@
 # cSEM 0.7.1.9000 (development version)
+  - `print()` for the output of `assess()` now states why the HTMT/HTMT2 is
+  missing instead of printing an empty section. `exportToExcel()` now writes
+  NA to the HTMT/HTMT2 sheets in this case, as intended. Thanks to M-Colley for this contribution (#674).
+
 
 - Fix bug in `calculateRelativeGoF()`: the outer model term averaged
   `loading^2 / eigenvalue` over all indicators instead of averaging the sum
@@ -77,10 +81,7 @@
   indicator obtain a weight of 1. Weights of constructs with more than one 
   indicator are unchanged. Thanks to stolucc for reporting this issue (#642).
 
--Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
-
-- Fix bug in `print()` for the output of `assess()`: it stopped with an error
-  for models with fewer than two common factors (#674).
+- Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 
