@@ -30,7 +30,13 @@ procedures (e.g., verify admissibility of the estimates, assess the
 model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
-## News (2026-12-25):
+## News (2026-12-27):
+
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA`
+  for the bootstrap seed, the number of bootstrap runs and the number of
+  admissible results, also in `print()`. The test decisions were not
+  affected. The help page now names the approach `"CI_para"` instead of
+  `"CI_param"`. Thanks to M-Colley for this contribution.
 
 - Fix: `print()` for the output of `assess()` failed for models with
   fewer than two constructs modeled as common factors. It now states

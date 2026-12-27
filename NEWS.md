@@ -1,5 +1,12 @@
 # cSEM 0.7.1.9000 (development version)
-- Fix bug in `print()` for the output of `assess()`: it stopped with an error
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA` for the 
+  bootstrap seed, the number of bootstrap runs and the number of admissible 
+  results, and `print()` showed `NA` as well. The test decisions were not 
+  affected. The help page now names the approach `"CI_para"` instead of 
+  `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
+  contribution (#672).
+  
+  - Fix bug in `print()` for the output of `assess()`: it stopped with an error
   for models with fewer than two constructs modeled as common factors. It now
   states that the HTMT and HTMT2 could not be computed instead. In this case,
   `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
@@ -79,6 +86,10 @@
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
+
+- Fix bug in `testMGD()`: the bootstrap seed, the number of runs and the number
+  of admissible results were `NA` if `.approach_mgd = "CI_para"` was used alone
+  (#672).
 
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked
