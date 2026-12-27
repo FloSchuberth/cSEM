@@ -47,9 +47,12 @@ A list with elements:
   The type(s) of indicator correlation computed ( "Pearson",
   "Polyserial", "Polychoric")
 
-- `$thre_est`:
+- `$thres_est`:
 
-  Currently ignored (NULL)
+  A named list with the thresholds of each ordinal indicator (see
+  [`calculateThresholds()`](https://floschuberth.github.io/cSEM/reference/calculateThresholds.md))
+  and `NA` for each continuous indicator. `NULL` if all indicators are
+  continuous or if `.approach_cor_robust` is not "none".
 
 ## Details
 

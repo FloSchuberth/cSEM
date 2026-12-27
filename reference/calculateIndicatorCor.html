@@ -82,8 +82,11 @@ Only use if you know what you are doing.</p></dd>
 <dd><p>The type(s) of indicator correlation computed (
 "Pearson", "Polyserial", "Polychoric")</p></dd>
 
-<dt><code>$thre_est</code></dt>
-<dd><p>Currently ignored (NULL)</p></dd>
+<dt><code>$thres_est</code></dt>
+<dd><p>A named list with the thresholds of each ordinal
+indicator (see <code><a href="calculateThresholds.html">calculateThresholds()</a></code>) and <code>NA</code> for each continuous
+indicator. <code>NULL</code> if all indicators are continuous or if
+<code>.approach_cor_robust</code> is not "none".</p></dd>
 
 
 </dl></div>
