@@ -5,6 +5,10 @@
   `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
   Thanks to M-Colley for this contribution (#674).
 
+- Fix bug in `resamplecSEMResults()`: with `.resample_method = "jackknife"`, the
+  reported number of runs was `.R`. It is now the number of observations
+  (#675).
+
 - Fix bug in `predict()` with ordinal indicators if a category does not occur
   in the training data, e.g., in a cross-validation fold. The thresholds were
   taken from the last correlation computed for an indicator. Polyserial
