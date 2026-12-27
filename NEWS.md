@@ -3,6 +3,22 @@
   missing instead of printing an empty section. `exportToExcel()` now writes
   NA to the HTMT/HTMT2 sheets in this case, as intended. Thanks to M-Colley for this contribution (#674).
 
+- Fix bug in `predict()` with ordinal indicators if a category does not occur
+  in the training data, e.g., in a cross-validation fold. The thresholds were
+  taken from the last correlation computed for an indicator. Polyserial
+  correlations gave two equal thresholds or a threshold of `-Inf`, so
+  `predict()` failed with `inequality a < b not fulfilled`. Polychoric
+  correlations dropped the empty category, so test observations were assigned
+  to the interval of the next category, or `predict()` stopped with "The test
+  dataset contains more categories than the train dataset". The thresholds are
+  now computed once per indicator from its category frequencies and keep empty
+  categories, including the last one. In addition, `predict()` no longer
+  predicts category 0 or K + 1 for scores outside [-4, 4], and
+  `.approach_score_target = "mode"` and `.approach_score_benchmark = "mode"`
+  now return the correct category if a category is empty. Estimates are not
+  affected. `$Information$Threshold_parameter_estimates` and predictions
+  differ from earlier versions only if a category is empty or a score is
+  outside [-4, 4]. Thanks to M-Colley for this contribution (#506, #654).
 
 - Fix bug in `calculateRelativeGoF()`: the outer model term averaged
   `loading^2 / eigenvalue` over all indicators instead of averaging the sum
@@ -15,7 +31,6 @@
   disattenuated, since the index can then exceed 1. Results therefore differ
   from earlier versions. Thanks to M-Colley for this
   contribution (#649).
-
 
 - Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
   `.null_model` and `.alpha` were not passed on to the groups, so both
