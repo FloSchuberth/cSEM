@@ -585,13 +585,15 @@ predict.cSEMResults <- function(
                   X_hat[o,] <- apply(X_hat_endo_star,2,median)
                 }else if(.approach_score == "mode"){
                   for(z in colnames(X_hat_endo_star)){
-                    breaks <- thresholds[[z]]
-                    dupl <- which(duplicated(thresholds[[z]]))
-                    if (length(dupl) > 0) breaks <- thresholds[[z]][-dupl]
+                    # A category without observations in the training data has
+                    # two equal bounds and is not a bin, so the bins are mapped
+                    # back to the categories.
+                    breaks     <- unique(thresholds[[z]])
+                    categories <- which(diff(thresholds[[z]]) > 0)
                     if (min(X_hat_endo_star[, z]) < breaks[1]) breaks[1] <- min(X_hat_endo_star[, z])
                     if (max(X_hat_endo_star[, z]) > breaks[length(breaks)]) breaks[length(breaks)] <- max(X_hat_endo_star[, z])
                     
-                    X_hat[o,z] <- which.max(graphics::hist(X_hat_endo_star[, z], breaks = breaks, plot = FALSE)$density)
+                    X_hat[o,z] <- categories[which.max(graphics::hist(X_hat_endo_star[, z], breaks = breaks, plot = FALSE)$density)]
                   }
                 }
                 
