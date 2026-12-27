@@ -79,6 +79,9 @@
 
 -Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
+- Fix bug in `print()` for the output of `assess()`: it stopped with an error
+  for models with fewer than two common factors (#674).
+
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 
   instead of the resampled estimates, so resampling failed with an error as soon 
