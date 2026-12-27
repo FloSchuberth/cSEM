@@ -67,6 +67,10 @@
   `predict()` instead. Thanks to stolucc for reporting this issue and proposing a
   fix, and to M-Colley for this contribution (#643, #645).
 
+- Fix bug in the variance inflation factors of `.approach_paths = "2SLS"`: they
+  were computed for the instruments. They now refer to the regressors of the
+  second stage (#673).
+
 - Fix bug in `csem()`: PCA weights, i.e., `.approach_weights = "PCA"` or `"PCA"` 
   as a mode in `.PLS_modes`, failed with an error if a construct had a single 
   indicator, because `psych::principal()` does not accept a 1 x 1 correlation 
