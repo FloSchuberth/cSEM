@@ -59,6 +59,10 @@
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
 
+- Fix bug in `testMGD()`: the bootstrap seed, the number of runs and the number
+  of admissible results were `NA` if `.approach_mgd = "CI_para"` was used alone
+  (#672).
+
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked
   `stats::predict()`, so `predict()` failed for other model classes such as `lm`.
