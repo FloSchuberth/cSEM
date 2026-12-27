@@ -241,7 +241,10 @@ calculateConstructVCV <- function(
 #'   \item{`$S`}{The (K x K) indicator correlation matrix}
 #'   \item{`$cor_type`}{The type(s) of indicator correlation computed ( 
 #'    "Pearson", "Polyserial", "Polychoric")}
-#'    \item{`$thre_est`}{Currently ignored (NULL)}
+#'    \item{`$thres_est`}{A named list with the thresholds of each ordinal
+#'    indicator (see `calculateThresholds()`) and `NA` for each continuous
+#'    indicator. `NULL` if all indicators are continuous or if
+#'    `.approach_cor_robust` is not "none".}
 #' }
 #' @keywords internal
 
@@ -274,7 +277,7 @@ calculateIndicatorCor <- function(
               cor_type <- S
               
               # list for the thresholds
-              thres_est <- list()
+              # thres_est <- list()
               
               # temp is used to only calculate the correlations between two 
               # indicators once (upper triangular matrix)
@@ -291,9 +294,7 @@ calculateIndicatorCor <- function(
                     rho <- polychor(.X_cleaned[,i], .X_cleaned[,j], thresholds = TRUE)
                     S[i,j] <- rho
                     cor_type[i,j] <- "polychoric"
-                    thres_est[[i]] <- attr(rho, "thr.x")
-                    thres_est[[j]] <- attr(rho, "thr.y")
-                    
+
                     # If one indicator is continuous, the polyserial correlation 
                     # is calculated.Note: the polyserial() function needs the continuous 
                     # indicator as the first argument.
@@ -302,22 +303,16 @@ calculateIndicatorCor <- function(
                     rho <- polyserial(.X_cleaned[,j], .X_cleaned[,i], thresholds = TRUE)
                     S[i,j] <- rho
                     cor_type[i,j] <- "polyserial"
-                    thres_est[[i]] <- attr(rho, "thr.y")
-                    thres_est[[j]] <- NA
                   }else if(is_numeric_indicator[[i]] == TRUE & is_numeric_indicator[[j]] == FALSE){
                     rho <- polyserial(.X_cleaned[,i], .X_cleaned[,j], thresholds = TRUE)
                     S[i,j] <- rho
                     cor_type[i,j] <- "polyserial"
-                    thres_est[[i]] <- NA
-                    thres_est[[j]] <- attr(rho, "thr.y")
-                    
+
                     # If both indicators are continuous, the Pearson correlation
                     # is calculated.
                   }else{
                     S[i,j] <- cor(.X_cleaned[,i], .X_cleaned[,j])
                     cor_type[i,j] <- "Pearson"
-                    thres_est[[i]] <- NA
-                    thres_est[[j]] <- NA
                   }
                 }
               }
@@ -326,7 +321,13 @@ calculateIndicatorCor <- function(
               cor_type <- unique(c(cor_type))
               cor_type <- cor_type[cor_type != "0"]
               
-            
+              # Thresholds of the ordinal indicators. They are computed once per
+              # indicator from its own category frequencies. Hence, they do not
+              # depend on the pairs of indicators the correlations are computed
+              # for, and categories without observations are kept (#506).
+              thres_est <- lapply(.X_cleaned, function(x) {
+                     if (is.numeric(x)) NA else calculateThresholds(x)
+                     })            
               
               # The lavCor function does no smoothing in case of empty cells, which creates problems during bootstrap
               # # Use lavCor function from the lavaan package for the calculation of the polychoric and polyserial correlation 
@@ -369,6 +370,34 @@ calculateIndicatorCor <- function(
   # a polycoric correlation could also be used with GSCA or some other non-PLS-PM method.
   list(S = S, cor_type = cor_type, thres_est = thres_est)
 }
+
+#' Internal: Calculate the thresholds of an ordinal indicator
+#'
+#' Computes the thresholds of the continuous variable assumed to underlie an
+#' ordinal indicator from its marginal category frequencies, i.e.,
+#' \eqn{\tau_k = \Phi^{-1}(P(X \le k))} for \eqn{k = 1, \dots, K - 1}, where
+#' \eqn{K} is the number of levels of the indicator. This is the estimator used
+#' inside `polychor()` and `polyserial()`, but all levels are kept, including
+#' levels without observations. An empty level \eqn{k} gives
+#' \eqn{\tau_k = \tau_{k-1}}, with \eqn{\tau_0 = -\infty} and
+#' \eqn{\tau_K = \infty}.
+#'
+#' @param .x An ordinal indicator, usually an (ordered) factor. Missing values
+#'   are ignored.
+#'
+#' @return A numeric vector of length \eqn{K - 1}.
+#' @keywords internal
+
+calculateThresholds <- function(.x) {
+  x <- .x[!is.na(.x)]
+  if (!is.factor(x)) {
+    x <- as.ordered(x)
+  }
+  K    <- nlevels(x)
+  freq <- tabulate(as.integer(x), nbins = K)
+  stats::qnorm(cumsum(freq) / sum(freq))[-K]
+}
+
 
 
 #' Internal: Calculate Reliabilities

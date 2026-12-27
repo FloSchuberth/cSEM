@@ -476,11 +476,27 @@ predict.cSEMResults <- function(
             Tmin <- -4
             Tmax <- 4
             
-            thresholds <- lapply(thresholds, function(x) c(Tmin, x, Tmax))
+            # Inner thresholds as estimated. A category without observations in
+            # the training data has a threshold equal to the previous one, or -Inf
+            # (first categories) or Inf (last categories). They are sorted and used
+            # to map predicted scores to categories.
+            thresholds_inner <- thresholds
             
-            if(any(apply(X_test[, cat_indicators,drop=FALSE], 2, max) >= lapply(thresholds, function(x) length(x)))){
+            # Bounds for the truncated normal distribution: Tmin and Tmax are added
+            # and infinite thresholds are replaced by them.
+            thresholds <- lapply(thresholds, function(x) pmin(pmax(c(Tmin, x, Tmax), Tmin), Tmax))
+            
+            n_categories <- vapply(thresholds_inner[cat_indicators], length, integer(1)) + 1L
+            
+            if(any(apply(X_test[, cat_indicators, drop = FALSE], 2, max) > n_categories)){
               stop2("The test dataset contains more categories than the train dataset.")
             }
+            
+            # thresholds <- lapply(thresholds, function(x) c(Tmin, x, Tmax))
+            # 
+            # if(any(apply(X_test[, cat_indicators,drop=FALSE], 2, max) >= lapply(thresholds, function(x) length(x)))){
+            #   stop2("The test dataset contains more categories than the train dataset.")
+            # }
             
             Cov_ind <- Est$Estimates$Indicator_VCV
             X_hat <- matrix(0, nrow = nrow(X_test), ncol = length(endo_indicators),
@@ -500,7 +516,7 @@ predict.cSEMResults <- function(
               for(m in colnames(X_hat_endo_star)){
                 if(m %in% cat_indicators){
                   for(o in 1:length(X_hat_endo_star[,1])){
-                    X_hat[o,m] <- findInterval(X_hat_endo_star[o,m], thresholds[[m]])
+                    X_hat[o,m] <- findInterval(X_hat_endo_star[o,m], thresholds_inner[[m]]) + 1
                   }
                 }
               }
@@ -584,7 +600,7 @@ predict.cSEMResults <- function(
                   # for continuous indicators, the mean/median values are saved
                   for(m in colnames(X_hat)){
                     if(m %in% cat_indicators){
-                      X_hat[o,m] <- findInterval(X_hat[o,m], thresholds[[m]])
+                      X_hat[o,m] <- findInterval(X_hat[o,m], thresholds_inner[[m]]) + 1
                     }
                   }
                 }
