@@ -22,6 +22,9 @@
   differ from earlier versions only if a category is empty or a score is
   outside [-4, 4]. Thanks to M-Colley for this contribution (#506, #654).
 
+- Fix bug in the VIFs of second-order models: the names had the internal suffix
+  `_temp` (#676).
+
 - Fix bug in `calculateRelativeGoF()`: the outer model term averaged
   `loading^2 / eigenvalue` over all indicators instead of averaging the sum
   of squared loadings divided by the largest eigenvalue over constructs
