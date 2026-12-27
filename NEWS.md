@@ -34,6 +34,11 @@
   from earlier versions. Thanks to M-Colley for this
   contribution (#649).
 
+- Fix bug in the mixed approach for second-order constructs
+  (`.approach_2ndorder = "mixed"`): `assess()`, `testOMF()`, `testMGD()`, and the
+  resampling of groups stopped with an error, and `calculateDf()` counted the
+  repeated indicators (#677).
+
 - Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
   `.null_model` and `.alpha` were not passed on to the groups, so both
   functions returned the values for the default arguments without a warning.
