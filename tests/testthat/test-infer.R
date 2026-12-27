@@ -54,4 +54,34 @@ test_that("CI_bca takes the acceleration from jackknife estimates", {
 
   bca_user <- infer(res_user, .quantity = "CI_bca")$b$CI_bca
   expect_equal(unname(bca_user[, 1]), unname(expected))
+  
+  # Arguments passed to user functions via `...` are reused by the jackknife
+  path_k <- function(.object, .k) .k * path(.object)
+  res_k  <- resamplecSEMResults(csem(dat, model), .user_funs = list(b = path_k),
+                                .k = 2, .R = 40, .seed = 1,
+                                .handle_inadmissibles = "ignore")
+  bca_k  <- infer(res_k, .quantity = "CI_bca")$b$CI_bca
+  expect_equal(unname(bca_k[, 1]), 2 * unname(expected))
+})
+
+test_that("calculateAcceleration() handles non-finite and constant values", {
+  x <- c(0.2, 0.5, 0.3, 0.9, 0.4)
+  u <- mean(x) - x
+  expect_equal(cSEM:::calculateAcceleration(x), sum(u^3) / (6 * sum(u^2)^1.5))
+  expect_equal(cSEM:::calculateAcceleration(c(x, NaN, Inf)),
+               cSEM:::calculateAcceleration(x))
+  expect_equal(cSEM:::calculateAcceleration(rep(1, 10)), 0)
+  expect_true(is.na(cSEM:::calculateAcceleration(c(1, NaN, NaN))))
+})
+
+test_that("CI_bca works for the HTMT", {
+  model <- "
+  eta2 ~ eta1
+  eta1 =~ y11 + y12 + y13
+  eta2 =~ y21 + y22 + y23
+  "
+  dat  <- threecommonfactors[1:100, ]
+  htmt <- calculateHTMT(csem(dat, model), .inference = "bootstrap",
+                        .ci = "CI_bca", .absolute = FALSE, .R = 40, .seed = 1)
+  expect_false(anyNA(htmt$htmts))
 })
