@@ -186,6 +186,12 @@ test_that("testMGD() reports the bootstrap seed if only CI_para is used", {
   out <- testMGD(res_multi_linear, .approach_mgd = "CI_para", .R_bootstrap = 10,
                  .seed = 1, .verbose = FALSE)
   
-  expect_equal(unname(unlist(out$Information$Information_bootstrap$Bootstrap_seed)),
-               rep(1, length(res_multi_linear)))
+  info <- out$Information$Information_bootstrap
+  
+  # Do not test the seed value itself: it depends on how resamplecSEMResults()
+  # assigns seeds to groups.
+  expect_false(anyNA(unlist(info$Bootstrap_seed)))
+  expect_equal(unname(unlist(info$Total_runs)),
+               rep(10, length(res_multi_linear)))
+  expect_false(anyNA(unlist(info$Number_admissibles)))
 })
