@@ -46,6 +46,10 @@
   Kettenring (1971). Estimates obtained with `"GENVAR"` and `"SSQCORR"` 
   differ from earlier versions. Thanks to M-Colley for this contribution (#650).
 
+- Fix bug in `calculateHTMT()`: `.type_htmt = "htmt2"` returned 0 for constructs
+  with many indicators, because the product of the correlations was too small
+  for a double (#670).
+
 - The signs of the weights obtained by Kettenring's approaches (`"SUMCORR"`, 
   `"MAXVAR"`, `"SSQCORR"`, `"MINVAR"`, `"GENVAR"`) are now determined. For 
   `"SUMCORR"`, the sum of all composite loadings is positive. For the other 
