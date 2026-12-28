@@ -2,6 +2,12 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix warnings from progressr with `.resample_method2 != "none"` in
+  [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md):
+  the progress bar of each inner resampling run interfered with the
+  progress bar of the outer run. Progress updates of the inner runs are
+  now muffled.
+
 - Fix bug in
   [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md):
   an object resampled with `.resample_method = "jackknife"` was passed
