@@ -1,4 +1,49 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in the Croon approach (`.approach_weights` other than PLS-PM and
+  GSCA, with `.disattenuate = TRUE`): the loadings taken from lavaan were not
+  standardized and were too small by the factor sqrt((n - 1) / n). As a
+  consequence, reliabilities were too small by the factor (n - 1) / n (e.g.,
+  the reliability of a single-indicator construct was below 1), and
+  disattenuated construct correlations and path coefficients were slightly too
+  large. Weights are unaffected. Thanks to M-Colley for this contribution (#664).
+
+- Fix: `testMGD()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated permutation runs, which caused warnings from 
+  progressr. In addition, `.R_permutation` larger than 10,000 always failed 
+  with "Not enough admissible result". `testMGD()` now stops only if more 
+  than `10 * .R_permutation` permutation runs are inadmissible. Results are 
+  not affected otherwise.
+
+- Fix: `testOMF()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated runs, which caused warnings from progressr. 
+  Inadmissible runs no longer advance it. In addition, `testOMF()` now stops 
+  if more than `10 * .R` runs are inadmissible instead of running 
+  indefinitely. Results are not affected.
+
+- Fix bug in `infer()` with `.quantity = "CI_bca"`: the acceleration of the 
+  BCa interval was computed from the bootstrap estimates instead of jackknife 
+  estimates (Efron 1987; DiCiccio and Efron 1996), since the jackknife results 
+  were appended after the existing bootstrap results and never used. As a 
+  consequence, the acceleration shrank with the number of bootstrap runs and 
+  the BCa interval was close to the BC interval for large `.R`. The jackknife 
+  now computes the same quantities as the original resampling, including 
+  `.user_funs` and the arguments passed to them via `...`, and uses the same 
+  `.handle_inadmissibles` and `.sign_change_option`. For this purpose, 
+  `resamplecSEMResults()` stores `.user_funs` and their arguments in 
+  `$Information_resample`. In addition, the BCa interval no longer returns 
+  `NaN` for quantities that are constant across resamples, e.g., the HTMT 
+  matrix returned by `calculateHTMT(.inference = "bootstrap", .ci = "CI_bca")`. 
+  Non-finite jackknife estimates (e.g., an HTMT2 that cannot be computed) are 
+  ignored with a warning. BCa intervals therefore differ from earlier versions. 
+  Thanks to M-Colley for this contribution (#652).
+
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA` for the 
+  bootstrap seed, the number of bootstrap runs and the number of admissible 
+  results, and `print()` showed `NA` as well. The test decisions were not 
+  affected. The help page now names the approach `"CI_para"` instead of 
+  `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
+  contribution (#672).
+  
 - Fix bug in `print()` for the output of `assess()`: it stopped with an error
   for models with fewer than two constructs modeled as common factors. It now
   states that the HTMT and HTMT2 could not be computed instead. In this case,

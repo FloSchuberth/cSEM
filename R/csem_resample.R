@@ -694,7 +694,9 @@ resamplecSEMResults <- function(
           "Number_of_runs2"         = .R2,
           "Seed"                    = .seed,
           "Handle_inadmissibles"    = .handle_inadmissibles,
-          "Sign_change_option"      = .sign_change_option
+          "Sign_change_option"      = .sign_change_option,
+          "User_funs"               = .user_funs,
+          "User_funs_arguments"     = list(...)
         )
       )
       names(resample_out)[length(resample_out)] <- "Resamples"
@@ -727,7 +729,9 @@ resamplecSEMResults <- function(
         "Number_of_runs2"         = .R2,
         "Seed"                    = .seed,
         "Handle_inadmissibles"    = .handle_inadmissibles,
-        "Sign_change_option"      = .sign_change_option
+        "Sign_change_option"      = .sign_change_option,
+        "User_funs"               = .user_funs,
+        "User_funs_arguments"     = list(...)
       )
       names(info)[length(info)] <- "Information_resample"
       
