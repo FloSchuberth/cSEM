@@ -85,3 +85,42 @@ test_that("CI_bca works for the HTMT", {
                         .ci = "CI_bca", .absolute = FALSE, .R = 40, .seed = 1)
   expect_false(anyNA(htmt$htmts))
 })
+
+test_that("CI_bca uses jackknife estimates for second-order models", {
+  skip_on_cran()
+  
+  res <- csem(dat2ndorder1_a, model_2ndorder, .resample_method = "bootstrap",
+              .R = 40, .seed = 1, .handle_inadmissibles = "ignore")
+  
+  boot <- res$Second_stage$Information$Resamples$Estimates$Estimates1$Path_estimates
+  jack <- jackPaths(dat2ndorder1_a, model_2ndorder)
+  
+  bca <- infer(res, .quantity = "CI_bca")$Path_estimates$CI_bca
+  expect_equal(unname(bca), bcaReference(boot, jack))
+})
+
+test_that("CI_bca uses the jackknife estimates of each group", {
+  skip_on_cran()
+  
+  model <- "
+  eta2 ~ eta1
+  eta1 =~ y11 + y12 + y13
+  eta2 =~ y21 + y22 + y23
+  "
+  # Groups of different size to make sure each group is jackknifed separately
+  groups <- list(
+    g1 = as.data.frame(threecommonfactors_org)[1:60, ],
+    g2 = as.data.frame(threecommonfactors_org)[61:130, ]
+  )
+  res <- csem(groups, model, .resample_method = "bootstrap", .R = 40,
+              .seed = 1, .handle_inadmissibles = "ignore")
+  bca <- infer(res, .quantity = "CI_bca")
+  
+  for(g in names(groups)) {
+    boot <- res[[g]]$Estimates$Estimates_resample$Estimates1$Path_estimates
+    jack <- jackPaths(groups[[g]], model)
+    expect_equal(unname(bca[[g]]$Path_estimates$CI_bca), 
+                 bcaReference(boot, jack),
+                 label = paste("CI_bca of group", g))
+  }
+})
