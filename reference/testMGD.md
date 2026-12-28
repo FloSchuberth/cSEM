@@ -84,8 +84,9 @@ testMGD(
   `.R`). For "*ignore*" all results are returned even if all or some of
   the replications yielded inadmissible results (i.e. number of results
   returned is equal to `.R`). For "*replace*" resampling continues until
-  there are exactly `.R` admissible solutions. Defaults to "*replace*"
-  to accommodate all approaches.
+  there are exactly `.R` admissible solutions. `testMGD()` stops if more
+  than `10 * .R_permutation` permutation runs are inadmissible. Defaults
+  to "*replace*" to accommodate all approaches.
 
 - .R_permutation:
 

@@ -38,6 +38,8 @@ TStatCIResample(
 BcCIResample(.first_resample, .probs)
 
 BcaCIResample(.object, .first_resample, .probs)
+
+calculateAcceleration(.theta)
 ```
 
 ## Arguments

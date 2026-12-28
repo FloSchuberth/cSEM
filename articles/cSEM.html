@@ -62,7 +62,7 @@
                         <h4 data-toc-skip class="author">Manuel
 Rademaker</h4>
             
-            <h4 data-toc-skip class="date">Last edited: 2026-12-27</h4>
+            <h4 data-toc-skip class="date">Last edited: 2026-12-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/FloSchuberth/cSEM/blob/master/vignettes/cSEM.Rmd" class="external-link"><code>vignettes/cSEM.Rmd</code></a></small>
       <div class="d-none name"><code>cSEM.Rmd</code></div>
@@ -417,11 +417,9 @@ composite model description.</p></li>
 <li><p>A list of data frames or matrices. In this case estimation is
 repeated for each data frame or matrix separately.</p></li>
 </ol>
-<p>The current version 0.5.0 available on CRAN does not provide any
-tools to handle missing values. Future versions are likely to include at
-least the basic approaches for handling missing values. Regularly check
-<a href="https://github.com/FloSchuberth/cSEM/" class="external-link uri">https://github.com/FloSchuberth/cSEM/</a> to get the latest
-updates.</p>
+<p><strong>cSEM</strong> does not provide tools to handle missing
+values. Missing values need to be handled before calling
+<code><a href="../reference/csem.html">csem()</a></code>, e.g., by listwise deletion or imputation.</p>
 </div>
 <div class="section level4">
 <h4 id="specifyingamodel">Specify a model<a class="anchor" aria-label="anchor" href="#specifyingamodel"></a>
@@ -638,7 +636,7 @@ and a model:</p>
 <span>   .user_funs                   <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>   .eval_plan                   <span class="op">=</span> <span class="st">"sequential"</span>,</span>
 <span>   .seed                        <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>   .sign_change_option          <span class="op">=</span> <span class="st">"no"</span></span>
+<span>   .sign_change_option          <span class="op">=</span> <span class="st">"none"</span></span>
 <span>    <span class="op">)</span></span></code></pre></div>
 <p>See the <code><a href="../reference/csem.html">csem()</a></code> documentation for details on the
 arguments.</p>
@@ -654,7 +652,7 @@ intervals.</p>
 <p><strong>cSEM</strong> offers two ways to compute resamples:</p>
 <ol style="list-style-type: decimal">
 <li>Inference can be done by first setting argument
-<code>.resample_method</code> to <code>"jackkinfe"</code> or
+<code>.resample_method</code> to <code>"jackknife"</code> or
 <code>"bootstrap"</code> to perform resampling and subsequently use
 <code><a href="../reference/infer.html">infer()</a></code> (or more conveniently <code><a href="../reference/summarize.html">summarize()</a></code>
 which internally calls <code><a href="../reference/infer.html">infer()</a></code>) to compute the actual
@@ -692,7 +690,7 @@ object to <code><a href="../reference/resamplecSEMResults.html">resamplecSEMResu
 <span><span class="co">##  Number of admissible results       = 499</span></span>
 <span><span class="co">##  Approach to handle inadmissibles   = "drop"</span></span>
 <span><span class="co">##  Sign change option                 = "none"</span></span>
-<span><span class="co">##  Random seed                        = -1990353188</span></span>
+<span><span class="co">##  Random seed                        = 1638488822</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">##  Construct details:</span></span>
 <span><span class="co">##  ------------------</span></span>
@@ -708,37 +706,37 @@ object to <code><a href="../reference/resamplecSEMResults.html">resamplecSEMResu
 <span><span class="co">## ============================</span></span>
 <span><span class="co">##                                                              CI_percentile   </span></span>
 <span><span class="co">##   Path           Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span><span class="co">##   eta2 ~ eta1      0.6713      0.0449   14.9673    0.0000 [ 0.5780; 0.7542 ] </span></span>
-<span><span class="co">##   eta3 ~ eta1      0.4585      0.0847    5.4151    0.0000 [ 0.3104; 0.6359 ] </span></span>
-<span><span class="co">##   eta3 ~ eta2      0.3052      0.0910    3.3546    0.0008 [ 0.1201; 0.4669 ] </span></span>
+<span><span class="co">##   eta2 ~ eta1      0.6713      0.0425   15.7972    0.0000 [ 0.5879; 0.7560 ] </span></span>
+<span><span class="co">##   eta3 ~ eta1      0.4585      0.0834    5.4957    0.0000 [ 0.2809; 0.6145 ] </span></span>
+<span><span class="co">##   eta3 ~ eta2      0.3052      0.0881    3.4638    0.0005 [ 0.1449; 0.4795 ] </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## Estimated loadings:</span></span>
 <span><span class="co">## ===================</span></span>
 <span><span class="co">##                                                              CI_percentile   </span></span>
 <span><span class="co">##   Loading        Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span><span class="co">##   eta1 =~ y11      0.6631      0.0403   16.4721    0.0000 [ 0.5849; 0.7372 ] </span></span>
-<span><span class="co">##   eta1 =~ y12      0.6493      0.0407   15.9476    0.0000 [ 0.5664; 0.7212 ] </span></span>
-<span><span class="co">##   eta1 =~ y13      0.7613      0.0326   23.3814    0.0000 [ 0.6968; 0.8217 ] </span></span>
-<span><span class="co">##   eta2 =~ y21      0.5165      0.0525    9.8336    0.0000 [ 0.3853; 0.6131 ] </span></span>
-<span><span class="co">##   eta2 =~ y22      0.7554      0.0388   19.4663    0.0000 [ 0.6760; 0.8271 ] </span></span>
-<span><span class="co">##   eta2 =~ y23      0.7997      0.0383   20.8790    0.0000 [ 0.7220; 0.8680 ] </span></span>
-<span><span class="co">##   eta3 =~ y31      0.8223      0.0309   26.6339    0.0000 [ 0.7603; 0.8800 ] </span></span>
-<span><span class="co">##   eta3 =~ y32      0.6581      0.0400   16.4360    0.0000 [ 0.5784; 0.7331 ] </span></span>
-<span><span class="co">##   eta3 =~ y33      0.7474      0.0375   19.9276    0.0000 [ 0.6689; 0.8171 ] </span></span>
+<span><span class="co">##   eta1 =~ y11      0.6631      0.0390   16.9996    0.0000 [ 0.5839; 0.7455 ] </span></span>
+<span><span class="co">##   eta1 =~ y12      0.6493      0.0399   16.2722    0.0000 [ 0.5644; 0.7219 ] </span></span>
+<span><span class="co">##   eta1 =~ y13      0.7613      0.0341   22.2991    0.0000 [ 0.6974; 0.8319 ] </span></span>
+<span><span class="co">##   eta2 =~ y21      0.5165      0.0509   10.1476    0.0000 [ 0.4147; 0.6034 ] </span></span>
+<span><span class="co">##   eta2 =~ y22      0.7554      0.0350   21.5816    0.0000 [ 0.6800; 0.8154 ] </span></span>
+<span><span class="co">##   eta2 =~ y23      0.7997      0.0362   22.0638    0.0000 [ 0.7294; 0.8643 ] </span></span>
+<span><span class="co">##   eta3 =~ y31      0.8223      0.0336   24.4783    0.0000 [ 0.7615; 0.8890 ] </span></span>
+<span><span class="co">##   eta3 =~ y32      0.6581      0.0388   16.9696    0.0000 [ 0.5746; 0.7254 ] </span></span>
+<span><span class="co">##   eta3 =~ y33      0.7474      0.0381   19.6389    0.0000 [ 0.6677; 0.8119 ] </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## Estimated weights:</span></span>
 <span><span class="co">## ==================</span></span>
 <span><span class="co">##                                                              CI_percentile   </span></span>
 <span><span class="co">##   Weight         Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span><span class="co">##   eta1 &lt;~ y11      0.3956      0.0222   17.8295    0.0000 [ 0.3546; 0.4408 ] </span></span>
-<span><span class="co">##   eta1 &lt;~ y12      0.3873      0.0190   20.3470    0.0000 [ 0.3487; 0.4231 ] </span></span>
-<span><span class="co">##   eta1 &lt;~ y13      0.4542      0.0205   22.1055    0.0000 [ 0.4171; 0.4985 ] </span></span>
-<span><span class="co">##   eta2 &lt;~ y21      0.3058      0.0282   10.8326    0.0000 [ 0.2403; 0.3558 ] </span></span>
-<span><span class="co">##   eta2 &lt;~ y22      0.4473      0.0217   20.6079    0.0000 [ 0.4048; 0.4903 ] </span></span>
-<span><span class="co">##   eta2 &lt;~ y23      0.4735      0.0210   22.5421    0.0000 [ 0.4337; 0.5155 ] </span></span>
-<span><span class="co">##   eta3 &lt;~ y31      0.4400      0.0179   24.5337    0.0000 [ 0.4053; 0.4742 ] </span></span>
-<span><span class="co">##   eta3 &lt;~ y32      0.3521      0.0184   19.1834    0.0000 [ 0.3170; 0.3865 ] </span></span>
-<span><span class="co">##   eta3 &lt;~ y33      0.3999      0.0186   21.5269    0.0000 [ 0.3635; 0.4348 ] </span></span>
+<span><span class="co">##   eta1 &lt;~ y11      0.3956      0.0224   17.6253    0.0000 [ 0.3534; 0.4423 ] </span></span>
+<span><span class="co">##   eta1 &lt;~ y12      0.3873      0.0205   18.8962    0.0000 [ 0.3457; 0.4244 ] </span></span>
+<span><span class="co">##   eta1 &lt;~ y13      0.4542      0.0191   23.7529    0.0000 [ 0.4185; 0.4944 ] </span></span>
+<span><span class="co">##   eta2 &lt;~ y21      0.3058      0.0263   11.6128    0.0000 [ 0.2568; 0.3562 ] </span></span>
+<span><span class="co">##   eta2 &lt;~ y22      0.4473      0.0216   20.7025    0.0000 [ 0.4071; 0.4902 ] </span></span>
+<span><span class="co">##   eta2 &lt;~ y23      0.4735      0.0202   23.4336    0.0000 [ 0.4362; 0.5186 ] </span></span>
+<span><span class="co">##   eta3 &lt;~ y31      0.4400      0.0184   23.8663    0.0000 [ 0.4080; 0.4752 ] </span></span>
+<span><span class="co">##   eta3 &lt;~ y32      0.3521      0.0181   19.5000    0.0000 [ 0.3145; 0.3868 ] </span></span>
+<span><span class="co">##   eta3 &lt;~ y33      0.3999      0.0189   21.1348    0.0000 [ 0.3614; 0.4345 ] </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## ------------------------------------ Effects -----------------------------------</span></span>
 <span><span class="co">## </span></span>
@@ -746,15 +744,15 @@ object to <code><a href="../reference/resamplecSEMResults.html">resamplecSEMResu
 <span><span class="co">## ========================</span></span>
 <span><span class="co">##                                                               CI_percentile   </span></span>
 <span><span class="co">##   Total effect    Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span><span class="co">##   eta2 ~ eta1       0.6713      0.0449   14.9673    0.0000 [ 0.5780; 0.7542 ] </span></span>
-<span><span class="co">##   eta3 ~ eta1       0.6634      0.0393   16.8762    0.0000 [ 0.5845; 0.7479 ] </span></span>
-<span><span class="co">##   eta3 ~ eta2       0.3052      0.0910    3.3546    0.0008 [ 0.1201; 0.4669 ] </span></span>
+<span><span class="co">##   eta2 ~ eta1       0.6713      0.0425   15.7972    0.0000 [ 0.5879; 0.7560 ] </span></span>
+<span><span class="co">##   eta3 ~ eta1       0.6634      0.0391   16.9669    0.0000 [ 0.5808; 0.7353 ] </span></span>
+<span><span class="co">##   eta3 ~ eta2       0.3052      0.0881    3.4638    0.0005 [ 0.1449; 0.4795 ] </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## Estimated indirect effects:</span></span>
 <span><span class="co">## ===========================</span></span>
 <span><span class="co">##                                                                  CI_percentile   </span></span>
 <span><span class="co">##   Indirect effect    Estimate  Std. error   t-stat.   p-value         95%        </span></span>
-<span><span class="co">##   eta3 ~ eta1          0.2049      0.0607    3.3776    0.0007 [ 0.0826; 0.3198 ] </span></span>
+<span><span class="co">##   eta3 ~ eta1          0.2049      0.0586    3.4931    0.0005 [ 0.0978; 0.3185 ] </span></span>
 <span><span class="co">## ________________________________________________________________________________</span></span></code></pre>
 <p>Or directly via <code><a href="../reference/infer.html">infer()</a></code></p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -762,17 +760,17 @@ object to <code><a href="../reference/resamplecSEMResults.html">resamplecSEMResu
 <span><span class="va">ii</span><span class="op">$</span><span class="va">Path_estimates</span></span></code></pre></div>
 <pre><code><span><span class="co">## $CI_standard_z</span></span>
 <span><span class="co">##      eta2 ~ eta1 eta3 ~ eta1 eta3 ~ eta2</span></span>
-<span><span class="co">## 99%L   0.5567327   0.2351171  0.07677548</span></span>
-<span><span class="co">## 99%U   0.7878022   0.6713145  0.54539012</span></span>
-<span><span class="co">## 95%L   0.5843563   0.2872632  0.13279695</span></span>
-<span><span class="co">## 95%U   0.7601785   0.6191684  0.48936864</span></span>
+<span><span class="co">## 99%L   0.5603954   0.2501199  0.07194597</span></span>
+<span><span class="co">## 99%U   0.7793251   0.6799212  0.52579606</span></span>
+<span><span class="co">## 95%L   0.5865678   0.3015013  0.12620238</span></span>
+<span><span class="co">## 95%U   0.7531527   0.6285398  0.47153965</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $CI_percentile</span></span>
 <span><span class="co">##      eta2 ~ eta1 eta3 ~ eta1 eta3 ~ eta2</span></span>
-<span><span class="co">## 99%L   0.5428339   0.2701269   0.0597511</span></span>
-<span><span class="co">## 99%U   0.7688370   0.6967069   0.5011101</span></span>
-<span><span class="co">## 95%L   0.5779576   0.3104173   0.1201408</span></span>
-<span><span class="co">## 95%U   0.7541862   0.6359050   0.4668886</span></span></code></pre>
+<span><span class="co">## 99%L   0.5650946   0.2396144   0.0851411</span></span>
+<span><span class="co">## 99%U   0.7823045   0.6578312   0.5375923</span></span>
+<span><span class="co">## 95%L   0.5879259   0.2808863   0.1449049</span></span>
+<span><span class="co">## 95%U   0.7560369   0.6144829   0.4794659</span></span></code></pre>
 <p>Both bootstrap and jackknife resampling support platform-independent
 multiprocessing as well as random seeds via the <a href="https://github.com/futureverse/future/" class="external-link">future framework</a>. For
 multiprocessing simply set <code>.eval_plan = "multiprocess"</code> in

@@ -394,10 +394,10 @@ Currently the following data types/structures are accepted:
 3.  A list of data frames or matrices. In this case estimation is
     repeated for each data frame or matrix separately.
 
-The current version 0.5.0 available on CRAN does not provide any tools
-to handle missing values. Future versions are likely to include at least
-the basic approaches for handling missing values. Regularly check
-<https://github.com/FloSchuberth/cSEM/> to get the latest updates.
+**cSEM** does not provide tools to handle missing values. Missing values
+need to be handled before calling
+[`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md), e.g.,
+by listwise deletion or imputation.
 
 #### Specify a model
 
@@ -621,7 +621,7 @@ csem(
    .user_funs                   = NULL,
    .eval_plan                   = "sequential",
    .seed                        = NULL,
-   .sign_change_option          = "no"
+   .sign_change_option          = "none"
     )
 ```
 
@@ -640,7 +640,7 @@ confidence intervals.
 **cSEM** offers two ways to compute resamples:
 
 1.  Inference can be done by first setting argument `.resample_method`
-    to `"jackkinfe"` or `"bootstrap"` to perform resampling and
+    to `"jackknife"` or `"bootstrap"` to perform resampling and
     subsequently use
     [`infer()`](https://floschuberth.github.io/cSEM/reference/infer.md)
     (or more conveniently
@@ -690,7 +690,7 @@ summarize(b1)
     ##  Number of admissible results       = 499
     ##  Approach to handle inadmissibles   = "drop"
     ##  Sign change option                 = "none"
-    ##  Random seed                        = -1990353188
+    ##  Random seed                        = 1638488822
     ## 
     ##  Construct details:
     ##  ------------------
@@ -706,37 +706,37 @@ summarize(b1)
     ## ============================
     ##                                                              CI_percentile   
     ##   Path           Estimate  Std. error   t-stat.   p-value         95%        
-    ##   eta2 ~ eta1      0.6713      0.0449   14.9673    0.0000 [ 0.5780; 0.7542 ] 
-    ##   eta3 ~ eta1      0.4585      0.0847    5.4151    0.0000 [ 0.3104; 0.6359 ] 
-    ##   eta3 ~ eta2      0.3052      0.0910    3.3546    0.0008 [ 0.1201; 0.4669 ] 
+    ##   eta2 ~ eta1      0.6713      0.0425   15.7972    0.0000 [ 0.5879; 0.7560 ] 
+    ##   eta3 ~ eta1      0.4585      0.0834    5.4957    0.0000 [ 0.2809; 0.6145 ] 
+    ##   eta3 ~ eta2      0.3052      0.0881    3.4638    0.0005 [ 0.1449; 0.4795 ] 
     ## 
     ## Estimated loadings:
     ## ===================
     ##                                                              CI_percentile   
     ##   Loading        Estimate  Std. error   t-stat.   p-value         95%        
-    ##   eta1 =~ y11      0.6631      0.0403   16.4721    0.0000 [ 0.5849; 0.7372 ] 
-    ##   eta1 =~ y12      0.6493      0.0407   15.9476    0.0000 [ 0.5664; 0.7212 ] 
-    ##   eta1 =~ y13      0.7613      0.0326   23.3814    0.0000 [ 0.6968; 0.8217 ] 
-    ##   eta2 =~ y21      0.5165      0.0525    9.8336    0.0000 [ 0.3853; 0.6131 ] 
-    ##   eta2 =~ y22      0.7554      0.0388   19.4663    0.0000 [ 0.6760; 0.8271 ] 
-    ##   eta2 =~ y23      0.7997      0.0383   20.8790    0.0000 [ 0.7220; 0.8680 ] 
-    ##   eta3 =~ y31      0.8223      0.0309   26.6339    0.0000 [ 0.7603; 0.8800 ] 
-    ##   eta3 =~ y32      0.6581      0.0400   16.4360    0.0000 [ 0.5784; 0.7331 ] 
-    ##   eta3 =~ y33      0.7474      0.0375   19.9276    0.0000 [ 0.6689; 0.8171 ] 
+    ##   eta1 =~ y11      0.6631      0.0390   16.9996    0.0000 [ 0.5839; 0.7455 ] 
+    ##   eta1 =~ y12      0.6493      0.0399   16.2722    0.0000 [ 0.5644; 0.7219 ] 
+    ##   eta1 =~ y13      0.7613      0.0341   22.2991    0.0000 [ 0.6974; 0.8319 ] 
+    ##   eta2 =~ y21      0.5165      0.0509   10.1476    0.0000 [ 0.4147; 0.6034 ] 
+    ##   eta2 =~ y22      0.7554      0.0350   21.5816    0.0000 [ 0.6800; 0.8154 ] 
+    ##   eta2 =~ y23      0.7997      0.0362   22.0638    0.0000 [ 0.7294; 0.8643 ] 
+    ##   eta3 =~ y31      0.8223      0.0336   24.4783    0.0000 [ 0.7615; 0.8890 ] 
+    ##   eta3 =~ y32      0.6581      0.0388   16.9696    0.0000 [ 0.5746; 0.7254 ] 
+    ##   eta3 =~ y33      0.7474      0.0381   19.6389    0.0000 [ 0.6677; 0.8119 ] 
     ## 
     ## Estimated weights:
     ## ==================
     ##                                                              CI_percentile   
     ##   Weight         Estimate  Std. error   t-stat.   p-value         95%        
-    ##   eta1 <~ y11      0.3956      0.0222   17.8295    0.0000 [ 0.3546; 0.4408 ] 
-    ##   eta1 <~ y12      0.3873      0.0190   20.3470    0.0000 [ 0.3487; 0.4231 ] 
-    ##   eta1 <~ y13      0.4542      0.0205   22.1055    0.0000 [ 0.4171; 0.4985 ] 
-    ##   eta2 <~ y21      0.3058      0.0282   10.8326    0.0000 [ 0.2403; 0.3558 ] 
-    ##   eta2 <~ y22      0.4473      0.0217   20.6079    0.0000 [ 0.4048; 0.4903 ] 
-    ##   eta2 <~ y23      0.4735      0.0210   22.5421    0.0000 [ 0.4337; 0.5155 ] 
-    ##   eta3 <~ y31      0.4400      0.0179   24.5337    0.0000 [ 0.4053; 0.4742 ] 
-    ##   eta3 <~ y32      0.3521      0.0184   19.1834    0.0000 [ 0.3170; 0.3865 ] 
-    ##   eta3 <~ y33      0.3999      0.0186   21.5269    0.0000 [ 0.3635; 0.4348 ] 
+    ##   eta1 <~ y11      0.3956      0.0224   17.6253    0.0000 [ 0.3534; 0.4423 ] 
+    ##   eta1 <~ y12      0.3873      0.0205   18.8962    0.0000 [ 0.3457; 0.4244 ] 
+    ##   eta1 <~ y13      0.4542      0.0191   23.7529    0.0000 [ 0.4185; 0.4944 ] 
+    ##   eta2 <~ y21      0.3058      0.0263   11.6128    0.0000 [ 0.2568; 0.3562 ] 
+    ##   eta2 <~ y22      0.4473      0.0216   20.7025    0.0000 [ 0.4071; 0.4902 ] 
+    ##   eta2 <~ y23      0.4735      0.0202   23.4336    0.0000 [ 0.4362; 0.5186 ] 
+    ##   eta3 <~ y31      0.4400      0.0184   23.8663    0.0000 [ 0.4080; 0.4752 ] 
+    ##   eta3 <~ y32      0.3521      0.0181   19.5000    0.0000 [ 0.3145; 0.3868 ] 
+    ##   eta3 <~ y33      0.3999      0.0189   21.1348    0.0000 [ 0.3614; 0.4345 ] 
     ## 
     ## ------------------------------------ Effects -----------------------------------
     ## 
@@ -744,15 +744,15 @@ summarize(b1)
     ## ========================
     ##                                                               CI_percentile   
     ##   Total effect    Estimate  Std. error   t-stat.   p-value         95%        
-    ##   eta2 ~ eta1       0.6713      0.0449   14.9673    0.0000 [ 0.5780; 0.7542 ] 
-    ##   eta3 ~ eta1       0.6634      0.0393   16.8762    0.0000 [ 0.5845; 0.7479 ] 
-    ##   eta3 ~ eta2       0.3052      0.0910    3.3546    0.0008 [ 0.1201; 0.4669 ] 
+    ##   eta2 ~ eta1       0.6713      0.0425   15.7972    0.0000 [ 0.5879; 0.7560 ] 
+    ##   eta3 ~ eta1       0.6634      0.0391   16.9669    0.0000 [ 0.5808; 0.7353 ] 
+    ##   eta3 ~ eta2       0.3052      0.0881    3.4638    0.0005 [ 0.1449; 0.4795 ] 
     ## 
     ## Estimated indirect effects:
     ## ===========================
     ##                                                                  CI_percentile   
     ##   Indirect effect    Estimate  Std. error   t-stat.   p-value         95%        
-    ##   eta3 ~ eta1          0.2049      0.0607    3.3776    0.0007 [ 0.0826; 0.3198 ] 
+    ##   eta3 ~ eta1          0.2049      0.0586    3.4931    0.0005 [ 0.0978; 0.3185 ] 
     ## ________________________________________________________________________________
 
 Or directly via
@@ -766,17 +766,17 @@ ii$Path_estimates
 
     ## $CI_standard_z
     ##      eta2 ~ eta1 eta3 ~ eta1 eta3 ~ eta2
-    ## 99%L   0.5567327   0.2351171  0.07677548
-    ## 99%U   0.7878022   0.6713145  0.54539012
-    ## 95%L   0.5843563   0.2872632  0.13279695
-    ## 95%U   0.7601785   0.6191684  0.48936864
+    ## 99%L   0.5603954   0.2501199  0.07194597
+    ## 99%U   0.7793251   0.6799212  0.52579606
+    ## 95%L   0.5865678   0.3015013  0.12620238
+    ## 95%U   0.7531527   0.6285398  0.47153965
     ## 
     ## $CI_percentile
     ##      eta2 ~ eta1 eta3 ~ eta1 eta3 ~ eta2
-    ## 99%L   0.5428339   0.2701269   0.0597511
-    ## 99%U   0.7688370   0.6967069   0.5011101
-    ## 95%L   0.5779576   0.3104173   0.1201408
-    ## 95%U   0.7541862   0.6359050   0.4668886
+    ## 99%L   0.5650946   0.2396144   0.0851411
+    ## 99%U   0.7823045   0.6578312   0.5375923
+    ## 95%L   0.5879259   0.2808863   0.1449049
+    ## 95%U   0.7560369   0.6144829   0.4794659
 
 Both bootstrap and jackknife resampling support platform-independent
 multiprocessing as well as random seeds via the [future

@@ -123,6 +123,10 @@ replaced by a saturated model, i.e., a model in which all constructs are
 allowed to correlate freely. This is useful to test misspecification of
 the measurement model in isolation.
 
+\#' If `.handle_inadmissibles = "replace"`, inadmissible bootstrap runs
+are repeated until `.R` admissible results are obtained. `testOMF()`
+stops with an error if more than `10 * .R` runs are inadmissible.
+
 ## References
 
 Beran R, Srivastava MS (1985). “Bootstrap Tests and Confidence Regions

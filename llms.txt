@@ -27,6 +27,15 @@ groups, etc.).
 
 ## News (2026-12-27):
 
+- Fix: the BCa confidence interval (`infer(.quantity = "CI_bca")`)
+  computed the acceleration from the bootstrap instead of jackknife
+  estimates, so it was close to the BC interval. The jackknife now also
+  covers `.user_funs`, and
+  [`calculateHTMT()`](https://floschuberth.github.io/cSEM/reference/calculateHTMT.md)
+  with `.ci = "CI_bca"` no longer returns `NaN`. BCa intervals therefore
+  differ from earlier versions. Thanks to M-Colley for this
+  contribution.
+
 - Fix:
   [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md)
   with `.approach_mgd = "CI_para"` alone returned `NA` for the bootstrap
@@ -1167,13 +1176,14 @@ infer(b1, .quantity = c("CI_standard_z", "CI_percentile")) # no print method yet
 Both bootstrap and jackknife resampling support platform-independent
 multiprocessing as well as setting random seeds via the [future
 framework](https://github.com/futureverse/future/). For multiprocessing
-simply set `.eval_plan = "multisession"` in which case the maximum
-number of available cores is used if not on Windows. On Windows as many
-separate R instances are opened in the background as there are cores
-available instead. Note that this naturally has some overhead so for a
-small number of resamples multiprocessing will not always be faster
-compared to sequential (single core) processing (the default). Seeds are
-set via the `.seed` argument.
+set `.eval_plan = "multisession"`, in which case the resamples are
+computed in separate R sessions running in the background. On Linux and
+macOS, `.eval_plan = "multicore"` (forked processes) is available as
+well; it is not supported on Windows and when running R from RStudio.
+Note that this naturally has some overhead. So for a small number of
+resamples multiprocessing will not always be faster compared to
+sequential (single core) processing (the default). Seeds are set via the
+`.seed` argument.
 
 ``` r
 

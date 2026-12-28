@@ -120,6 +120,8 @@ replications/resamples yielding an inadmissible result will be dropped
 For "<em>ignore</em>" all results are returned even if all or some of the replications
 yielded inadmissible results (i.e. number of results returned is equal to <code>.R</code>).
 For "<em>replace</em>" resampling continues until there are exactly <code>.R</code> admissible solutions.
+<code>testMGD()</code> stops if more than <code>10 * .R_permutation</code> permutation runs
+are inadmissible.
 Defaults to "<em>replace</em>" to accommodate all approaches.</p></dd>
 
 
