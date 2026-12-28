@@ -30,94 +30,33 @@ procedures (e.g., verify admissibility of the estimates, assess the
 model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
-## News (2026-12-21):
+## News
 
-- `predict()` is now an S3 method for `stats::predict()`. Previously,
-  loading cSEM masked `stats::predict()`, so `predict()` failed for
-  other models such as `lm`. The first argument is renamed from
-  `.object` to `object`. `predict(.object = res)` still works but is
-  deprecated. Thanks to stolucc for reporting this issue and to M-Colley
-  for this contribution.
+The development version (cSEM 0.7.1.9000) fixes several bugs. Some of
+the fixes change results compared with cSEM 0.7.1:
 
-- Fix: PCA weights (`.approach_weights = "PCA"` or mode `"PCA"` in
-  `.PLS_modes`) failed for constructs with a single indicator. Thanks to
-  stolucc for reporting this issue.
+- Inference: BCa intervals now compute the acceleration from jackknife
+  estimates.
+- Weights and reliabilities: Croon’s approach (e.g., `"unit"`,
+  `"bartlett"`, `"regression"`, `"PCA"`) now uses standardized loadings.
+  `"GENVAR"` and `"SSQCORR"` now optimize the criteria of Kettenring
+  (1971), and the signs of the weights of all Kettenring approaches are
+  determined.
+- Assessment: corrected GFI (ML and GLS), relative GoF, and
+  `calculateDf()` and `calculateCN()` for multi-group results.
+- Prediction: the `lm` benchmark now includes an intercept, and ordinal
+  indicators with empty categories are handled. `predict()` is now an S3
+  method, and `.object` is deprecated in favor of `object`.
+- `testMICOM()` was revised and stops for models with categorical
+  indicators.
+- `.sign_change_option = "individual"` and PCA weights for single
+  indicators now work, and several printing and progress-bar issues are
+  fixed.
 
-- Fix: `print.assess()` prints now RMS_theta_mi correctly.
-
-- Fix: `.sign_change_option = "individual"` in `csem()` and
-  `resamplecSEMResults()` failed as soon as a sign flipped (for
-  second-order models in every resample), and total and indirect effects
-  were flipped according to the weights.
-
-- Revision of `testMICOM()`. Results can differ from cSEM 0.7.1:
-
-  - Stop for models with categorical indicators (OrdPLS), for which
-    MICOM is not applicable.
-
-  - Fix: the Step 2 composite scores are now computed from the
-    standardized pooled indicators. Previously, the test statistic and
-    its p-value depended on the units of the indicators. Thanks to
-    bashar-al-aghao for reporting this issue.
-
-  - P-values are now computed with the correction of Phipson and Smyth
-    (2010), as in `testMGD()`, so they never equal 0. Step 3 p-values
-    are based on the equal-tailed permutation distribution, in line with
-    Henseler et al. (2016).
-
-  - New argument `.alpha` to set the significance level(s). For each
-    level, `testMICOM()` returns the quantile of the Step 2 permutation
-    distribution, the Step 3 percentile intervals, and the test
-    decisions.
-
-  - Fix: with three or more groups, results could be reported under the
-    wrong group pair.
-
-  - Additional warnings (more than two groups without p-value
-    adjustment, inadmissible pooled estimation in Step 3), and `.R`
-    larger than 10,000 is now possible.
-
-- Release of cSEM version 0.7.1.
-
-- Extend calculateHTMT() to allow for asymptotic inference for the HTMT.
-  Thanks to Jason Berger for his contribution.
-
-- Fix bug in calculating the moments used to estimate non-linear models.
-
-- Fix bug in testMICOM(). Thanks to manzi0 for this contribution!
-
-- Fix issue with setting a seed in non-interactive session. Thanks to
-  Kjell S. Slupphaug and Jason Berger for their contribution.
-
-- Fix bug in PLS-PM estimation of non-linear models involving
-  second-order constructs. Thanks to Kjell S. Slupphaug for this
-  contribution.
-
-- Fix smaller issue in the print function for `assess()`.
-
-- Replace helper function from the matrixcalc package. Thanks to
-  Kjell S. Slupphaug for this contribution.
-
-- Replace the polycor package by a more efficient implementation to
-  calculate polychoric/polyserial correlations. Thanks to Kjell S.
-  Slupphaug who contributed this implementation.
-
-- Adjust p-value calculation in testMGD in case of permutation-based
-  tests to prevent that p-values can be exactly 0. Thanks to Michael
-
-- Fix bug in BasicCIResample(). Thanks to Michael Truong.
-
-- Implementation of doModelSearch() to perform AGAS-PLS. Thanks to
-  Gloria Pietropolli.
-
-- Release of cSEM version 0.6.1
-
-- Release of cSEM Version 0.6.0
-
-- Implementation of a `plot()` function to visualize cSEM models. Thanks
-  to Nguyen.
-
-- Enhancement of the `predict()` function
+Thanks to M-Colley, stolucc and bashar-al-aghao for their contributions
+and reports. See
+[NEWS.md](https://github.com/FloSchuberth/cSEM/blob/master/NEWS.md) for
+details on all changes and earlier versions.
 
 ## Installation
 
@@ -583,7 +522,7 @@ assess(res)
     ##  Chi_square_df    = 3.954137
     ##  CFI              = 0.8598825
     ##  CN               = 75.14588
-    ##  GFI              = 0.7280612
+    ##  GFI              = 0.812637
     ##  IFI              = 0.8615598
     ##  NFI              = 0.8229918
     ##  NNFI             = 0.8240917
@@ -804,25 +743,25 @@ predict(res, .seed = 2026)
     ## 
     ## 
     ##   Name      MAE target  MAE benchmark  RMSE target RMSE benchmark   Q2_predict
-    ##   expe1         1.4532         1.5866       1.9004         2.0952       0.0631
-    ##   expe2         1.4217         1.5136       1.9432         2.0557       0.1961
-    ##   expe3         1.6329         1.7466       2.1318         2.2322       0.1152
-    ##   qual1         1.4806         1.5711       1.9320         2.0865       0.1172
-    ##   qual2         1.5966         1.5541       2.0563         2.0832       0.2128
-    ##   qual3         1.7353         1.7418       2.2299         2.2922       0.1113
-    ##   qual4         1.2348         1.2087       1.6014         1.6580       0.2319
-    ##   qual5         1.5132         1.5111       1.9493         1.9520       0.1926
-    ##   val1          1.4588         1.3788       1.8922         1.7834       0.2402
-    ##   val2          1.2273         1.2274       1.6524         1.7312       0.1746
-    ##   val3          1.4783         1.3913       1.9662         1.9427       0.1486
-    ##   sat1          1.2634         1.2420       1.6664         1.6366       0.3263
-    ##   sat2          1.2440         1.2118       1.6606         1.6434       0.2992
-    ##   sat3          1.3457         1.3049       1.6799         1.7319       0.2035
-    ##   sat4          1.3257         1.2728       1.6797         1.6537       0.2656
-    ##   loy1          1.7154         1.6938       2.2619         2.2644       0.2580
-    ##   loy2          1.4833         1.4944       1.9092         2.0058       0.1365
-    ##   loy3          1.7231         1.6983       2.3143         2.3074       0.2538
-    ##   loy4          1.7023         1.7175       2.1922         2.3625       0.0796
+    ##   expe1         1.4532         1.4590       1.9004         1.9010       0.0631
+    ##   expe2         1.4217         1.4297       1.9432         1.9497       0.1961
+    ##   expe3         1.6329         1.6363       2.1318         2.1406       0.1152
+    ##   qual1         1.4806         1.4925       1.9320         1.9655       0.1172
+    ##   qual2         1.5966         1.5783       2.0563         2.0517       0.2128
+    ##   qual3         1.7353         1.7315       2.2299         2.2411       0.1113
+    ##   qual4         1.2348         1.1802       1.6014         1.5670       0.2319
+    ##   qual5         1.5132         1.4832       1.9493         1.8764       0.1926
+    ##   val1          1.4588         1.3789       1.8922         1.7820       0.2402
+    ##   val2          1.2273         1.1849       1.6524         1.6031       0.1746
+    ##   val3          1.4783         1.3772       1.9662         1.8878       0.1486
+    ##   sat1          1.2634         1.2410       1.6664         1.6331       0.3263
+    ##   sat2          1.2440         1.2215       1.6606         1.6359       0.2992
+    ##   sat3          1.3457         1.2995       1.6799         1.6617       0.2035
+    ##   sat4          1.3257         1.2865       1.6797         1.6477       0.2656
+    ##   loy1          1.7154         1.7065       2.2619         2.2821       0.2580
+    ##   loy2          1.4833         1.4593       1.9092         1.9004       0.1365
+    ##   loy3          1.7231         1.7177       2.3143         2.3332       0.2538
+    ##   loy4          1.7023         1.7152       2.1922         2.2272       0.0796
     ## ________________________________________________________________________________
 
 #### Resampling and Inference
@@ -1033,13 +972,14 @@ infer(b1, .quantity = c("CI_standard_z", "CI_percentile")) # no print method yet
 Both bootstrap and jackknife resampling support platform-independent
 multiprocessing as well as setting random seeds via the [future
 framework](https://github.com/futureverse/future/). For multiprocessing
-simply set `.eval_plan = "multisession"` in which case the maximum
-number of available cores is used if not on Windows. On Windows as many
-separate R instances are opened in the background as there are cores
-available instead. Note that this naturally has some overhead so for a
-small number of resamples multiprocessing will not always be faster
-compared to sequential (single core) processing (the default). Seeds are
-set via the `.seed` argument.
+set `.eval_plan = "multisession"`, in which case the resamples are
+computed in separate R sessions running in the background. On Linux and
+macOS, `.eval_plan = "multicore"` (forked processes) is available as
+well; it is not supported on Windows and when running R from RStudio.
+Note that this naturally has some overhead. So for a small number of
+resamples multiprocessing will not always be faster compared to
+sequential (single core) processing (the default). Seeds are set via the
+`.seed` argument.
 
 ``` r
 b <- csem(

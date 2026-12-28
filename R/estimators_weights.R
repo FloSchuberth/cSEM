@@ -266,21 +266,32 @@ calculateWeightsKettenring <- function(
     # nameInd := List with indicator names per block (indicator_names_ls)
     # name    := Vector of composites names (construct_names)
     
-    fn <- switch (.approach_gcca,
+    # Composite correlation matrix implied by wtilde. A is the (K x J)
+    # block-diagonal matrix with the block-specific elements of wtilde in
+    # column j. Indicators are ordered by block (see parseModel()).
+    block_index <- cbind(seq_along(indicator_names),
+                         rep(seq_along(indicator_names_ls), lengths(indicator_names_ls)))
+    composite_cor <- function(wtilde, R, RDsqrt) {
+      A <- matrix(0, nrow = length(wtilde), ncol = length(indicator_names_ls))
+      A[block_index] <- wtilde
+      t(A) %*% RDsqrt %*% R %*% RDsqrt %*% A
+    }
+    
+    fn <- switch(.approach_gcca,
       "SUMCORR" = {
+        # Sum of all elements of the composite correlation matrix
         function(wtilde, R, RDsqrt, nameInd, nameLV) {
           -(t(wtilde) %*% RDsqrt %*% R %*% RDsqrt %*% t(t(wtilde)))
         }
       },
       "GENVAR"  = {
         function(wtilde, R, RDsqrt, nameInd, nameLV) {
-          det(-(t(wtilde) %*% RDsqrt %*% R %*% RDsqrt %*% t(t(wtilde))))
+          det(composite_cor(wtilde, R, RDsqrt))
         }
       },
       "SSQCORR" = {
         function(wtilde, R, RDsqrt, nameInd, nameLV) {
-          norm(-(t(wtilde) %*% RDsqrt %*% R %*% RDsqrt %*% t(t(wtilde))), 
-               type = "F")
+          -sum(composite_cor(wtilde, R, RDsqrt)^2)
         }
       }
     )
@@ -325,6 +336,19 @@ calculateWeightsKettenring <- function(
   dimnames(W) <- list(construct_names, indicator_names)
   W <- scaleWeights(.S, W)
 
+  ## Fix the signs
+  # MAXVAR, MINVAR, GENVAR, and SSQCORR do not depend on the sign of a block. 
+  # Choose the sign of each block such that the sum of its composite loadings 
+  # is positive. SUMCORR only allows to flip the signs of all blocks at once. 
+  # Choose the sign such that the sum of all composite loadings is positive.
+  loading_sums <- rowSums((W %*% .S) * .csem_model$measurement)
+  if(.approach_gcca == "SUMCORR") {
+    if(sum(loading_sums) < 0) W <- -W
+  } else {
+    W <- sweep(W, 1, ifelse(loading_sums < 0, -1, 1), "*")
+  }
+  
+  
   ## Prepare for output
   modes <- rep(.approach_gcca, length(construct_names))
   names(modes) <- construct_names

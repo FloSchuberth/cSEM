@@ -24,7 +24,7 @@
 #' predict the values in the columns of `.test_data`.
 #' 
 #' In \insertCite{Shmueli2016;textual}{cSEM} PLS-based predictions for indicator `i`
-#' are compared to the predictions based on a multiple regression of indicator `i`
+#' are compared to the predictions based on a multiple regression (with an intercept) of indicator `i`
 #' on all available exogenous indicators (`.benchmark = "lm"`) and 
 #' a simple mean-based prediction summarized in the Q2_predict metric.
 #' `predict()` is more general in that is allows users to compare the predictions
@@ -476,12 +476,22 @@ predict.cSEMResults <- function(
             Tmin <- -4
             Tmax <- 4
             
-            thresholds <- lapply(thresholds, function(x) c(Tmin, x, Tmax))
+            # Inner thresholds as estimated. A category without observations in
+            # the training data has a threshold equal to the previous one, or -Inf
+            # (first categories) or Inf (last categories). They are sorted and used
+            # to map predicted scores to categories.
+            thresholds_inner <- thresholds
             
-            if(any(apply(X_test[, cat_indicators,drop=FALSE], 2, max) >= lapply(thresholds, function(x) length(x)))){
+            # Bounds for the truncated normal distribution: Tmin and Tmax are added
+            # and infinite thresholds are replaced by them.
+            thresholds <- lapply(thresholds, function(x) pmin(pmax(c(Tmin, x, Tmax), Tmin), Tmax))
+            
+            n_categories <- vapply(thresholds_inner[cat_indicators], length, integer(1)) + 1L
+            
+            if(any(apply(X_test[, cat_indicators, drop = FALSE], 2, max) > n_categories)){
               stop2("The test dataset contains more categories than the train dataset.")
             }
-            
+
             Cov_ind <- Est$Estimates$Indicator_VCV
             X_hat <- matrix(0, nrow = nrow(X_test), ncol = length(endo_indicators),
                                      dimnames = list(rownames(X_test),endo_indicators))
@@ -500,7 +510,7 @@ predict.cSEMResults <- function(
               for(m in colnames(X_hat_endo_star)){
                 if(m %in% cat_indicators){
                   for(o in 1:length(X_hat_endo_star[,1])){
-                    X_hat[o,m] <- findInterval(X_hat_endo_star[o,m], thresholds[[m]])
+                    X_hat[o,m] <- findInterval(X_hat_endo_star[o,m], thresholds_inner[[m]]) + 1
                   }
                 }
               }
@@ -531,6 +541,11 @@ predict.cSEMResults <- function(
                 u <- u[-1]
                 names(l) <- exo_indicators
                 names(u) <- exo_indicators
+
+                # A category that does not occur in the training data has two equal
+                # bounds. Shift the upper one, as the truncation needs l < u.
+                empty <- u <= l
+                u[empty] <- l[empty] + 0.0001
                 
                 # Simulation of values of the truncated normal distribution for the categorical indicators
                 if(length(exo_indicators)==1){
@@ -563,13 +578,15 @@ predict.cSEMResults <- function(
                   X_hat[o,] <- apply(X_hat_endo_star,2,median)
                 }else if(.approach_score == "mode"){
                   for(z in colnames(X_hat_endo_star)){
-                    breaks <- thresholds[[z]]
-                    dupl <- which(duplicated(thresholds[[z]]))
-                    if (length(dupl) > 0) breaks <- thresholds[[z]][-dupl]
+                    # A category without observations in the training data has
+                    # two equal bounds and is not a bin, so the bins are mapped
+                    # back to the categories.
+                    breaks     <- unique(thresholds[[z]])
+                    categories <- which(diff(thresholds[[z]]) > 0)
                     if (min(X_hat_endo_star[, z]) < breaks[1]) breaks[1] <- min(X_hat_endo_star[, z])
                     if (max(X_hat_endo_star[, z]) > breaks[length(breaks)]) breaks[length(breaks)] <- max(X_hat_endo_star[, z])
                     
-                    X_hat[o,z] <- which.max(graphics::hist(X_hat_endo_star[, z], breaks = breaks, plot = FALSE)$density)
+                    X_hat[o,z] <- categories[which.max(graphics::hist(X_hat_endo_star[, z], breaks = breaks, plot = FALSE)$density)]
                   }
                 }
                 
@@ -578,7 +595,7 @@ predict.cSEMResults <- function(
                   # for continuous indicators, the mean/median values are saved
                   for(m in colnames(X_hat)){
                     if(m %in% cat_indicators){
-                      X_hat[o,m] <- findInterval(X_hat[o,m], thresholds[[m]])
+                      X_hat[o,m] <- findInterval(X_hat[o,m], thresholds_inner[[m]]) + 1
                     }
                   }
                 }
@@ -655,17 +672,16 @@ predict.cSEMResults <- function(
         } else if(.benchmark == "lm") {
           ## Compute naive predictions based on a linear model that explains each
           ## endogenous indicator by all exogenous indicators
-          beta_exo <- solve(t(X_train[, exo_indicators]) %*% 
-                              X_train[, exo_indicators]) %*% 
-            t(X_train[, exo_indicators]) %*% X_train[, endo_indicators, drop = FALSE]
+          beta_exo <- qr.solve(cbind(1, X_train[, exo_indicators, drop = FALSE]),
+                               X_train[, endo_indicators, drop = FALSE])
           if(!all(.object$Information$Type_of_indicator_correlation == 'Pearson')){
-          predictions_benchmark <- as.matrix(X_test[, exo_indicators]) %*% beta_exo
+          predictions_benchmark <- cbind(1, as.matrix(X_test[, exo_indicators, drop = FALSE])) %*% beta_exo
           predictions_benchmark[,colnames(predictions_benchmark) %in% cat_indicators] <- round(predictions_benchmark[,colnames(predictions_benchmark) %in% cat_indicators])
           
           residuals_benchmark   <- X_test[, endo_indicators] - predictions_benchmark
           residuals_benchmark[,colnames(residuals_benchmark) %in% cat_indicators] <- round(residuals_benchmark[,colnames(residuals_benchmark) %in% cat_indicators])
           }else{
-            predictions_benchmark <- as.matrix(X_test[, exo_indicators]) %*% beta_exo
+            predictions_benchmark <- cbind(1, as.matrix(X_test[, exo_indicators, drop = FALSE])) %*% beta_exo
             residuals_benchmark   <- X_test[, endo_indicators, drop = FALSE] - predictions_benchmark 
           }
         } else if(.benchmark == "NA"){

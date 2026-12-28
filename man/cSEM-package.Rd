@@ -44,6 +44,7 @@ Other contributors:
   \item Kjell S. Slupphaug (\href{https://orcid.org/0009-0005-8324-2834}{ORCID}) [contributor]
   \item Jason J. Berger (\href{https://orcid.org/0009-0002-5207-9032}{ORCID}) [contributor]
   \item Michael S. Truong \email{emstruonger@gmail.com} (\href{https://orcid.org/0009-0006-4521-6528}{ORCID}) [contributor]
+  \item Mark Colley (\href{https://orcid.org/0000-0001-5207-5029}{ORCID}) [contributor]
 }
 
 }

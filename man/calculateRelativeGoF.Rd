@@ -15,10 +15,40 @@ calculateRelativeGoF(
 A single numeric value.
 }
 \description{
-Calculate the Relative Goodness of Fit (GoF) proposed by \insertCite{Vinzi2010a;textual}{cSEM}.
-Note that, contrary to what the name suggests, the Relative GoF is \strong{not} a
+Calculate the relative Goodness of Fit (GoF) proposed by
+\insertCite{Tenenhaus2004;textual}{cSEM}, see also
+\insertCite{Vinzi2010a;textual}{cSEM}.
+Note that, contrary to what the name suggests, the relative GoF is \strong{not} a
 measure of model fit in the sense of SEM. See e.g. \insertCite{Henseler2012a;textual}{cSEM}
 for a discussion.
+}
+\details{
+The relative GoF is computed as
+\deqn{GoF_{rel} = \sqrt{T_1 \times T_2}}
+with
+\deqn{T_1 = \frac{1}{Q}\sum_{q=1}^{Q}\frac{\sum_{p=1}^{P_q}\lambda_{pq}^2}{\gamma_q}}
+\deqn{T_2 = \frac{1}{J}\sum_{j=1}^{J}\frac{R^2_j}{\rho^2_j}}
+where \eqn{Q} is the number of constructs with more than one indicator,
+\eqn{P_q} the number of indicators of construct \eqn{q}, \eqn{\lambda_{pq}}
+the loading of the \eqn{p}th indicator of construct \eqn{q}, \eqn{\gamma_q}
+the largest eigenvalue of the indicator correlation matrix of construct \eqn{q},
+\eqn{J} the number of endogenous constructs, \eqn{R^2_j} the R squared of the
+\eqn{j}th endogenous construct, and \eqn{\rho_j} the first canonical correlation
+between the indicators of the \eqn{j}th endogenous construct and the indicators
+of all constructs explaining it. Constructs with a single indicator are
+excluded from \eqn{T_1}.
+
+\eqn{T_1} follows Eq. (3) in \insertCite{Tenenhaus2004;textual}{cSEM}.
+Eq. (2.22) in \insertCite{Vinzi2010a;textual}{cSEM} divides by the total
+number of indicators instead of the number of constructs. As printed, this
+bounds the relative GoF by \eqn{1/\sqrt{2}}, which contradicts the upper
+bound of 1 stated there.
+
+The relative GoF is defined for PLS without correction for attenuation.
+If constructs modeled as common factors are disattenuated (e.g., PLSc, the
+default for such constructs), \eqn{R^2_j} can exceed \eqn{\rho^2_j} and the
+relative GoF can exceed 1. A warning is given in this case. Use
+\code{.disattenuate = FALSE} in \code{\link[=csem]{csem()}} to obtain the index as originally defined.
 }
 \references{
 \insertAllCited{}
