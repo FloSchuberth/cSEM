@@ -1,4 +1,12 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `resamplecSEMResults()`: with `.resample_method = "jackknife"`, the
+  reported number of runs was `.R` instead of the number of observations. The
+  same applied to `.resample_method2 = "jackknife"`, for which the number of
+  runs per resample is now the number of observations, or the number of
+  observations minus one if the first-stage resamples are also jackknife
+  resamples. Estimates, standard errors, and confidence intervals are not
+  affected. Thanks to M-Colley for this contribution (#675).
+
 - Fix bug in the Croon approach (`.approach_weights` other than PLS-PM and
   GSCA, with `.disattenuate = TRUE`): the loadings taken from lavaan were not
   standardized and were too small by the factor sqrt((n - 1) / n). As a
@@ -49,10 +57,6 @@
   states that the HTMT and HTMT2 could not be computed instead. In this case,
   `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
   Thanks to M-Colley for this contribution (#674).
-
-- Fix bug in `resamplecSEMResults()`: with `.resample_method = "jackknife"`, the
-  reported number of runs was `.R`. It is now the number of observations
-  (#675).
 
 - Fix bug in `predict()` with ordinal indicators if a category does not occur
   in the training data, e.g., in a cross-validation fold. The thresholds were
