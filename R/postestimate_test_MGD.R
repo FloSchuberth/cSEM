@@ -172,6 +172,8 @@
 #'   For "*ignore*" all results are returned even if all or some of the replications
 #'   yielded inadmissible results (i.e. number of results returned is equal to `.R`). 
 #'   For "*replace*" resampling continues until there are exactly `.R` admissible solutions. 
+#'   `testMGD()` stops if more than `10 * .R_permutation` permutation runs 
+#'   are inadmissible.
 #'   Defaults to "*replace*" to accommodate all approaches.
 #'   
 #' @return If `.output_type = "complete"` a list of class `cSEMTestMGD`. Technically, `cSEMTestMGD` is a 
@@ -623,8 +625,7 @@ testMGD <- function(
     repeat{
       # Counter
       counter <- counter + 1
-      progress_bar_csem(message = sprintf("Permutation run = %g", counter))
-      
+
       # Permutate data
       X_temp <- cbind(X_all, id = sample(id))
       
@@ -684,24 +685,27 @@ testMGD <- function(
         ref_dist[[counter]] <- NA
         
       } else {# status is not ok and .handle_inadmissibles == "replace"
-        # Reset counter and raise number of inadmissibles by 1
+        # Reset counter and raise number of inadmissibles by 1. The run is
+        # repeated, so the progress bar is not advanced.
         counter <- counter - 1
         n_inadmissibles <- n_inadmissibles + 1
+        
+        if(n_inadmissibles > 10 * .R_permutation) {
+          stop2("The following error occured in the `testMGD()` function:\n",
+                "More than ", 10 * .R_permutation, " inadmissible permutation runs.",
+                " Consider `.handle_inadmissibles = 'ignore'`.")
+        }
+        
+        next
       }
       
-      # Update progres bar
-      # if(.verbose){
-      #   setTxtProgressBar(pb, counter)
-      # }
+      progress_bar_csem(message = sprintf("Permutation run = %g", counter))
       
       # Break repeat loop if .R results have been created.
       if(length(ref_dist) == .R_permutation) {
         break
-      } else if(counter + n_inadmissibles == 10000) { 
-        # Stop if 10000 runs did not result in insufficient admissible results
-        stop("Not enough admissible result.", call. = FALSE)
       }
-    } # END repeat 
+    } # END repeat
   }) # END with_progress
 
   

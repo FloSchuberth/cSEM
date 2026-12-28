@@ -1,4 +1,11 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix: `testMGD()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated permutation runs, which caused warnings from 
+  progressr. In addition, `.R_permutation` larger than 10,000 always failed 
+  with "Not enough admissible result". `testMGD()` now stops only if more 
+  than `10 * .R_permutation` permutation runs are inadmissible. Results are 
+  not affected otherwise.
+
 - Fix: `testOMF()` with `.handle_inadmissibles = "replace"` advanced the 
   progress bar for repeated runs, which caused warnings from progressr. 
   Inadmissible runs no longer advance it. In addition, `testOMF()` now stops 
