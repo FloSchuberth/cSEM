@@ -1096,13 +1096,14 @@ infer(b1, .quantity = c("CI_standard_z", "CI_percentile")) # no print method yet
 Both bootstrap and jackknife resampling support platform-independent
 multiprocessing as well as setting random seeds via the [future
 framework](https://github.com/futureverse/future/). For multiprocessing
-simply set `.eval_plan = "multisession"` in which case the maximum
-number of available cores is used if not on Windows. On Windows as many
-separate R instances are opened in the background as there are cores
-available instead. Note that this naturally has some overhead so for a
-small number of resamples multiprocessing will not always be faster
-compared to sequential (single core) processing (the default). Seeds are
-set via the `.seed` argument.
+set `.eval_plan = "multisession"`, in which case the resamples are
+computed in separate R sessions running in the background. On Linux and
+macOS, `.eval_plan = "multicore"` (forked processes) is available as
+well; it is not supported on Windows and when running R from RStudio.
+Note that this naturally has some overhead. So for a small number of
+resamples multiprocessing will not always be faster compared to
+sequential (single core) processing (the default). Seeds are set via the
+`.seed` argument.
 
 ``` r
 b <- csem(

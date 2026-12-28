@@ -1,4 +1,10 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix: `testOMF()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated runs, which caused warnings from progressr. 
+  Inadmissible runs no longer advance it. In addition, `testOMF()` now stops 
+  if more than `10 * .R` runs are inadmissible instead of running 
+  indefinitely. Results are not affected.
+
 - Fix bug in `infer()` with `.quantity = "CI_bca"`: the acceleration of the 
   BCa interval was computed from the bootstrap estimates instead of jackknife 
   estimates (Efron 1987; DiCiccio and Efron 1996), since the jackknife results 
