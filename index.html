@@ -68,6 +68,7 @@
 </h2>
 <p>The development version (cSEM 0.7.1.9000) fixes several bugs. Some of the fixes change results compared with cSEM 0.7.1:</p>
 <ul>
+<li>Second-order constructs: with <code>.approach_2ndorder = "mixed"</code>, the first stage now regresses each first-order construct only on its own second-order common factor, not on all of them.</li>
 <li>Inference: BCa intervals now compute the acceleration from jackknife estimates.</li>
 <li>Weights and reliabilities: Croon’s approach (e.g., <code>"unit"</code>, <code>"bartlett"</code>, <code>"regression"</code>, <code>"PCA"</code>) now uses standardized loadings. <code>"GENVAR"</code> and <code>"SSQCORR"</code> now optimize the criteria of Kettenring (1971), and the signs of the weights of all Kettenring approaches are determined.</li>
 <li>Assessment: corrected GFI (ML and GLS), relative GoF, <code><a href="reference/calculateDf.html">calculateDf()</a></code> for second-order models with correlated measurement errors, and <code><a href="reference/calculateDf.html">calculateDf()</a></code> and <code><a href="reference/fit_measures.html">calculateCN()</a></code> for multi-group results.</li>

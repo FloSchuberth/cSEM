@@ -477,8 +477,16 @@ Currently, two approaches are explicitly implemented:
   the other hand, if no common factors are involved the two-stage
   approach is applied as proposed by Schuberth et al. (2020) .
 
-- `"mixed"`. The mixed repeated indicators/two-stage approach as
-  proposed by Ringle et al. (2012) .
+- `"mixed"`. The mixed repeated indicators/two-stage approach, also
+  known as the embedded two-stage approach (Sarstedt et al. 2019) , as
+  proposed by Wilson (2010) and Ringle et al. (2012) . In the first
+  stage, construct scores are obtained by the repeated indicators
+  approach using the structural model as specified. In the second stage,
+  these scores are used as indicators of the second-order constructs.
+  For second-order composites of composites, Schuberth et al. (2020)
+  show that this approach is not Fisher consistent. If a second-order
+  composite is built by common factors, the third-stage correction of
+  Van Riel et al. (2017) is applied as for `"2stage"`.
 
 The repeated indicators approach as proposed by Joereskog and Wold
 (1982) and the extension proposed by Becker et al. (2012) are not
@@ -672,6 +680,12 @@ Ringle CM, Sarstedt M, Straub D (2012). “A Critical Look at the Use of
 PLS-SEM in MIS Quarterly.” *MIS Quarterly*, **36**(1), iii–xiv.
 [doi:10.2307/41410402](https://doi.org/10.2307/41410402) .  
   
+Sarstedt M, Hair JF, Cheah J, Becker J, Ringle CM (2019). “How to
+specify, estimate, and validate higher-order constructs in PLS-SEM.”
+*Australasian Marketing Journal*, **27**(3), 197–211.
+[doi:10.1016/j.ausmj.2019.05.003](https://doi.org/10.1016/j.ausmj.2019.05.003)
+.  
+  
 Schuberth F, Rademaker ME, Henseler J (2020). “Estimating and assessing
 second-order constructs using PLS-PM: the case of composites of
 composites.” *Industrial Management & Data Systems*, **120**(12),
@@ -690,7 +704,12 @@ hierarchical constructs using Partial Least Squares: The case of second
 order composites of factors.” *Industrial Management & Data Systems*,
 **117**(3), 459–477.
 [doi:10.1108/IMDS-07-2016-0286](https://doi.org/10.1108/IMDS-07-2016-0286)
-.
+.  
+  
+Wilson B (2010). “Using PLS to investigate interaction effects between
+higher order branding constructs.” In Esposito Vinzi V, Chin WW,
+Henseler J, Wang H (eds.), *Handbook of Partial Least Squares: Concepts,
+Methods and Applications*, 621–652. Springer, Berlin.
 
 ## See also
 
