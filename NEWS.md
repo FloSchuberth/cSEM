@@ -1,4 +1,11 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `csem()` with `.approach_2ndorder = "mixed"`: if the model
+  contained a second-order common factor and at least one other second-order
+  construct, every first-order construct of the model was regressed on the
+  second-order common factor in the first stage, not only its own first-order
+  constructs. Estimates changed without a warning. Thanks to M-Colley for
+  this contribution (#655).
+
 - Fix bug in `calculateDf()`: for second-order models, each measurement error
   correlation was subtracted once per common factor instead of once. The degrees
   of freedom were therefore too small for second-order models with correlated
