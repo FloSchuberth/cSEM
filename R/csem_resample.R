@@ -1099,7 +1099,9 @@ resamplecSEMResultsCore <- function(
         # applying the same correction as in the first run
         if(.resample_method2 != "none") {
           
-          Est_resamples2 <- resamplecSEMResults(
+          # The inner call opens its own progress bar. Its signals would reach
+          # the progress bar of the outer call, so they are muffled.
+          Est_resamples2 <- progressr::without_progress(resamplecSEMResults(
             .object               = Est_temp,
             .R                    = .R2,
             .handle_inadmissibles = .handle_inadmissibles2,
@@ -1110,7 +1112,7 @@ resamplecSEMResultsCore <- function(
             .force                = FALSE,
             .sign_change_option   = "none",
             ...
-          )
+          ))
           x1 <- list("Estimates1" = x1, "Estimates2" = Est_resamples2)
         }
       } else if(status_code != 0 & .handle_inadmissibles != "ignore") {

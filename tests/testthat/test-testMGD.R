@@ -197,8 +197,13 @@ test_that("testMGD() reports the bootstrap seed if only CI_para is used", {
 })
 
 test_that("testMGD() stops for jackknife resamples", {
+  model_comp <- "
+  eta2 ~ eta1
+  eta1 <~ y11 + y12 + y13
+  eta2 <~ y21 + y22 + y23
+  "
   res <- csem(list(threecommonfactors[1:30, ], threecommonfactors[31:60, ]),
-              model_linear, .resample_method = "jackknife")
+              model_comp, .resample_method = "jackknife")
   expect_error(testMGD(res, .approach_mgd = "Sarstedt", .verbose = FALSE),
                "bootstrap resamples")
 })
