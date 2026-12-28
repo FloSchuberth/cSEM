@@ -2,6 +2,23 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in
+  [`calculateDf()`](https://floschuberth.github.io/cSEM/reference/calculateDf.md):
+  for second-order models, each measurement error correlation was
+  subtracted once per common factor instead of once. The degrees of
+  freedom were therefore too small for second-order models with
+  correlated measurement errors. Fit measures based on the degrees of
+  freedom, i.e.,
+  [`calculateChiSquareDf()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md),
+  [`calculateCFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md),
+  [`calculateIFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md),
+  [`calculateNNFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  and
+  [`calculateRMSEA()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md),
+  change accordingly for these models. Thanks to M-Colley for this
+  contribution
+  ([\#647](https://github.com/FloSchuberth/cSEM/issues/647)).
+
 - Fix warnings from progressr with `.resample_method2 != "none"` in
   [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md):
   the progress bar of each inner resampling run interfered with the
