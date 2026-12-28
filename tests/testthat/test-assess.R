@@ -155,6 +155,24 @@ test_that("calculateDf() counts each error correlation once in 2nd-order models"
   expect_equal(calculateDf(csem(satisfaction, model)), 82)
 })
 
+test_that("calculateDf() counts 2nd-stage error correlations per block", {
+  model <- "
+  c1 =~ imag1 + imag2 + imag3
+  c2 =~ expe1 + expe2 + expe3
+  c3 =~ qual1 + qual2 + qual3
+  c5 =~ val1 + val2 + val3
+  c6 =~ sat1 + sat2 + sat3
+  c7 =~ loy1 + loy2 + loy3
+  c4 =~ c1 + c2 + c3
+  c8 =~ c5 + c6 + c7
+  c8 ~ c4
+  "
+  # 153 correlations, 18 + 6 loadings, 1 path; lavaan::sem() gives 128 and 127
+  expect_equal(calculateDf(csem(satisfaction, model)), 128)
+  model <- paste(model, "c1 ~~ c2")
+  expect_equal(calculateDf(csem(satisfaction, model)), 127)
+})
+
 ## Calculatef2
 test_that("Test that calculatef2() returns the correct output:", {
   expect_true(inherits(calculatef2(res_single_linear), "matrix"))
