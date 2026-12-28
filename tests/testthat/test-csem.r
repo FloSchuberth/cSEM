@@ -419,7 +419,7 @@ test_that("Croon's approach with Bartlett weights uses standardized loadings", {
                           satisfaction, std.lv = TRUE)
     std    <- lavaan::lavInspect(f, "std.all")
     lambda <- c(std$lambda)
-    theta  <- diag(std$theta)
+    theta  <- unname(diag(std$theta))
     R      <- cor(satisfaction[, ind])
     
     # Bartlett weights of a single factor are proportional to Theta^-1 lambda,
