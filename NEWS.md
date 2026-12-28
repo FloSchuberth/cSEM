@@ -1,4 +1,63 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix: `testMGD()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated permutation runs, which caused warnings from 
+  progressr. In addition, `.R_permutation` larger than 10,000 always failed 
+  with "Not enough admissible result". `testMGD()` now stops only if more 
+  than `10 * .R_permutation` permutation runs are inadmissible. Results are 
+  not affected otherwise.
+
+- Fix: `testOMF()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated runs, which caused warnings from progressr. 
+  Inadmissible runs no longer advance it. In addition, `testOMF()` now stops 
+  if more than `10 * .R` runs are inadmissible instead of running 
+  indefinitely. Results are not affected.
+
+- Fix bug in `infer()` with `.quantity = "CI_bca"`: the acceleration of the 
+  BCa interval was computed from the bootstrap estimates instead of jackknife 
+  estimates (Efron 1987; DiCiccio and Efron 1996), since the jackknife results 
+  were appended after the existing bootstrap results and never used. As a 
+  consequence, the acceleration shrank with the number of bootstrap runs and 
+  the BCa interval was close to the BC interval for large `.R`. The jackknife 
+  now computes the same quantities as the original resampling, including 
+  `.user_funs` and the arguments passed to them via `...`, and uses the same 
+  `.handle_inadmissibles` and `.sign_change_option`. For this purpose, 
+  `resamplecSEMResults()` stores `.user_funs` and their arguments in 
+  `$Information_resample`. In addition, the BCa interval no longer returns 
+  `NaN` for quantities that are constant across resamples, e.g., the HTMT 
+  matrix returned by `calculateHTMT(.inference = "bootstrap", .ci = "CI_bca")`. 
+  Non-finite jackknife estimates (e.g., an HTMT2 that cannot be computed) are 
+  ignored with a warning. BCa intervals therefore differ from earlier versions. 
+  Thanks to M-Colley for this contribution (#652).
+
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA` for the 
+  bootstrap seed, the number of bootstrap runs and the number of admissible 
+  results, and `print()` showed `NA` as well. The test decisions were not 
+  affected. The help page now names the approach `"CI_para"` instead of 
+  `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
+  contribution (#672).
+  
+  - Fix bug in `print()` for the output of `assess()`: it stopped with an error
+  for models with fewer than two constructs modeled as common factors. It now
+  states that the HTMT and HTMT2 could not be computed instead. In this case,
+  `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
+  Thanks to M-Colley for this contribution (#674).
+
+- Fix bug in `predict()` with ordinal indicators if a category does not occur
+  in the training data, e.g., in a cross-validation fold. The thresholds were
+  taken from the last correlation computed for an indicator. Polyserial
+  correlations gave two equal thresholds or a threshold of `-Inf`, so
+  `predict()` failed with `inequality a < b not fulfilled`. Polychoric
+  correlations dropped the empty category, so test observations were assigned
+  to the interval of the next category, or `predict()` stopped with "The test
+  dataset contains more categories than the train dataset". The thresholds are
+  now computed once per indicator from its category frequencies and keep empty
+  categories, including the last one. In addition, `predict()` no longer
+  predicts category 0 or K + 1 for scores outside [-4, 4], and
+  `.approach_score_target = "mode"` and `.approach_score_benchmark = "mode"`
+  now return the correct category if a category is empty. Estimates are not
+  affected. `$Information$Threshold_parameter_estimates` and predictions
+  differ from earlier versions only if a category is empty or a score is
+  outside [-4, 4]. Thanks to M-Colley for this contribution (#506, #654).
 
 - Fix bug in `calculateRelativeGoF()`: the outer model term averaged
   `loading^2 / eigenvalue` over all indicators instead of averaging the sum
@@ -11,7 +70,6 @@
   disattenuated, since the index can then exceed 1. Results therefore differ
   from earlier versions. Thanks to M-Colley for this
   contribution (#649).
-
 
 - Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
   `.null_model` and `.alpha` were not passed on to the groups, so both
@@ -59,6 +117,10 @@
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
 
+- Fix bug in `testMGD()`: the bootstrap seed, the number of runs and the number
+  of admissible results were `NA` if `.approach_mgd = "CI_para"` was used alone
+  (#672).
+
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked
   `stats::predict()`, so `predict()` failed for other model classes such as `lm`.
@@ -81,7 +143,7 @@
   indicator obtain a weight of 1. Weights of constructs with more than one 
   indicator are unchanged. Thanks to stolucc for reporting this issue (#642).
 
--Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+- Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 
