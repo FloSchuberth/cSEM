@@ -407,7 +407,7 @@ resampleData <- function(
 #' \insertCite{Hesterberg2015;textual}{cSEM}, p.380, 
 #' \insertCite{Davison1997;textual}{cSEM}, and
 #' \insertCite{Efron2016;textual}{cSEM} for recommendations.
-#' For jackknife `.R` are `.R2` are ignored. 
+#' For jackknife `.R` and `.R2` are ignored. 
 #' 
 #' Resampling may produce inadmissible results (as checked by [verify()]).
 #' By default these results are dropped however users may choose to `"ignore"`
@@ -459,16 +459,24 @@ resampleData <- function(
 #' @return The core structure is the same structure as that of `.object` with
 #' the following elements added:
 #' \itemize{
-#' \item{ `$Estimates_resamples`: A list containing the `.R` resamples and
-#' the original estimates for each of the resampled quantities (Path_estimates, 
-#' Loading_estimates, Weight_estimates, user defined functions). 
-#' Each list element is a list containing elements 
-#' `$Resamples` and `$Original`. `$Resamples` is a `(.R x K)` matrix with each
-#' row representing one resample for each of the `K` parameters/statistics.
-#' `$Original` contains the original estimates (vectorized by column if the output of 
-#' the user provided function is a matrix.}
-#' \item {`$Information_resamples`: A list containing additional information.}
+#' \item `$Estimates$Estimates_resample`: A list with elements `$Estimates1`
+#'   and `$Estimates2`. `$Estimates1` contains the resamples and the original
+#'   estimates for each of the resampled quantities (Path_estimates,
+#'   Loading_estimates, Weight_estimates, user defined functions).
+#'   Each of its elements is a list containing `$Resampled` and `$Original`.
+#'   `$Resampled` is an `(M x K)` matrix with each row representing one
+#'   resample for each of the `K` parameters/statistics. `M` is the number of
+#'   admissible resamples, which is at most `.R` for bootstrap and `N` for
+#'   jackknife. `$Original` contains the original estimates (vectorized by
+#'   column if the output of the user provided function is a matrix).
+#'   `$Estimates2` contains the resamples of each resample if
+#'   `.resample_method2` is not `"none"`, and `NA` otherwise.
+#' \item `$Information$Information_resample`: A list containing additional
+#'   information.
 #' }
+#' For second-order models, both elements are stored in
+#' `$Second_stage$Information$Resamples` as `$Estimates` and
+#' `$Information_resample`.
 #' Use `str(<.object>, list.len = 3)` on the resulting object for an overview.
 #' 
 #' @references
