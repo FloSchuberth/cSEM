@@ -42,7 +42,8 @@ the fixes change results compared with cSEM 0.7.1:
   `"GENVAR"` and `"SSQCORR"` now optimize the criteria of Kettenring
   (1971), and the signs of the weights of all Kettenring approaches are
   determined.
-- Assessment: corrected GFI (ML and GLS), relative GoF, and
+- Assessment: corrected GFI (ML and GLS), relative GoF, `calculateDf()`
+  for second-order models with correlated measurement errors, and
   `calculateDf()` and `calculateCN()` for multi-group results.
 - Prediction: the `lm` benchmark now includes an intercept, and ordinal
   indicators with empty categories are handled. `predict()` is now an S3
