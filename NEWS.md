@@ -1,5 +1,128 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `calculateDf()`: for second-order models, each measurement error
+  correlation was subtracted once per common factor instead of once. The degrees
+  of freedom were therefore too small for second-order models with correlated
+  measurement errors. Fit measures based on the degrees of freedom, i.e.,
+  `calculateChiSquareDf()`, `calculateCFI()`, `calculateIFI()`, `calculateNNFI()`
+  and `calculateRMSEA()`, change accordingly for these models. Thanks to
+  M-Colley for this contribution (#647).
 
+- Fix warnings from progressr with `.resample_method2 != "none"` in
+  `resamplecSEMResults()`: the progress bar of each inner resampling run
+  interfered with the progress bar of the outer run. Progress updates of
+  the inner runs are now muffled.
+
+- Fix bug in `testMGD()`: an object resampled with
+  `.resample_method = "jackknife"` was passed to the approaches by Sarstedt
+  et al. (2011), Keil et al. (2000), Nitzl (2010), Henseler (2007), CI_para,
+  and CI_overlap, which assume bootstrap resamples. `testMGD()` now stops in
+  this case.
+
+- Fix bug in `resamplecSEMResults()`: with `.resample_method = "jackknife"`, the
+  reported number of runs was `.R` instead of the number of observations. The
+  same applied to `.resample_method2 = "jackknife"`, for which the number of
+  runs per resample is now the number of observations, or the number of
+  observations minus one if the first-stage resamples are also jackknife
+  resamples. Estimates, standard errors, and confidence intervals are not
+  affected. Thanks to M-Colley for this contribution (#675).
+
+- Fix bug in the Croon approach (`.approach_weights` other than PLS-PM and
+  GSCA, with `.disattenuate = TRUE`): the loadings taken from lavaan were not
+  standardized and were too small by the factor sqrt((n - 1) / n). As a
+  consequence, reliabilities were too small by the factor (n - 1) / n (e.g.,
+  the reliability of a single-indicator construct was below 1), and
+  disattenuated construct correlations and path coefficients were slightly too
+  large. Weights are unaffected. Thanks to M-Colley for this contribution (#664).
+
+- Fix: `testMGD()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated permutation runs, which caused warnings from 
+  progressr. In addition, `.R_permutation` larger than 10,000 always failed 
+  with "Not enough admissible result". `testMGD()` now stops only if more 
+  than `10 * .R_permutation` permutation runs are inadmissible. Results are 
+  not affected otherwise.
+
+- Fix: `testOMF()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated runs, which caused warnings from progressr. 
+  Inadmissible runs no longer advance it. In addition, `testOMF()` now stops 
+  if more than `10 * .R` runs are inadmissible instead of running 
+  indefinitely. Results are not affected.
+
+- Fix bug in `infer()` with `.quantity = "CI_bca"`: the acceleration of the 
+  BCa interval was computed from the bootstrap estimates instead of jackknife 
+  estimates (Efron 1987; DiCiccio and Efron 1996), since the jackknife results 
+  were appended after the existing bootstrap results and never used. As a 
+  consequence, the acceleration shrank with the number of bootstrap runs and 
+  the BCa interval was close to the BC interval for large `.R`. The jackknife 
+  now computes the same quantities as the original resampling, including 
+  `.user_funs` and the arguments passed to them via `...`, and uses the same 
+  `.handle_inadmissibles` and `.sign_change_option`. For this purpose, 
+  `resamplecSEMResults()` stores `.user_funs` and their arguments in 
+  `$Information_resample`. In addition, the BCa interval no longer returns 
+  `NaN` for quantities that are constant across resamples, e.g., the HTMT 
+  matrix returned by `calculateHTMT(.inference = "bootstrap", .ci = "CI_bca")`. 
+  Non-finite jackknife estimates (e.g., an HTMT2 that cannot be computed) are 
+  ignored with a warning. BCa intervals therefore differ from earlier versions. 
+  Thanks to M-Colley for this contribution (#652).
+
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA` for the 
+  bootstrap seed, the number of bootstrap runs and the number of admissible 
+  results, and `print()` showed `NA` as well. The test decisions were not 
+  affected. The help page now names the approach `"CI_para"` instead of 
+  `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
+  contribution (#672).
+  
+- Fix bug in `print()` for the output of `assess()`: it stopped with an error
+  for models with fewer than two constructs modeled as common factors. It now
+  states that the HTMT and HTMT2 could not be computed instead. In this case,
+  `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
+  Thanks to M-Colley for this contribution (#674).
+
+- Fix bug in `predict()` with ordinal indicators if a category does not occur
+  in the training data, e.g., in a cross-validation fold. The thresholds were
+  taken from the last correlation computed for an indicator. Polyserial
+  correlations gave two equal thresholds or a threshold of `-Inf`, so
+  `predict()` failed with `inequality a < b not fulfilled`. Polychoric
+  correlations dropped the empty category, so test observations were assigned
+  to the interval of the next category, or `predict()` stopped with "The test
+  dataset contains more categories than the train dataset". The thresholds are
+  now computed once per indicator from its category frequencies and keep empty
+  categories, including the last one. In addition, `predict()` no longer
+  predicts category 0 or K + 1 for scores outside [-4, 4], and
+  `.approach_score_target = "mode"` and `.approach_score_benchmark = "mode"`
+  now return the correct category if a category is empty. Estimates are not
+  affected. `$Information$Threshold_parameter_estimates` and predictions
+  differ from earlier versions only if a category is empty or a score is
+  outside [-4, 4]. Thanks to M-Colley for this contribution (#506, #654).
+
+- Fix bug in `calculateRelativeGoF()`: the outer model term averaged
+  `loading^2 / eigenvalue` over all indicators instead of averaging the sum
+  of squared loadings divided by the largest eigenvalue over constructs
+  (Tenenhaus et al. 2004, Eq. 3). Values were too small by the factor
+  sqrt(Q/P), with Q the number of constructs with more than one indicator and
+  P their number of indicators. The function now also returns a real instead
+  of a complex number and reproduces the relative GoF of Henseler and
+  Sarstedt (2013). It warns if constructs modeled as common factors are
+  disattenuated, since the index can then exceed 1. Results therefore differ
+  from earlier versions. Thanks to M-Colley for this
+  contribution (#649).
+
+- Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
+  `.null_model` and `.alpha` were not passed on to the groups, so both
+  functions returned the values for the default arguments without a warning.
+  Results of direct calls with non-default arguments therefore differ from
+  earlier versions. `assess()` is not affected. Thanks to M-Colley for this
+  contribution (#648).
+
+- Fix bug in `calculateGFI()` for `.type_gfi = "ML"` (the default) and `"GLS"`:
+  the traces in the GFI were computed as `trace(t(A) %*% A)` instead of 
+  `trace(A %*% A)`. Since `A` is not symmetric, the two differ. The GFI is now 
+  computed as in Mulaik et al. (1989) for ML and Tanaka and Huba (1985) for GLS. 
+  This also affects the GFI reported by `assess()` and `testOMF()` with 
+  `.fit_measures = TRUE`. GFI values for `"ML"` and `"GLS"` therefore differ from 
+  earlier versions. For example, the GFI of the model in the README changes from 
+  0.728 to 0.813. `.type_gfi = "ULS"` is not affected. Thanks to M-Colley for 
+  this contribution (#646).
+  
 - Fix bug in `predict()`: the `lm` benchmark regressed the endogenous indicators
   on the exogenous indicators without an intercept. For data that are not
   centered, benchmark predictions, residuals, RMSE and MAE were wrong, which
@@ -47,7 +170,7 @@
   indicator obtain a weight of 1. Weights of constructs with more than one 
   indicator are unchanged. Thanks to stolucc for reporting this issue (#642).
 
--Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+- Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 
