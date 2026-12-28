@@ -3,9 +3,7 @@
   contained a second-order common factor and at least one other second-order
   construct, every first-order construct of the model was regressed on the
   second-order common factor in the first stage, not only its own first-order
-  constructs. Estimates changed without a warning, and models where a
-  second-order common factor is explained by a second-order composite stopped
-  with an error when reordering the structural model. Thanks to M-Colley for
+  constructs. Estimates changed without a warning. Thanks to M-Colley for
   this contribution (#655).
 
 - Fix bug in `calculateDf()`: for second-order models, each measurement error

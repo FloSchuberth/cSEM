@@ -154,7 +154,7 @@
 #'  proposed by \insertCite{VanRiel2017;textual}{cSEM} is applied in case of a second-order construct specified as a 
 #'  composite of common factors. On the other hand, if no common factors are involved the two-stage approach 
 #'  is applied as proposed by \insertCite{Schuberth2020;textual}{cSEM}.}
-#' #' \item{`"mixed"`. The mixed repeated indicators/two-stage approach, also known
+#' \item{`"mixed"`. The mixed repeated indicators/two-stage approach, also known
 #'  as the embedded two-stage approach \insertCite{Sarstedt2019}{cSEM}, as proposed
 #'  by \insertCite{Wilson2010;textual}{cSEM} and \insertCite{Ringle2012;textual}{cSEM}.
 #'  In the first stage, construct scores are obtained by the repeated indicators
