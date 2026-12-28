@@ -154,16 +154,24 @@ be used to handle flipping signs when resampling? One of "<em>none</em>","<em>in
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The core structure is the same structure as that of <code>.object</code> with
-the following elements added:</p><ul><li><p><code>$Estimates_resamples</code>: A list containing the <code>.R</code> resamples and
-the original estimates for each of the resampled quantities (Path_estimates,
+the following elements added:</p><ul><li><p><code>$Estimates$Estimates_resample</code>: A list with elements <code>$Estimates1</code>
+and <code>$Estimates2</code>. <code>$Estimates1</code> contains the resamples and the original
+estimates for each of the resampled quantities (Path_estimates,
 Loading_estimates, Weight_estimates, user defined functions).
-Each list element is a list containing elements
-<code>$Resamples</code> and <code>$Original</code>. <code>$Resamples</code> is a <code>(.R x K)</code> matrix with each
-row representing one resample for each of the <code>K</code> parameters/statistics.
-<code>$Original</code> contains the original estimates (vectorized by column if the output of
-the user provided function is a matrix.</p></li>
-<li><p><code>$Information_resamples</code>: A list containing additional information.</p></li>
-</ul><p>Use <code>str(&lt;.object&gt;, list.len = 3)</code> on the resulting object for an overview.</p>
+Each of its elements is a list containing <code>$Resampled</code> and <code>$Original</code>.
+<code>$Resampled</code> is an <code>(M x K)</code> matrix with each row representing one
+resample for each of the <code>K</code> parameters/statistics. <code>M</code> is the number of
+admissible resamples, which is at most <code>.R</code> for bootstrap and <code>N</code> for
+jackknife. <code>$Original</code> contains the original estimates (vectorized by
+column if the output of the user provided function is a matrix).
+<code>$Estimates2</code> contains the resamples of each resample if
+<code>.resample_method2</code> is not <code>"none"</code>, and <code>NA</code> otherwise.</p></li>
+<li><p><code>$Information$Information_resample</code>: A list containing additional
+information.</p></li>
+</ul><p>For second-order models, both elements are stored in
+<code>$Second_stage$Information$Resamples</code> as <code>$Estimates</code> and
+<code>$Information_resample</code>.
+Use <code>str(&lt;.object&gt;, list.len = 3)</code> on the resulting object for an overview.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -217,7 +225,7 @@ Davison and Hinkley (1997)
 , and
 Efron and Hastie (2016)
  for recommendations.
-For jackknife <code>.R</code> are <code>.R2</code> are ignored.</p>
+For jackknife <code>.R</code> and <code>.R2</code> are ignored.</p>
 <p>Resampling may produce inadmissible results (as checked by <code><a href="verify.html">verify()</a></code>).
 By default these results are dropped however users may choose to <code>"ignore"</code>
 or <code>"replace"</code> inadmissible results in which resampling continuous until

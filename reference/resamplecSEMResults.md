@@ -117,20 +117,26 @@ resamplecSEMResults(
 The core structure is the same structure as that of `.object` with the
 following elements added:
 
-- `$Estimates_resamples`: A list containing the `.R` resamples and the
+- `$Estimates$Estimates_resample`: A list with elements `$Estimates1`
+  and `$Estimates2`. `$Estimates1` contains the resamples and the
   original estimates for each of the resampled quantities
   (Path_estimates, Loading_estimates, Weight_estimates, user defined
-  functions). Each list element is a list containing elements
-  `$Resamples` and `$Original`. `$Resamples` is a `(.R x K)` matrix with
-  each row representing one resample for each of the `K`
-  parameters/statistics. `$Original` contains the original estimates
-  (vectorized by column if the output of the user provided function is a
-  matrix.
+  functions). Each of its elements is a list containing `$Resampled` and
+  `$Original`. `$Resampled` is an `(M x K)` matrix with each row
+  representing one resample for each of the `K` parameters/statistics.
+  `M` is the number of admissible resamples, which is at most `.R` for
+  bootstrap and `N` for jackknife. `$Original` contains the original
+  estimates (vectorized by column if the output of the user provided
+  function is a matrix). `$Estimates2` contains the resamples of each
+  resample if `.resample_method2` is not `"none"`, and `NA` otherwise.
 
-- `$Information_resamples`: A list containing additional information.
+- `$Information$Information_resample`: A list containing additional
+  information.
 
-Use `str(<.object>, list.len = 3)` on the resulting object for an
-overview.
+For second-order models, both elements are stored in
+`$Second_stage$Information$Resamples` as `$Estimates` and
+`$Information_resample`. Use `str(<.object>, list.len = 3)` on the
+resulting object for an overview.
 
 ## Details
 
@@ -195,7 +201,7 @@ The number of bootstrap runs for the first and second run are given by
 `.R` and `.R2`. The default is `499` for the first and `199` for the
 second run but should be increased in real applications. See e.g.,
 Hesterberg (2015) , p.380, Davison and Hinkley (1997) , and Efron and
-Hastie (2016) for recommendations. For jackknife `.R` are `.R2` are
+Hastie (2016) for recommendations. For jackknife `.R` and `.R2` are
 ignored.
 
 Resampling may produce inadmissible results (as checked by

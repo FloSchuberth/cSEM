@@ -2,6 +2,26 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md):
+  an object resampled with `.resample_method = "jackknife"` was passed
+  to the approaches by Sarstedt et al. (2011), Keil et al. (2000), Nitzl
+  (2010), Henseler (2007), CI_para, and CI_overlap, which assume
+  bootstrap resamples.
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md)
+  now stops in this case.
+
+- Fix bug in
+  [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md):
+  with `.resample_method = "jackknife"`, the reported number of runs was
+  `.R` instead of the number of observations. The same applied to
+  `.resample_method2 = "jackknife"`, for which the number of runs per
+  resample is now the number of observations, or the number of
+  observations minus one if the first-stage resamples are also jackknife
+  resamples. Estimates, standard errors, and confidence intervals are
+  not affected. Thanks to M-Colley for this contribution
+  ([\#675](https://github.com/FloSchuberth/cSEM/issues/675)).
+
 - Fix bug in the Croon approach (`.approach_weights` other than PLS-PM
   and GSCA, with `.disattenuate = TRUE`): the loadings taken from lavaan
   were not standardized and were too small by the factor sqrt((n - 1) /
