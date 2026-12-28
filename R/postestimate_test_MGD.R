@@ -374,6 +374,24 @@ testMGD <- function(
   # All these approaches require bootstrap
   if(any(.approach_mgd %in% c("all", "Sarstedt", "Keil", "Nitzl", "Henseler", "CI_para","CI_overlap"))) {
 
+    # The approaches below assume bootstrap resamples
+    if(inherits(.object, "cSEMResults_resampled")) {
+      method <- if(inherits(.object, "cSEMResults_2ndorder")) {
+        .object[[1]]$Second_stage$Information$Resamples$Information_resample$Method
+      } else {
+        .object[[1]]$Information$Information_resample$Method
+      }
+      if(method != "bootstrap") {
+        stop2(
+          "The following error occured in the `testMGD()` function:\n",
+          "The approaches by Sarstedt et al. (2011), Keil et al. (2000),",
+          " Nitzl (2010), Henseler (2007), CI_para, and CI_overlap require",
+          " bootstrap resamples, but the object contains ", method, " resamples.",
+          " Rerun `csem()` with `.resample_method = 'bootstrap'`."
+        )
+      }
+    }  
+    
     # Check if .object already contains resamples; if not, run bootstrap
     if(!inherits(.object, "cSEMResults_resampled")) {
       if(.verbose) {

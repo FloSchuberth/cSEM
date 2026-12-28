@@ -1,4 +1,10 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `testMGD()`: an object resampled with
+  `.resample_method = "jackknife"` was passed to the approaches by Sarstedt
+  et al. (2011), Keil et al. (2000), Nitzl (2010), Henseler (2007), CI_para,
+  and CI_overlap, which assume bootstrap resamples. `testMGD()` now stops in
+  this case.
+
 - Fix bug in `resamplecSEMResults()`: with `.resample_method = "jackknife"`, the
   reported number of runs was `.R` instead of the number of observations. The
   same applied to `.resample_method2 = "jackknife"`, for which the number of
