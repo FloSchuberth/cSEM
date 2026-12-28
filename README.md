@@ -35,6 +35,9 @@ groups, etc.).
 The development version (cSEM 0.7.1.9000) fixes several bugs. Some of
 the fixes change results compared with cSEM 0.7.1:
 
+- Second-order constructs: with `.approach_2ndorder = "mixed"`, the
+  first stage now regresses each first-order construct only on its own
+  second-order common factor, not on all of them.
 - Inference: BCa intervals now compute the acceleration from jackknife
   estimates.
 - Weights and reliabilities: Croon’s approach (e.g., `"unit"`,
