@@ -384,3 +384,54 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
     }
   }
 })
+
+# ==============================================================================
+# Croon approach
+# ==============================================================================
+test_that("Croon's approach uses standardized loadings", {
+  model <- "
+  IMAG =~ imag1
+  EXPE =~ expe1 + expe2 + expe3 + expe4
+  EXPE ~ IMAG
+  "
+  r   <- csem(satisfaction, model, .approach_weights = "unit")
+  f   <- lavaan::cfa("EXPE =~ expe1 + expe2 + expe3 + expe4", satisfaction)
+  ss  <- lavaan::standardizedSolution(f)
+  ind <- paste0("expe", 1:4)
+  
+  expect_equal(r$Estimates$Reliabilities[["IMAG"]], 1)
+  expect_equal(unname(r$Estimates$Loading_estimates["EXPE", ind]),
+               ss$est.std[ss$op == "=~"],
+               tolerance = 1e-5)
+})
+
+test_that("Croon's approach with Bartlett weights uses standardized loadings", {
+  model <- "
+  EXPE =~ expe1 + expe2 + expe3 + expe4
+  QUAL =~ qual1 + qual2 + qual3 + qual4
+  QUAL ~ EXPE
+  "
+  r <- csem(satisfaction, model, .approach_weights = "bartlett")
+  
+  for(j in c("EXPE", "QUAL")) {
+    ind    <- paste0(tolower(j), 1:4)
+    f      <- lavaan::cfa(paste0(j, " =~ ", paste0(ind, collapse = " + ")),
+                          satisfaction, std.lv = TRUE)
+    std    <- lavaan::lavInspect(f, "std.all")
+    lambda <- c(std$lambda)
+    theta  <- unname(diag(std$theta))
+    R      <- cor(satisfaction[, ind])
+    
+    # Bartlett weights of a single factor are proportional to Theta^-1 lambda,
+    # scaled such that the proxy has unit variance
+    w <- lambda / theta
+    w <- w / sqrt(c(t(w) %*% R %*% w))
+    
+    expect_equal(unname(r$Estimates$Weight_estimates[j, ind]), w,
+                 tolerance = 1e-5)
+    expect_equal(unname(r$Estimates$Loading_estimates[j, ind]), lambda,
+                 tolerance = 1e-5)
+    expect_equal(r$Estimates$Reliabilities[[j]], sum(w * lambda)^2,
+                 tolerance = 1e-5)
+  }
+})

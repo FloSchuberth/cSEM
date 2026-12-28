@@ -1,4 +1,12 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in the Croon approach (`.approach_weights` other than PLS-PM and
+  GSCA, with `.disattenuate = TRUE`): the loadings taken from lavaan were not
+  standardized and were too small by the factor sqrt((n - 1) / n). As a
+  consequence, reliabilities were too small by the factor (n - 1) / n (e.g.,
+  the reliability of a single-indicator construct was below 1), and
+  disattenuated construct correlations and path coefficients were slightly too
+  large. Weights are unaffected. Thanks to M-Colley for this contribution (#664).
+
 - Fix: `testMGD()` with `.handle_inadmissibles = "replace"` advanced the 
   progress bar for repeated permutation runs, which caused warnings from 
   progressr. In addition, `.R_permutation` larger than 10,000 always failed 
@@ -36,7 +44,7 @@
   `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
   contribution (#672).
   
-  - Fix bug in `print()` for the output of `assess()`: it stopped with an error
+- Fix bug in `print()` for the output of `assess()`: it stopped with an error
   for models with fewer than two constructs modeled as common factors. It now
   states that the HTMT and HTMT2 could not be computed instead. In this case,
   `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
@@ -116,10 +124,6 @@
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
-
-- Fix bug in `testMGD()`: the bootstrap seed, the number of runs and the number
-  of admissible results were `NA` if `.approach_mgd = "CI_para"` was used alone
-  (#672).
 
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked
