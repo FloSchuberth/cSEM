@@ -679,7 +679,11 @@ resamplecSEMResults <- function(
       nrow(.object$Information$Data)
     }
     if(.resample_method == "jackknife") .R <- n_obs
-    if(.resample_method2 == "jackknife") .R2 <- n_obs
+    # An inner jackknife resamples a first-stage resample: N - 1 rows after a
+    # jackknife, N rows after a bootstrap
+    if(.resample_method2 == "jackknife") {
+      .R2 <- if(.resample_method == "jackknife") n_obs - 1L else n_obs
+    }
     
     if(inherits(.object, "cSEMResults_2ndorder")) {
       resample_out <- c(.object$Second_stage$Information)
