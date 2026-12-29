@@ -1,4 +1,11 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `predict()`: the disturbance proportion of the MSE (`UD_target`
+  and `UD_benchmark`) was computed with the squared variance of the actual
+  values instead of the variance. `UD` was too large for indicators with a
+  variance above 1 and too small for indicators with a variance below 1, and
+  `UM`, `UR` and `UD` did not add up to 1. Values of `UD` therefore differ
+  from earlier versions. Thanks to M-Colley for this contribution (#659).
+
 - Fix bug in `testHausman()`: if not every structural equation had
   instruments, coefficients were assigned to the wrong equation, listed
   twice, or the function stopped with an error. Estimates and standard
@@ -159,11 +166,6 @@
   0.728 to 0.813. `.type_gfi = "ULS"` is not affected. Thanks to M-Colley for 
   this contribution (#646).
   
-- Fix bug in `predict()`: the disturbance proportion of the MSE (`UD_target` and
-  `UD_benchmark`) was computed with the squared variance of the actual values.
-  It now uses the variance, so `UM`, `UR` and `UD` add up to 1. Values of `UD`
-  therefore differ from earlier versions (#659).
-
 - Fix bug in `predict()`: the `lm` benchmark regressed the endogenous indicators
   on the exogenous indicators without an intercept. For data that are not
   centered, benchmark predictions, residuals, RMSE and MAE were wrong, which
