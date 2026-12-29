@@ -52,9 +52,11 @@ the fixes change results compared with cSEM 0.7.1:
 - Assessment: corrected GFI (ML and GLS), relative GoF, `calculateDf()`
   for second-order models with correlated measurement errors, and
   `calculateDf()` and `calculateCN()` for multi-group results.
-- Prediction: the `lm` benchmark now includes an intercept, and ordinal
-  indicators with empty categories are handled. `predict()` is now an S3
-  method, and `.object` is deprecated in favor of `object`.
+- Prediction: the `lm` benchmark now includes an intercept, ordinal
+  indicators with empty categories are handled, the benchmark is
+  estimated if `.test_data` is given, and the disturbance proportion
+  `UD` is corrected, so `UM`, `UR` and `UD` add up to 1. `predict()` is
+  now an S3 method, and `.object` is deprecated in favor of `object`.
 - `testMICOM()` was revised and stops for models with categorical
   indicators.
 - `.sign_change_option = "individual"` and PCA weights for single
