@@ -311,3 +311,10 @@ test_that("calculateq2() pairs NA rows of target and mean benchmark", {
   # All target residuals NA: NaN instead of 1
   expect_true(is.nan(cSEM:::calculateq2(res * NA, mb)))
 })
+
+test_that("predict() with default arguments does not warn about disattenuation", {
+  expect_no_warning(
+    predict(res_single_linear, .cv_folds = 2, .seed = 1),
+    message = "Disattenuation is not applicable"
+  )
+})

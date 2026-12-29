@@ -9,6 +9,10 @@
   (`.handle_inadmissibles = "set_NA"`) are now also excluded from the
   benchmark, and `Q2_predict` is `NaN` instead of 1 if no target prediction is
   available. Thanks to M-Colley for this contribution (#663).
+  
+- `predict()` no longer warns that disattenuation is not applicable to the `lm`
+  benchmark. The warning appeared for every call with the default arguments.
+  Results are not affected (#663).
 
 - Fix bug in `resampleData()` with grouped data (`.id` or a list of data
   sets) and `.resample_method = "bootstrap"` or `"cross-validation"`: each

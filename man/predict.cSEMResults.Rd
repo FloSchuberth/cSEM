@@ -64,7 +64,8 @@ is used. Defaults to "\emph{mean}".}
 be simulated to estimate the exogenous construct scores? Defaults to "\emph{100}".}
 
 \item{.disattenuate}{Logical. Should the benchmark predictions be based on
-disattenuated parameter estimates? Defaults to \code{TRUE}.}
+disattenuated parameter estimates? Ignored for \code{.benchmark = "lm"}.
+Defaults to \code{TRUE}.}
 
 \item{.treat_as_continuous}{Logical. Should the indicators for the benchmark predictions
 be treated as continuous? If \code{TRUE} all indicators are treated as continuous and PLS-PM/PLSc is applied.

@@ -90,7 +90,8 @@
 #'   For "*set_NA*" predictions based on inadmissible parameter estimates are
 #'   set to `NA`. Defaults to "*stop*"
 #' @param .disattenuate Logical. Should the benchmark predictions be based on 
-#'   disattenuated parameter estimates? Defaults to `TRUE`.
+#'   disattenuated parameter estimates? Ignored for `.benchmark = "lm"`.
+#'   Defaults to `TRUE`.
 #' @param .approach_predict Character string. Which approach should be used to perform
 #'  predictions? One of "*earliest*" and "*direct*". If "*earliest*" predictions
 #'  for indicators associated to endogenous constructs are performed using only
@@ -231,12 +232,9 @@ predict.cSEMResults <- function(
       )
     }
     
-    if(.disattenuate & .benchmark %in% c("lm")) {
+    # Disattenuation does not apply to the lm benchmark
+    if(.benchmark == "lm") {
       .disattenuate <- FALSE
-      warning2(
-        "The following warning occured in the `predict()` function:\n",
-        "Disattenuation is not applicable to benchmark `", .benchmark, "` and ignored."
-      )
     }
     
     if(!all(.object$Information$Type_of_indicator_correlation == 'Pearson') && 
