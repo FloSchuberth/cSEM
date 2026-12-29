@@ -236,3 +236,26 @@ test_that("predict() estimates the benchmark if .test_data is given", {
 
   expect_equal(out$Residuals_benchmark, out_unit$Residuals_target)
 })
+
+test_that("predict() reuses object only if the benchmark approach matches", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  res  <- csem(satisfaction, model)
+  
+  # Mock only after csem(), which itself calls foreman()
+  local_mocked_bindings(foreman = function(...) stop("foreman was called"))
+  
+  expect_warning(
+    predict(res, .benchmark = "PLS-PM", .test_data = test),
+    "same approach"
+  )
+  expect_error(
+    predict(res, .benchmark = "unit", .test_data = test),
+    "foreman was called"
+  )
+})
+
