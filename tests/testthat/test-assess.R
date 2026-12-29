@@ -137,6 +137,42 @@ test_that("Test that calculateDf() returns the correct output:", {
                    c("group1" = 132, "group2" = 132))
 })
 
+test_that("calculateDf() counts each error correlation once in 2nd-order models", {
+  model <- "
+  SAT ~ QUAL + c4
+  QUAL =~ qual1 + qual2 + qual3
+  SAT  =~ sat1 + sat2 + sat3
+  c1 =~ imag1 + imag2 + imag3
+  c2 =~ expe1 + expe2 + expe3
+  c3 =~ loy1 + loy2 + loy3
+  c4 =~ c1 + c2 + c3
+  "
+  # 105 correlations, 15 + 3 loadings, 2 paths, 1 correlation of QUAL and c4
+  expect_equal(calculateDf(csem(satisfaction, model)), 84)
+  model <- paste(model, "imag1 ~~ imag2")
+  expect_equal(calculateDf(csem(satisfaction, model)), 83)
+  model <- paste(model, "\n  expe1 ~~ expe2")
+  expect_equal(calculateDf(csem(satisfaction, model)), 82)
+})
+
+test_that("calculateDf() counts 2nd-stage error correlations per block", {
+  model <- "
+  c1 =~ imag1 + imag2 + imag3
+  c2 =~ expe1 + expe2 + expe3
+  c3 =~ qual1 + qual2 + qual3
+  c5 =~ val1 + val2 + val3
+  c6 =~ sat1 + sat2 + sat3
+  c7 =~ loy1 + loy2 + loy3
+  c4 =~ c1 + c2 + c3
+  c8 =~ c5 + c6 + c7
+  c8 ~ c4
+  "
+  # 153 correlations, 18 + 6 loadings, 1 path; lavaan::sem() gives 128 and 127
+  expect_equal(calculateDf(csem(satisfaction, model)), 128)
+  model <- paste(model, "c1 ~~ c2")
+  expect_equal(calculateDf(csem(satisfaction, model)), 127)
+})
+
 ## Calculatef2
 test_that("Test that calculatef2() returns the correct output:", {
   expect_true(inherits(calculatef2(res_single_linear), "matrix"))
@@ -247,4 +283,38 @@ test_that("calculateGFI uses tr(A^2) for ML and GLS", {
   expect_equal(calculateGFI(res), gfi(Sigma))
   expect_equal(calculateGFI(res, .type_gfi = "GLS"), gfi(S))
   expect_equal(calculateGFI(res, .type_gfi = "ULS"), gfi(diag(nrow(S))))
+})
+
+test_that("print() works without an HTMT, i.e. with less than two common factors", {
+  models <- list(
+    # no common factor
+    "eta2 ~ eta1
+     eta1 <~ y11 + y12 + y13
+     eta2 <~ y21 + y22 + y23",
+    # one common factor
+    "eta2 ~ eta1
+     eta1 <~ y11 + y12 + y13
+     eta2 =~ y21 + y22 + y23"
+  )
+  for(model in models) {
+    out <- assess(csem(threecommonfactors, model))
+    expect_null(out$HTMT$htmts)
+    expect_null(out$HTMT2$htmts)
+    # An error in print() fails the test at this line
+    printed <- capture.output(print(out))
+    expect_false(any(grepl("HTMT matrix|HTMT2 matrix", printed)))
+    expect_true(any(grepl("HTMT and HTMT2 could not be computed", printed)))
+  }
+})
+
+test_that("print() still shows the HTMT with at least two common factors", {
+  model <- "
+  eta2 ~ eta1
+  eta1 =~ y11 + y12 + y13
+  eta2 =~ y21 + y22 + y23
+  "
+  printed <- capture.output(print(assess(csem(threecommonfactors, model))))
+  expect_true(any(grepl("HTMT matrix", printed)))
+  expect_true(any(grepl("HTMT2 matrix", printed)))
+  expect_false(any(grepl("could not be computed", printed)))
 })
