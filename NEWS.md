@@ -1,4 +1,12 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `predict()` with `.test_data`: for `.benchmark = "unit"`,
+  `"PLS-PM"`, `"PCA"`, `"GSCA"` or `"MAXVAR"`, the estimates of `object` were
+  reused for the benchmark whenever the disattenuation settings matched, even
+  if the weighting approaches differed. Benchmark predictions, residuals and
+  metrics then equaled those of the target without a warning. The benchmark
+  model is now estimated unless it uses the same weighting approach as
+  `object`. Thanks to M-Colley for this contribution (#656).
+
 - Fix bug in `csem()` with `.approach_2ndorder = "mixed"`: if the model
   contained a second-order common factor and at least one other second-order
   construct, every first-order construct of the model was regressed on the
