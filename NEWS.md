@@ -1,4 +1,105 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `testHausman()`: if not every structural equation had
+  instruments, coefficients were assigned to the wrong equation, listed
+  twice, or the function stopped with an error. Estimates and standard
+  errors were not affected, only their assignment to equations. Each
+  equation with instruments now has one row per regressor and one per
+  first-stage residual. Thanks to M-Colley for this contribution (#658).
+
+- Fix bug in `testMGD()` with `.parameters_to_compare`: if the comparison
+  model listed parameters in a different order than the model estimates,
+  parameter differences were labeled with the names of other parameters.
+  For `.approach_mgd = "Keil"` and `"Nitzl"`, the difference of one parameter
+  was divided by the standard error of another, and `"Nitzl"` also used the
+  degrees of freedom of another parameter. For `"CI_para"`, the estimate of
+  one parameter was compared with the confidence interval of another. Test
+  statistics, p-values and decisions of these approaches therefore change for
+  reordered comparison models. For `"Chin"`, only the labels were wrong. In
+  addition, `print()` now shows the p-values of `"Henseler"` next to the
+  correct parameters. Before, they were mislabeled if the comparison model
+  was reordered or contained both composites and common factors. Thanks to
+  M-Colley for this contribution (#657).
+
+- Fix bug in `predict()` with `.test_data`: for `.benchmark = "unit"`,
+  `"PLS-PM"`, `"PCA"`, `"GSCA"` or `"MAXVAR"`, the estimates of `object` were
+  reused for the benchmark whenever the disattenuation settings matched, even
+  if the weighting approaches differed. Benchmark predictions, residuals and
+  metrics then equaled those of the target without a warning. The benchmark
+  model is now estimated unless it uses the same weighting approach as
+  `object`. Thanks to M-Colley for this contribution (#656).
+
+- Fix bug in `csem()` with `.approach_2ndorder = "mixed"`: if the model
+  contained a second-order common factor and at least one other second-order
+  construct, every first-order construct of the model was regressed on the
+  second-order common factor in the first stage, not only its own first-order
+  constructs. Estimates changed without a warning. Thanks to M-Colley for
+  this contribution (#655).
+
+- Fix bug in `calculateDf()`: for second-order models, each measurement error
+  correlation was subtracted once per common factor instead of once. The degrees
+  of freedom were therefore too small for second-order models with correlated
+  measurement errors. Fit measures based on the degrees of freedom, i.e.,
+  `calculateChiSquareDf()`, `calculateCFI()`, `calculateIFI()`, `calculateNNFI()`
+  and `calculateRMSEA()`, change accordingly for these models. Thanks to
+  M-Colley for this contribution (#647).
+
+- Fix warnings from progressr with `.resample_method2 != "none"` in
+  `resamplecSEMResults()`: the progress bar of each inner resampling run
+  interfered with the progress bar of the outer run. Progress updates of
+  the inner runs are now muffled.
+
+- Fix bug in `testMGD()`: an object resampled with
+  `.resample_method = "jackknife"` was passed to the approaches by Sarstedt
+  et al. (2011), Keil et al. (2000), Nitzl (2010), Henseler (2007), CI_para,
+  and CI_overlap, which assume bootstrap resamples. `testMGD()` now stops in
+  this case.
+
+- Fix bug in `resamplecSEMResults()`: with `.resample_method = "jackknife"`, the
+  reported number of runs was `.R` instead of the number of observations. The
+  same applied to `.resample_method2 = "jackknife"`, for which the number of
+  runs per resample is now the number of observations, or the number of
+  observations minus one if the first-stage resamples are also jackknife
+  resamples. Estimates, standard errors, and confidence intervals are not
+  affected. Thanks to M-Colley for this contribution (#675).
+
+- Fix bug in the Croon approach (`.approach_weights` other than PLS-PM and
+  GSCA, with `.disattenuate = TRUE`): the loadings taken from lavaan were not
+  standardized and were too small by the factor sqrt((n - 1) / n). As a
+  consequence, reliabilities were too small by the factor (n - 1) / n (e.g.,
+  the reliability of a single-indicator construct was below 1), and
+  disattenuated construct correlations and path coefficients were slightly too
+  large. Weights are unaffected. Thanks to M-Colley for this contribution (#664).
+
+- Fix: `testMGD()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated permutation runs, which caused warnings from 
+  progressr. In addition, `.R_permutation` larger than 10,000 always failed 
+  with "Not enough admissible result". `testMGD()` now stops only if more 
+  than `10 * .R_permutation` permutation runs are inadmissible. Results are 
+  not affected otherwise.
+
+- Fix: `testOMF()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated runs, which caused warnings from progressr. 
+  Inadmissible runs no longer advance it. In addition, `testOMF()` now stops 
+  if more than `10 * .R` runs are inadmissible instead of running 
+  indefinitely. Results are not affected.
+
+- Fix bug in `infer()` with `.quantity = "CI_bca"`: the acceleration of the 
+  BCa interval was computed from the bootstrap estimates instead of jackknife 
+  estimates (Efron 1987; DiCiccio and Efron 1996), since the jackknife results 
+  were appended after the existing bootstrap results and never used. As a 
+  consequence, the acceleration shrank with the number of bootstrap runs and 
+  the BCa interval was close to the BC interval for large `.R`. The jackknife 
+  now computes the same quantities as the original resampling, including 
+  `.user_funs` and the arguments passed to them via `...`, and uses the same 
+  `.handle_inadmissibles` and `.sign_change_option`. For this purpose, 
+  `resamplecSEMResults()` stores `.user_funs` and their arguments in 
+  `$Information_resample`. In addition, the BCa interval no longer returns 
+  `NaN` for quantities that are constant across resamples, e.g., the HTMT 
+  matrix returned by `calculateHTMT(.inference = "bootstrap", .ci = "CI_bca")`. 
+  Non-finite jackknife estimates (e.g., an HTMT2 that cannot be computed) are 
+  ignored with a warning. BCa intervals therefore differ from earlier versions. 
+  Thanks to M-Colley for this contribution (#652).
+
 - Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA` for the 
   bootstrap seed, the number of bootstrap runs and the number of admissible 
   results, and `print()` showed `NA` as well. The test decisions were not 
@@ -6,7 +107,7 @@
   `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
   contribution (#672).
   
-  - Fix bug in `print()` for the output of `assess()`: it stopped with an error
+- Fix bug in `print()` for the output of `assess()`: it stopped with an error
   for models with fewer than two constructs modeled as common factors. It now
   states that the HTMT and HTMT2 could not be computed instead. In this case,
   `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
@@ -91,10 +192,6 @@
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
-
-- Fix bug in `testMGD()`: the bootstrap seed, the number of runs and the number
-  of admissible results were `NA` if `.approach_mgd = "CI_para"` was used alone
-  (#672).
 
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked

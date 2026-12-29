@@ -219,6 +219,7 @@ test_that("predict() works with empty categories and only ordinal indicators", {
   }
 })
 
+<<<<<<< HEAD
 test_that("the UM, UR and UD proportions of predict() add up to one", {
   model <- "
   SAT ~ IMAG
@@ -231,3 +232,45 @@ test_that("the UM, UR and UD proportions of predict() add up to one", {
   expect_equal(m$UM_target + m$UR_target + m$UD_target, rep(1, 3))
   expect_equal(m$UM_benchmark + m$UR_benchmark + m$UD_benchmark, rep(1, 3))
 })
+=======
+test_that("predict() estimates the benchmark if .test_data is given", {
+  model <- "
+  EXPE ~ IMAG
+  SAT ~ IMAG + EXPE
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  res <- csem(satisfaction, model)
+  res_unit <- csem(satisfaction, model, .approach_weights = "unit")
+
+  out <- predict(res, .benchmark = "unit", .test_data = test)
+  out_unit <- predict(res_unit, .benchmark = "NA", .test_data = test)
+
+  expect_equal(out$Residuals_benchmark, out_unit$Residuals_target)
+})
+
+test_that("predict() reuses object only if the benchmark approach matches", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  res  <- csem(satisfaction, model)
+  
+  # Mock only after csem(), which itself calls foreman()
+  local_mocked_bindings(foreman = function(...) stop("foreman was called"))
+  
+  expect_warning(
+    predict(res, .benchmark = "PLS-PM", .test_data = test),
+    "same approach"
+  )
+  expect_error(
+    predict(res, .benchmark = "unit", .test_data = test),
+    "foreman was called"
+  )
+})
+
+>>>>>>> 30c263bbd1f208d62a89b6f008c929d575a8d7ea

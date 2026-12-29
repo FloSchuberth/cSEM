@@ -59,6 +59,8 @@ replications/resamples yielding an inadmissible result will be dropped
 For "\emph{ignore}" all results are returned even if all or some of the replications
 yielded inadmissible results (i.e. number of results returned is equal to \code{.R}).
 For "\emph{replace}" resampling continues until there are exactly \code{.R} admissible solutions.
+\code{testMGD()} stops if more than \code{10 * .R_permutation} permutation runs
+are inadmissible.
 Defaults to "\emph{replace}" to accommodate all approaches.}
 
 \item{.R_permutation}{Integer. The number of permutations. Defaults to \code{499}}

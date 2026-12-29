@@ -14,22 +14,36 @@ for(i in DGPs) {
   
   ## Test
   test_that(paste("testOMF works for DGP: ", i, "with default values"),  {
-      testOMF(
-        .object = res,
-        .R      = 4,
-        .handle_inadmissibles = "replace" # to make sure there are enough admissibles
+    out <- testOMF(
+      .object = res,
+      .R      = 4,
+      .handle_inadmissibles = "replace" # to make sure there are enough admissibles
     )
+    expect_s3_class(out, "cSEMTestOMF")
+    # default .alpha = 0.05: one column of critical values and decisions
+    expect_equal(ncol(out$Critical_value), 1)
+    expect_type(out$Decision, "logical")
+    expect_true(all(is.finite(out$Test_statistic)))
+    expect_equal(out$Information$Number_admissibles, 4)
   })
   
   test_that(paste("All arguments of testOMF work for DGP: ", i),  {
-      testOMF(
-        .object = res,
-        .R      = 4,
-        .fit_measures = TRUE,
-        .alpha  = c(0.1, 0.05),
-        .handle_inadmissibles = "replace", # to make sure there are enough admissibles
-        .seed   = 2010
-      )
+    out <- testOMF(
+      .object = res,
+      .R      = 4,
+      .fit_measures = TRUE,
+      .alpha  = c(0.1, 0.05),
+      .handle_inadmissibles = "replace", # to make sure there are enough admissibles
+      .seed   = 2010
+    )
+    expect_s3_class(out, "cSEMTestOMF")
+    # two significance levels: two columns
+    expect_equal(ncol(out$Critical_value), 2)
+    expect_equal(dim(out$Decision), dim(out$Critical_value))
+    # .fit_measures = TRUE adds the goodness-of-fit indices
+    expect_true(all(c("GFI", "CFI", "IFI", "NFI", "NNFI") %in% 
+                      rownames(out$Critical_value)))
+    expect_equal(out$Information$Seed, 2010)
   })
 }
 

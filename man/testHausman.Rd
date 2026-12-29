@@ -44,8 +44,8 @@ not be altered!}
 \lifecycle{experimental}
 }
 \details{
-Calculates the regression-based Hausman test to be used to compare
-OLS to 2SLS estimates or 2SLS to 3SLS estimates. See e.g., \insertCite{Wooldridge2010;textual}{cSEM}
+Calculates the regression-based Hausman test to compare OLS to 2SLS
+estimates. See e.g., \insertCite{Wooldridge2010;textual}{cSEM}
 (pages 131 f.) for details.
 
 The function is somewhat experimental. Only use if you know what you are doing.

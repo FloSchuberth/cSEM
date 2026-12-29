@@ -375,14 +375,17 @@ predict.cSEMResults <- function(
           }
           }else{
             # For the benchmark predictions, the parameter estimates are obtained
-            # for the target data. If a test sample is given and .disattenuate
-            # equals .disattenuate of .object and if all indicators are numeric
-            # and should be treated in their original form, the estimates equal
-            # the estimates of .object.
-            if((!is.null(.test_data) && args_list[[k]]$.disattenuate == .disattenuate &&
-               all(.object$Information$Type_of_indicator_correlation == 'Pearson'))|
-               (!is.null(.test_data) && args_list[[k]]$.disattenuate == .disattenuate &&
-               .treat_as_continuous == FALSE)){
+            # from the training data. If a test sample is given, the benchmark
+            # uses the same weighting approach and the same .disattenuate as
+            # .object, and the indicators are either all continuous or the
+            # categorical indicators are treated as categorical, the estimates
+            # equal the estimates of .object. Re-estimating would give the same
+            # estimates, as the training data are the data used for .object.
+            if(!is.null(.test_data) &&
+               args_list[[k]]$.approach_weights == args$.approach_weights &&
+               args_list[[k]]$.disattenuate == .disattenuate &&
+               (all(.object$Information$Type_of_indicator_correlation == 'Pearson') ||
+                .treat_as_continuous == FALSE)){
                  Est <- .object
             }else{
               
