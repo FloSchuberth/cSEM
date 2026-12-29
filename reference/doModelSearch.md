@@ -107,7 +107,11 @@ does not pass
 during the model search, a penalty fitness value `.fbar` is assigned to
 the model. Therefore, ensure that `.fbar` is sufficiently small. The
 fitness of the model is determined by the criterion provided to
-`.ms_criterion`.
+`.ms_criterion`. Each candidate model is estimated with the same
+settings and data as `.object` (e.g., `.disattenuate`,
+`.PLS_weight_scheme_inner`, `.approach_cor_robust`), so that its fitness
+is comparable to the fitness of the original model. Currently, only
+models estimated with `.approach_paths = "OLS"` are supported.
 
 To estimate the found model `Inputcsem` results can be used, see the
 example.

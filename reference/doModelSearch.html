@@ -135,7 +135,11 @@ Thereby it is ensured that the resulting structural model is recursive, i.e., fe
 Moreover, the set of exogenous constructs is taken from the original model provided to <code>doModelSearch()</code> and remains exogenous during the search.
 If a model violates the restrictions or does not pass <code><a href="verify.html">verify()</a></code> during the model search, a penalty fitness value <code>.fbar</code> is assigned to the model.
 Therefore, ensure that <code>.fbar</code> is sufficiently small.
-The fitness of the model is determined by the criterion provided to <code>.ms_criterion</code>.</p>
+The fitness of the model is determined by the criterion provided to <code>.ms_criterion</code>.
+Each candidate model is estimated with the same settings and data as <code>.object</code>
+(e.g., <code>.disattenuate</code>, <code>.PLS_weight_scheme_inner</code>, <code>.approach_cor_robust</code>),
+so that its fitness is comparable to the fitness of the original model.
+Currently, only models estimated with <code>.approach_paths = "OLS"</code> are supported.</p>
 <p>To estimate the found model <code>Inputcsem</code> results can be used, see the example.</p>
     </div>
     <div class="section level2">

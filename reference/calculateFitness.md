@@ -9,7 +9,7 @@ adheres to the necessary requirements for a function to be supplied to
 ``` r
 calculateFitness(
   .matrix_vector,
-  .data,
+  .args,
   .model_org,
   .only_structural,
   .ms_criterion,
