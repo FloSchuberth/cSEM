@@ -1,4 +1,15 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `doModelSearch()`: the candidate models were estimated with the
+  default arguments of `csem()` on the standardized data. Settings of `.object`
+  such as `.disattenuate`, `.PLS_weight_scheme_inner` or `.approach_cor_robust`
+  were ignored, so `best_fitness` was not comparable with `original_fitness`.
+  The candidates now use the settings and data of `.object`. 
+  Thanks to M-Colley for this contribution (#665).
+
+- `doModelSearch()` now stops for models estimated with
+  `.approach_paths = "2SLS"`. Before, such models were searched with OLS
+  without notice.
+
 - Fix bug in `predict()`: `Q2_predict` subtracted the test-set mean from the
   prediction errors of the target model and of the mean benchmark before
   squaring. A systematic bias of the predictions was therefore ignored, and the
