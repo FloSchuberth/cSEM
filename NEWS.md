@@ -5,7 +5,7 @@
   benchmark was the test mean instead of the training mean. `Q2_predict` now
   compares the sum of squared prediction errors with that of the training-sample
   mean (Shmueli et al. 2016, 2019). Values of `Q2_predict` therefore differ from
-    earlier versions. In addition, observations without a target prediction
+  earlier versions. In addition, observations without a target prediction
   (`.handle_inadmissibles = "set_NA"`) are now also excluded from the
   benchmark, and `Q2_predict` is `NaN` instead of 1 if no target prediction is
   available. Thanks to M-Colley for this contribution (#663).
