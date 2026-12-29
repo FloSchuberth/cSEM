@@ -250,6 +250,18 @@ resampleData <- function(
   ## Set seed
   set.seed(.seed)
   
+  ## Resamples each group .R times in a single future_lapply, so that each
+  ## (group, run) pair gets its own random number stream. Nested calls with
+  ## the same .seed for each group drew identical rows for groups of equal size.
+  resample_by_group <- function(.f) {
+    idx_g <- rep(seq_along(data_split), each = .R)
+    out_g <- future.apply::future_lapply(idx_g, function(g) .f(data_split[[g]]),
+                                         future.seed = .seed)
+    out_g <- lapply(seq_along(data_split), function(g) out_g[idx_g == g])
+    names(out_g) <- names(data_split)
+    out_g
+  }
+  
   ## Choose resampling method
   out <- switch (.resample_method,
     "jackknife"   = {
@@ -261,10 +273,8 @@ resampleData <- function(
     },
     "bootstrap"   = {
       if(!is.null(data_split)) {
-        future.apply::future_lapply(data_split, function(y) {
-          future.apply::future_lapply(1:.R, function(x) {
-            y[sample(1:nrow(y), size = nrow(y), replace = TRUE), ]
-          }, future.seed = .seed)
+        resample_by_group(function(y) {
+          y[sample(1:nrow(y), size = nrow(y), replace = TRUE), ]
         })
       } else {
         future.apply::future_lapply(1:.R, function(x) {
@@ -312,18 +322,16 @@ resampleData <- function(
             " in at least one of the groups."
           )
         }
-        future.apply::future_lapply(data_split, function(y) {
-          future.apply::future_lapply(1:.R, function(x) {
-            # shuffle data set
-            y <- y[sample(1:nrow(y)), ]
-            if(ceiling(nrow(y)/.cv_folds)*.cv_folds - nrow(y) < ceiling(nrow(y)/.cv_folds)){
-                split(as.data.frame(y), rep(1:.cv_folds, 
-                                            each = ceiling(nrow(y)/.cv_folds)))
-            } else {
-                split(as.data.frame(y), rep(1:.cv_folds, 
-                                            each = floor(nrow(y)/.cv_folds)))
-            }
-          }, future.seed = .seed)
+        resample_by_group(function(y) {
+          # shuffle data set
+          y <- y[sample(1:nrow(y)), ]
+          if(ceiling(nrow(y)/.cv_folds)*.cv_folds - nrow(y) < ceiling(nrow(y)/.cv_folds)){
+            split(as.data.frame(y), rep(1:.cv_folds, 
+                                        each = ceiling(nrow(y)/.cv_folds)))
+          } else {
+            split(as.data.frame(y), rep(1:.cv_folds, 
+                                        each = floor(nrow(y)/.cv_folds)))
+          }
         })
       } else {
         ## The number of folds cannot be larger than the minimum number of

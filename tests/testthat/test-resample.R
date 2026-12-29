@@ -74,9 +74,13 @@ test_that("an inner jackknife after a jackknife reports N - 1 runs", {
 
 test_that("an inner jackknife after a bootstrap reports N runs", {
   res  <- csem(threecommonfactors[1:20, ], model_comp)
-  out  <- resamplecSEMResults(res, .resample_method = "bootstrap", .R = 5,
-                              .resample_method2 = "jackknife",
-                              .handle_inadmissibles = "ignore")
+  # With N = 20, some bootstrap samples give inadmissible estimates, for
+  # which the inner jackknife warns
+  out  <- suppressWarnings(
+    resamplecSEMResults(res, .resample_method = "bootstrap", .R = 5,
+                        .resample_method2 = "jackknife",
+                        .handle_inadmissibles = "ignore", .seed = 1)
+  )
   info <- out$Information$Information_resample
   
   expect_equal(info$Number_of_runs, 5)
@@ -147,6 +151,34 @@ test_that("resampleData() chooses the fold size per group in cross-validation", 
   )
   expect_true(all(sapply(out$a[[1]], nrow) > 0))
   expect_equal(sum(sapply(out$a[[1]], nrow)), 11)
+})
+
+test_that("resampleData() draws different rows for groups of equal size", {
+  # Same row positions in both groups, so identical draws are detectable
+  dat     <- data_with_group(rep(c("a", "b"), each = 50))
+  dat$pos <- rep(1:50, 2)
+  
+  # Groups were resampled with the same seed in a nested future_lapply,
+  # which also caused a warning from future.apply on random numbers
+  expect_no_warning(
+    out <- resampleData(.data = dat, .resample_method = "bootstrap",
+                        .id = "group", .R = 2, .seed = 1)
+  )
+  expect_false(identical(out$a[[1]]$pos, out$b[[1]]$pos))
+  
+  expect_no_warning(
+    out <- resampleData(.data = dat, .resample_method = "cross-validation",
+                        .id = "group", .cv_folds = 5, .R = 2, .seed = 1)
+  )
+  expect_false(identical(out$a[[1]][[1]]$pos, out$b[[1]][[1]]$pos))
+  
+  # Same seed, same resamples
+  expect_identical(
+    resampleData(.data = dat, .resample_method = "bootstrap", .id = "group",
+                 .R = 2, .seed = 1),
+    resampleData(.data = dat, .resample_method = "bootstrap", .id = "group",
+                 .R = 2, .seed = 1)
+  )
 })
 
 # ==============================================================================
