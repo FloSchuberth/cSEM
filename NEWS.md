@@ -1,4 +1,12 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `resampleData()`: an object called `data_split` in the user's
+  workspace was resampled in place of the data. This affected the jackknife
+  in `resamplecSEMResults()` as well as cross-validation in `predict()` and
+  `testCVPAT()`. In addition, cross-validation with groups chose the fold
+  size from the total number of observations instead of the size of each
+  group, which could leave a fold empty. Thanks to M-Colley for this
+  contribution (#660).
+  
 - Fix bug in `csem()` and `resampleData()` when the column given to `.id` is
   a factor with unused levels, for example after subsetting the data.
   `csem()` stopped with an error, and `resampleData()` returned empty

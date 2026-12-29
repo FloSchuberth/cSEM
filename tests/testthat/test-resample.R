@@ -135,3 +135,81 @@ test_that("resampleData() checks the number of folds against the smallest group"
                  .id = "group", .cv_folds = 5, .R = 1, .seed = 1),
     "number of folds")
 })
+
+test_that("resampleData() chooses the fold size per group in cross-validation", {
+  # 25 rows in total, but group "a" has 11. Based on 25 rows, each fold of
+  # group "a" got ceiling(11 / 5) = 3 rows, which left the fifth fold empty.
+  dat <- data_with_group(rep(c("a", "b"), c(11, 14)))
+  # split() warns if the group size is not a multiple of the number of folds
+  out <- suppressWarnings(
+    resampleData(.data = dat, .resample_method = "cross-validation",
+                 .id = "group", .cv_folds = 5, .R = 1, .seed = 1)
+  )
+  expect_true(all(sapply(out$a[[1]], nrow) > 0))
+  expect_equal(sum(sapply(out$a[[1]], nrow)), 11)
+})
+
+# ==============================================================================
+# resampleData(): objects in the user's workspace
+# ==============================================================================
+## Puts an object called data_split into the global environment, as a user
+## might have one, and returns a function that restores the previous state
+set_user_data_split <- function() {
+  had_obj <- exists("data_split", envir = globalenv(), inherits = FALSE)
+  old     <- if (had_obj) get("data_split", envir = globalenv())
+  assign("data_split", list(train = iris[1:5, ], test = iris[6:10, ]),
+         envir = globalenv())
+  function() {
+    if (had_obj) {
+      assign("data_split", old, envir = globalenv())
+    } else {
+      rm("data_split", envir = globalenv())
+    }
+  }
+}
+
+test_that("resampleData() ignores a user object called data_split", {
+  restore <- set_user_data_split()
+  on.exit(restore())
+  
+  out <- resampleData(.data = threecommonfactors, .resample_method = "bootstrap",
+                      .R = 3, .seed = 1)
+  expect_length(out, 3)
+  expect_equal(dim(out[[1]]), dim(threecommonfactors))
+  
+  out <- resampleData(.data = threecommonfactors, .resample_method = "jackknife")
+  expect_length(out, nrow(threecommonfactors))
+  
+  # Data taken from a cSEMResults object, as in predict() and in the
+  # jackknife of resamplecSEMResults()
+  out <- resampleData(res_single_linear, .resample_method = "cross-validation",
+                      .cv_folds = 5, .R = 3, .seed = 1)
+  expect_length(out, 3)
+  expect_length(out[[1]], 5)
+  expect_equal(sum(sapply(out[[1]], nrow)), nrow(threecommonfactors))
+})
+
+test_that("the jackknife in resamplecSEMResults() ignores a user object called data_split", {
+  restore <- set_user_data_split()
+  on.exit(restore())
+  
+  res  <- csem(threecommonfactors[1:30, ], model_comp)
+  out  <- resamplecSEMResults(res, .resample_method = "jackknife",
+                              .handle_inadmissibles = "ignore")
+  info <- out$Information$Information_resample
+  
+  expect_equal(info$Number_of_admissibles, 30)
+})
+
+test_that("predict() ignores a user object called data_split", {
+  restore <- set_user_data_split()
+  on.exit(restore())
+  
+  # .benchmark = "NA" avoids the warning on disattenuation for the lm benchmark
+  pred <- predict(res_single_linear, .benchmark = "NA", .cv_folds = 5,
+                  .seed = 1)
+  
+  # One element per repetition (.r = 1), each binding the test folds
+  expect_length(pred$Actual, 1)
+  expect_equal(nrow(pred$Actual[[1]]), nrow(threecommonfactors))
+})
