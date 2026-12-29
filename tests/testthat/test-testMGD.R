@@ -207,8 +207,7 @@ test_that("testMGD() labels differences by name if .parameters_to_compare is reo
   out <- testMGD(res, .parameters_to_compare = "eta1 =~ y13 + y11",
                  .approach_mgd = "Chin", .R_permutation = 5, .seed = 1,
                  .verbose = FALSE)
-  est <- lapply(res, function(x) x$Estimates$Loading_estimates[c("eta1", "eta1"),
-                                                             c("y11", "y13")][1, ])
+  est <- lapply(res, function(x) x$Estimates$Loading_estimates["eta1", c("y11", "y13")])
   
   diff <- out$Chin$Test_statistic$a_b
   expect_equal(diff[c("eta1 =~ y11", "eta1 =~ y13")],
@@ -226,4 +225,29 @@ test_that("testMGD() stops for jackknife resamples", {
               model_comp, .resample_method = "jackknife")
   expect_error(testMGD(res, .approach_mgd = "Sarstedt", .verbose = FALSE),
                "bootstrap resamples")
+})
+
+test_that("testMGD() pairs estimates, SEs and CIs by name if .parameters_to_compare is reordered", {
+  res <- csem(list(a = threecommonfactors[1:250, ], b = threecommonfactors[251:500, ]),
+              "eta2 ~ eta1
+               eta1 =~ y11 + y12 + y13
+               eta2 =~ y21 + y22 + y23")
+  args <- list(.approach_mgd = c("Keil", "Nitzl", "Henseler", "CI_para"),
+               .R_bootstrap = 20, .seed = 1, .verbose = FALSE)
+  o1 <- do.call(testMGD, c(list(res, .parameters_to_compare = "eta1 =~ y11 + y13"), args))
+  o2 <- do.call(testMGD, c(list(res, .parameters_to_compare = "eta1 =~ y13 + y11"), args))
+  nm <- c("eta1 =~ y11", "eta1 =~ y13")
+  
+  expect_equal(o2$Keil$Test_statistic$a_b[nm],  o1$Keil$Test_statistic$a_b[nm])
+  expect_equal(o2$Nitzl$Test_statistic$a_b[nm], o1$Nitzl$Test_statistic$a_b[nm])
+  expect_equal(o2$Nitzl$df$a_b[nm],             o1$Nitzl$df$a_b[nm])
+  
+  c1 <- o1$CI_para$Decision[[1]]$a_b[[1]]
+  c2 <- o2$CI_para$Decision[[1]]$a_b[[1]]
+  expect_equal(c2[match(nm, c2$Name), ], c1[match(nm, c1$Name), ],
+               ignore_attr = TRUE)
+  
+  # print() pairs test statistic names and p-values by position
+  expect_identical(names(o2$Henseler$Test_statistic$a_b),
+                   names(o2$Henseler$P_value$none$a_b))
 })
