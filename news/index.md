@@ -3,6 +3,19 @@
 ## cSEM 0.7.1.9000 (development version)
 
 - Fix bug in
+  [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md):
+  an object called `data_split` in the user’s workspace was resampled in
+  place of the data. This affected the jackknife in
+  [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md)
+  as well as cross-validation in
+  [`predict()`](https://rdrr.io/r/stats/predict.html) and
+  [`testCVPAT()`](https://floschuberth.github.io/cSEM/reference/testCVPAT.md).
+  In addition, cross-validation with groups chose the fold size from the
+  total number of observations instead of the size of each group, which
+  could leave a fold empty. Thanks to M-Colley for this contribution
+  ([\#660](https://github.com/FloSchuberth/cSEM/issues/660)).
+
+- Fix bug in
   [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) and
   [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
   when the column given to `.id` is a factor with unused levels, for
