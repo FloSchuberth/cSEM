@@ -211,8 +211,17 @@ test_that("predict() works with empty categories and only ordinal indicators", {
     expect_length(thr$y12, 3)
     expect_length(thr$y22, 3)
     for (approach in c("mean", "mode")) {
-      out <- predict(res, .test_data = dat[401:500, ], .seed = 1,
-                     .approach_score_target = approach)
+      # Rounded lm benchmark predictions can be constant if a category is
+      # empty. The test checks the target predictions only.
+      out <- withCallingHandlers(
+        predict(res, .test_data = dat[401:500, ], .seed = 1,
+                .approach_score_target = approach),
+        warning = function(w) {
+          if (startsWith(conditionMessage(w), "The benchmark predictions")) {
+            invokeRestart("muffleWarning")
+          }
+        }
+      )
       expect_s3_class(out, "cSEMPredict")
       pred <- as.matrix(out$Predictions_target[[1]])
       expect_true(all(pred %in% 1:4))
@@ -285,4 +294,36 @@ test_that("the UM, UR and UD proportions of predict() add up to one", {
       ((mean(p[, x]) - mean(a[, x]))^2 + var(a[, x] - p[, x]))
   })
   expect_equal(m$UD_target, unname(ud))
+})
+
+### Q2_predict uses the raw prediction errors (#663)
+test_that("Q2_predict compares squared errors with the training mean", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  y <- c("sat1", "sat2", "sat3")
+  test <- satisfaction[201:250, ]
+  out <- predict(csem(satisfaction, model), .test_data = test)
+  press <- colSums(out$Residuals_target[[1]]^2)
+  sso <- colSums(sweep(as.matrix(test[, y]), 2, colMeans(satisfaction[, y]))^2)
+  
+  expect_equal(out$Prediction_metrics$Q2_predict, unname(1 - press / sso))
+})
+
+test_that("calculateq2() pairs NA rows of target and mean benchmark", {
+  res <- cbind(a = c(1, -1, 2, NA))
+  mb  <- cbind(a = c(2,  1, 3, 4))
+  # Rows 1 to 3 only: 1 - (1 + 1 + 4) / (4 + 1 + 9)
+  expect_equal(cSEM:::calculateq2(res, mb), c(a = 1 - 6 / 14))
+  # All target residuals NA: NaN instead of 1
+  expect_true(is.nan(cSEM:::calculateq2(res * NA, mb)))
+})
+
+test_that("predict() with default arguments does not warn about disattenuation", {
+  expect_no_warning(
+    predict(res_single_linear, .cv_folds = 2, .seed = 1),
+    message = "Disattenuation is not applicable"
+  )
 })
