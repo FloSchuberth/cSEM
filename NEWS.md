@@ -1,4 +1,11 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `testHausman()`: if not every structural equation had
+  instruments, coefficients were assigned to the wrong equation, listed
+  twice, or the function stopped with an error. Estimates and standard
+  errors were not affected, only their assignment to equations. Each
+  equation with instruments now has one row per regressor and one per
+  first-stage residual. Thanks to M-Colley for this contribution (#658).
+
 - Fix bug in `testMGD()` with `.parameters_to_compare`: if the comparison
   model listed parameters in a different order than the model estimates,
   parameter differences were labeled with the names of other parameters.
