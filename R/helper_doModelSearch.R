@@ -94,10 +94,12 @@ calculateFitness <- function(.matrix_vector,
   model <- .model_org
   model$structural <- struc_model
   
+  # Estimate the candidate with the settings of the original model.
+  # .id is dropped because .args$.data already holds the data of a single
+  # group (same approach as in calculateModelSelectionCriteria()).
   args <- .args
   args$.model <- model
-  args$.resample_method <- "none"
-  args[[".id"]] <- NULL
+  args$.id <- NULL
   out <- do.call(csem, args)
   if (sum(verify(out)) != 0){
     return(.fbar)
