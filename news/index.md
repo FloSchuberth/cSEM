@@ -2,6 +2,32 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html):
+  `Q2_predict` subtracted the test-set mean from the prediction errors
+  of the target model and of the mean benchmark before squaring. A
+  systematic bias of the predictions was therefore ignored, and the
+  benchmark was the test mean instead of the training mean. `Q2_predict`
+  now compares the sum of squared prediction errors with that of the
+  training-sample mean (Shmueli et al. 2016, 2019). Values of
+  `Q2_predict` therefore differ from earlier versions. In addition,
+  observations without a target prediction
+  (`.handle_inadmissibles = "set_NA"`) are now also excluded from the
+  benchmark, and `Q2_predict` is `NaN` instead of 1 if no target
+  prediction is available. Thanks to M-Colley for this contribution
+  ([\#663](https://github.com/FloSchuberth/cSEM/issues/663)).
+
+- [`predict()`](https://rdrr.io/r/stats/predict.html) no longer warns
+  that disattenuation is not applicable to the `lm` benchmark. The
+  warning appeared for every call with the default arguments. Results
+  are not affected
+  ([\#663](https://github.com/FloSchuberth/cSEM/issues/663)).
+
+- [`predict()`](https://rdrr.io/r/stats/predict.html): the warning about
+  predictions that are equal for all test observations now states
+  whether the target or the benchmark predictions are affected. The help
+  page now lists `$Predictions_target` instead of `$Prediction_target`
+  ([\#663](https://github.com/FloSchuberth/cSEM/issues/663)).
+
 - Fix bug in
   [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
   with grouped data (`.id` or a list of data sets) and

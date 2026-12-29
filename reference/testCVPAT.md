@@ -147,8 +147,6 @@ res <- csem(dat_train,
 
 # Predict using a user-supplied training data set
 pp <- predict(res, .test_data = dat_test)
-#> Warning: The following warning occured in the `predict()` function:
-#> Disattenuation is not applicable to benchmark `lm` and ignored.
 pp
 #> ________________________________________________________________________________
 #> ----------------------------------- Overview -----------------------------------
@@ -168,10 +166,10 @@ pp
 #> 
 #> 
 #>   Name    MAE target  MAE benchmark  RMSE target RMSE benchmark   Q2_predict
-#>   AA0         1.2125         1.1715       1.5575         1.5071       0.4625
-#>   AA1         1.5319         1.6499       1.9005         1.9800       0.2794
-#>   AA2         0.9891         0.9491       1.3993         1.3619       0.4396
-#>   AA3         1.0564         1.0431       1.4434         1.4019       0.3656
+#>   AA0         1.2125         1.1715       1.5575         1.5071       0.4692
+#>   AA1         1.5319         1.6499       1.9005         1.9800       0.2645
+#>   AA2         0.9891         0.9491       1.3993         1.3619       0.4581
+#>   AA3         1.0564         1.0431       1.4434         1.4019       0.3633
 #> ________________________________________________________________________________
 
 ### Compute prediction metrics  ------------------------------------------------
