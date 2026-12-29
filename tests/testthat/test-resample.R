@@ -74,9 +74,13 @@ test_that("an inner jackknife after a jackknife reports N - 1 runs", {
 
 test_that("an inner jackknife after a bootstrap reports N runs", {
   res  <- csem(threecommonfactors[1:20, ], model_comp)
-  out  <- resamplecSEMResults(res, .resample_method = "bootstrap", .R = 5,
-                              .resample_method2 = "jackknife",
-                              .handle_inadmissibles = "ignore")
+  # With N = 20, some bootstrap samples give inadmissible estimates, for
+  # which the inner jackknife warns
+  out  <- suppressWarnings(
+    resamplecSEMResults(res, .resample_method = "bootstrap", .R = 5,
+                        .resample_method2 = "jackknife",
+                        .handle_inadmissibles = "ignore", .seed = 1)
+  )
   info <- out$Information$Information_resample
   
   expect_equal(info$Number_of_runs, 5)
