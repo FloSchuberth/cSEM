@@ -429,6 +429,15 @@ csem <- function(
       .data <- as.data.frame(.data)
     }
     
+    if(anyNA(.data[, .id])) {
+      stop2(
+        "The following error occured in the `csem()` function:\n",
+        "The column given to `.id` contains missing values in rows: ",
+        paste0("`", rownames(.data)[is.na(.data[, .id])], "`", collapse = ", "),
+        "\nRemove these rows or assign them to a group."
+      )
+    }
+    
     data_split <- split(.data, f = .data[, .id], drop = TRUE)
     out <- lapply(data_split, function(x) {
       if(is.numeric(.id)) {

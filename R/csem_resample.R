@@ -191,8 +191,17 @@ resampleData <- function(
         .data <- as.data.frame(.data)
       }
       
+      if(anyNA(.data[, .id])) {
+        stop2(
+          "The following error occured in the `resampleData()` function:\n",
+          "The column given to `.id` contains missing values in rows: ",
+          paste0("`", rownames(.data)[is.na(.data[, .id])], "`", collapse = ", "),
+          "\nRemove these rows or assign them to a group."
+        )
+      }
+      
       data       <- .data 
-      data_split <- split(.data, f = .data[, .id])
+      data_split <- split(.data, f = .data[, .id], drop = TRUE)
       id         <- .id
 
     } else if(any(class(.data) == "list")) {
@@ -293,7 +302,7 @@ resampleData <- function(
       if(exists("data_split")) {
         ## The number of folds cannot be larger than the minimum number of
         ## rows/observations for all data sets in data_split
-        if(max(sapply(data_split, nrow)) < .cv_folds) {
+        if(min(sapply(data_split, nrow)) < .cv_folds) {
           stop2(
             "The following error occured in the `resampleData()` function:\n",
             "The number of folds is larger than the number of observations", 
