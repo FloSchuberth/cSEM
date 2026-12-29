@@ -61,9 +61,8 @@ testHausman(
 
 ## Details
 
-Calculates the regression-based Hausman test to be used to compare OLS
-to 2SLS estimates or 2SLS to 3SLS estimates. See e.g., Wooldridge (2010)
-(pages 131 f.) for details.
+Calculates the regression-based Hausman test to compare OLS to 2SLS
+estimates. See e.g., Wooldridge (2010) (pages 131 f.) for details.
 
 The function is somewhat experimental. Only use if you know what you are
 doing.
@@ -155,17 +154,17 @@ test_ha
 #>   Dependent construct: 'eta5'
 #> 
 #>  Independent construct    Estimate  Std. error   t-stat.   p-value
-#>  eta1                      -0.3000      0.0925   -3.2424    0.0012
-#>  eta2                       0.4999      0.0908    5.5030    0.0000
-#>  eta6                       0.2501      0.1066    2.3470    0.0189
-#>  Resid_eta6                 0.9784      0.2298    4.2574    0.0000
+#>  eta1                      -0.3000      0.0710   -4.2229    0.0000
+#>  eta2                       0.4999      0.0915    5.4627    0.0000
+#>  eta6                       0.2501      0.0975    2.5655    0.0103
+#>  Resid_eta6                 0.9784      0.2482    3.9429    0.0001
 #> 
 #>   Dependent construct: 'eta6'
 #> 
 #>  Independent construct    Estimate  Std. error   t-stat.   p-value
-#>  eta3                       0.4999      0.0556    8.9952    0.0000
-#>  eta4                       0.2501      0.0600    4.1712    0.0000
-#>  eta5                       0.5001      0.1041    4.8039    0.0000
-#>  Resid_eta5                -0.0056      0.1378   -0.0405    0.9677
+#>  eta3                       0.4999      0.0584    8.5655    0.0000
+#>  eta4                       0.2501      0.0608    4.1113    0.0000
+#>  eta5                       0.5001      0.0995    5.0272    0.0000
+#>  Resid_eta5                -0.0056      0.1211   -0.0461    0.9632
 #> ________________________________________________________________________________
 ```
