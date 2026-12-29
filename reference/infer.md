@@ -187,17 +187,17 @@ a <- csem(satisfaction, model, .resample_method = "bootstrap", .R = 20,
 inf <- infer(a)
 
 inf$Path_estimates$CI_basic
-#>      EXPE ~ IMAG QUAL ~ EXPE VAL ~ EXPE VAL ~ QUAL  SAT ~ IMAG SAT ~ EXPE
-#> 95%L   0.6117222    1.006203  -5.020306   4.504093 -0.22951726   1.367597
-#> 95%U   0.7909929    1.037031  -3.619338   5.915286  0.02358925   2.839269
+#>      EXPE ~ IMAG QUAL ~ EXPE VAL ~ EXPE VAL ~ QUAL SAT ~ IMAG SAT ~ EXPE
+#> 95%L   0.6043387    1.024295  -5.284774   5.116744 -0.2324769   1.632260
+#> 95%U   0.8120416    1.072521  -4.278180   6.140217  0.1458239   2.960526
 #>      SAT ~ QUAL SAT ~ VAL LOY ~ IMAG LOY ~ SAT
-#> 95%L  -3.968314  1.633377 0.07605141 0.3599455
-#> 95%U  -2.017275  2.394510 0.46275730 0.7777324
+#> 95%L  -3.927898  1.211232  0.1289035 0.3749650
+#> 95%U  -2.001987  2.341754  0.4358083 0.7269793
 inf$Indirect_effect$sd
 #> QUAL ~ IMAG  VAL ~ IMAG  VAL ~ EXPE  SAT ~ IMAG  SAT ~ EXPE  SAT ~ QUAL 
-#>  0.05112847  0.05986879  0.42845259  0.06687712  0.40065239  0.72032145 
+#>  0.05907032  0.06798662  0.33434980  0.06819175  0.31541660  0.71196735 
 #>  LOY ~ IMAG  LOY ~ EXPE  LOY ~ QUAL   LOY ~ VAL 
-#>  0.06637335  0.08596922  0.35016539  0.17272096 
+#>  0.07198558  0.09262305  0.29918419  0.17542942 
 
 ### Compute the bias-corrected and accelerated and/or the studentized t-inverval.
 ## For the studentied t-interval confidence interval a double bootstrap is required.
