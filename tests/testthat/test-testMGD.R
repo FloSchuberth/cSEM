@@ -196,6 +196,7 @@ test_that("testMGD() reports the bootstrap seed if only CI_para is used", {
   expect_false(anyNA(unlist(info$Number_admissibles)))
 })
 
+
 test_that("testMGD() labels differences by name if .parameters_to_compare is reordered", {
   res <- csem(list(a = threecommonfactors[1:250, ], b = threecommonfactors[251:500, ]),
               "eta2 ~ eta1
@@ -212,4 +213,17 @@ test_that("testMGD() labels differences by name if .parameters_to_compare is reo
   diff <- out$Chin$Test_statistic$a_b
   expect_equal(diff[c("eta1 =~ y11", "eta1 =~ y13")],
                stats::setNames(est$a - est$b, c("eta1 =~ y11", "eta1 =~ y13")))
+
+})
+  
+test_that("testMGD() stops for jackknife resamples", {
+  model_comp <- "
+  eta2 ~ eta1
+  eta1 <~ y11 + y12 + y13
+  eta2 <~ y21 + y22 + y23
+  "
+  res <- csem(list(threecommonfactors[1:30, ], threecommonfactors[31:60, ]),
+              model_comp, .resample_method = "jackknife")
+  expect_error(testMGD(res, .approach_mgd = "Sarstedt", .verbose = FALSE),
+               "bootstrap resamples")
 })
