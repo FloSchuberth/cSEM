@@ -1,4 +1,14 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `print()` and `plot()` for results of
+  `doNonlinearEffectsAnalysis()` on multi-group objects. `print()` and
+  `plot(.plot_type = "floodlight")` stopped with an error, and the default
+  simple effects plot was empty. `print()` now prints each group and `plot()`
+  returns a named list with one plot per group.
+
+- Fix bug in `doNonlinearEffectsAnalysis()`: `.values_moderator`,
+  `.value_independent` and `.alpha` were ignored for multi-group results.
+  Thanks to M-Colley for this contribution (#669).
+
 - Fix bug in `doModelSearch()`: the candidate models were estimated with the
   default arguments of `csem()` on the standardized data. Settings of `.object`
   such as `.disattenuate`, `.PLS_weight_scheme_inner` or `.approach_cor_robust`

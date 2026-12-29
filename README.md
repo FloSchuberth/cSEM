@@ -59,6 +59,8 @@ the fixes change results compared with cSEM 0.7.1:
   now an S3 method, and `.object` is deprecated in favor of `object`.
 - `testMICOM()` was revised and stops for models with categorical
   indicators.
+- `doNonlinearEffectsAnalysis()` now uses `.values_moderator`,
+  `.value_independent` and `.alpha` for multi-group results.
 - `.sign_change_option = "individual"` and PCA weights for single
   indicators now work, and several printing and progress-bar issues are
   fixed.
@@ -769,7 +771,7 @@ predict(res, .seed = 2026)
     ##   sat3          1.3457         1.2995       1.6799         1.6617       0.2035
     ##   sat4          1.3257         1.2865       1.6797         1.6477       0.2656
     ##   loy1          1.7154         1.7065       2.2619         2.2821       0.2580
-    ##   loy2          1.4833         1.4593       1.9092         1.9004       0.1365
+    ##   loy2          1.4833         1.4593       1.9092         1.9004       0.1364
     ##   loy3          1.7231         1.7177       2.3143         2.3332       0.2538
     ##   loy4          1.7023         1.7152       2.1922         2.2272       0.0796
     ## ________________________________________________________________________________
