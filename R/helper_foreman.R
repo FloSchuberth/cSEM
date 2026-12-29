@@ -534,8 +534,7 @@ calculateReliabilities <- function(
           }
           
           # Extract loading estimates
-          lambda           <- res_lavaan@Model@GLIST$lambda
-          dimnames(lambda) <- res_lavaan@Model@dimNames[[1]]
+          lambda <- lavaan::lavInspect(res_lavaan, "std.all")$lambda
           
           # Extract weights for construct j
           w <- W[j, indicator_names, drop = FALSE]

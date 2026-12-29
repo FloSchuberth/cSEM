@@ -30,150 +30,43 @@ procedures (e.g., verify admissibility of the estimates, assess the
 model fit, test the model fit, compute confidence intervals, compare
 groups, etc.).
 
-## News (2026-12-27):
+## News
 
-- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA`
-  for the bootstrap seed, the number of bootstrap runs and the number of
-  admissible results, also in `print()`. The test decisions were not
-  affected. The help page now names the approach `"CI_para"` instead of
-  `"CI_param"`. Thanks to M-Colley for this contribution.
+The development version (cSEM 0.7.1.9000) fixes several bugs. Some of
+the fixes change results compared with cSEM 0.7.1:
 
-- Fix: `print()` for the output of `assess()` failed for models with
-  fewer than two constructs modeled as common factors. It now states
-  that the HTMT and HTMT2 could not be computed. `exportToExcel()` now
-  writes `NA` to the HTMT and HTMT2 sheets in this case. Thanks to
-  M-Colley for this contribution.
+- Multi-group tests: `testMGD()` with a reordered
+  `.parameters_to_compare` now pairs each parameter with its own
+  standard error and confidence interval (`"Keil"`, `"Nitzl"`,
+  `"CI_para"`) and labels all results correctly.
+- Second-order constructs: with `.approach_2ndorder = "mixed"`, the
+  first stage now regresses each first-order construct only on its own
+  second-order common factor, not on all of them.
+- Inference: BCa intervals now compute the acceleration from jackknife
+  estimates.
+- Weights and reliabilities: Croon’s approach (e.g., `"unit"`,
+  `"bartlett"`, `"regression"`, `"PCA"`) now uses standardized loadings.
+  `"GENVAR"` and `"SSQCORR"` now optimize the criteria of Kettenring
+  (1971), and the signs of the weights of all Kettenring approaches are
+  determined.
+- Assessment: corrected GFI (ML and GLS), relative GoF, `calculateDf()`
+  for second-order models with correlated measurement errors, and
+  `calculateDf()` and `calculateCN()` for multi-group results.
+- Prediction: the `lm` benchmark now includes an intercept, ordinal
+  indicators with empty categories are handled, the benchmark is
+  estimated if `.test_data` is given, and the disturbance proportion
+  `UD` is corrected, so `UM`, `UR` and `UD` add up to 1. `predict()` is
+  now an S3 method, and `.object` is deprecated in favor of `object`.
+- `testMICOM()` was revised and stops for models with categorical
+  indicators.
+- `.sign_change_option = "individual"` and PCA weights for single
+  indicators now work, and several printing and progress-bar issues are
+  fixed.
 
-- Fix: `predict()` with ordinal indicators failed, or assigned test
-  observations to the wrong category, if a category did not occur in the
-  training data (e.g., in a cross-validation fold). Empty categories,
-  including the last one, are now handled, and
-  `.approach_score_target = "mode"` and
-  `.approach_score_benchmark = "mode"` return the correct category in
-  this case. Estimates are not affected. Predictions differ from earlier
-  versions only for data with empty categories or extreme scores. Thanks
-  to M-Colley for this contribution.
-
-- Fix: `calculateRelativeGoF()` averaged the outer model term over all
-  indicators instead of over constructs, so the relative GoF was too
-  small by the factor sqrt(Q/P), with Q the number of constructs with
-  more than one indicator and P their number of indicators. It now
-  follows Tenenhaus et al. (2004) and reproduces Henseler and Sarstedt
-  (2013). The function warns if constructs modeled as common factors are
-  disattenuated (e.g., PLSc), since the index can then exceed 1. Results
-  therefore differ from earlier versions. Thanks to M-Colley for this
-  contribution.
-
-- Fix: for multi-group results, `calculateDf()` ignored `.null_model`
-  and `calculateCN()` ignored `.alpha`, so both returned the values for
-  the default arguments. `assess()` is not affected. Thanks to M-Colley
-  for this contribution.
-
-- Fix: the GFI returned by `assess()` and `calculateGFI()` was wrong for
-  `.type_gfi = "ML"` (the default) and `"GLS"`. GFI values, including
-  those used by `testOMF()` with `.fit_measures = TRUE`, therefore
-  differ from earlier versions. The GFI based on ULS is not affected.
-  Thanks to M-Colley for this contribution.
-
-- Fix: the default `lm` benchmark of `predict()` was fitted without an
-  intercept, so its predictions, residuals, RMSE and MAE were wrong for
-  data that are not centered. Results for `.benchmark = "lm"` therefore
-  differ from earlier versions. Thanks to M-Colley for this
-  contribution.
-
-- Fix: `.approach_weights = "GENVAR"` returned the `"SUMCORR"` solution,
-  and `"SSQCORR"` minimized the absolute sum of the composite
-  correlations. Both criteria are now optimized as defined by Kettenring
-  (1971), so their estimates differ from earlier versions. The signs of
-  the weights of all Kettenring approaches are now determined by the
-  composite loadings. Thanks to M-Colley for this contribution.
-
-- `predict()` is now an S3 method for `stats::predict()`. Previously,
-  loading cSEM masked `stats::predict()`, so `predict()` failed for
-  other models such as `lm`. The first argument is renamed from
-  `.object` to `object`. `predict(.object = res)` still works but is
-  deprecated. Thanks to stolucc for reporting this issue and to M-Colley
-  for this contribution.
-
-- Fix: PCA weights (`.approach_weights = "PCA"` or mode `"PCA"` in
-  `.PLS_modes`) failed for constructs with a single indicator. Thanks to
-  stolucc for reporting this issue.
-
-- Fix: `print.assess()` prints now RMS_theta_mi correctly.
-
-- Fix: `.sign_change_option = "individual"` in `csem()` and
-  `resamplecSEMResults()` failed as soon as a sign flipped (for
-  second-order models in every resample), and total and indirect effects
-  were flipped according to the weights.
-
-- Revision of `testMICOM()`. Results can differ from cSEM 0.7.1:
-
-  - Stop for models with categorical indicators (OrdPLS), for which
-    MICOM is not applicable.
-
-  - Fix: the Step 2 composite scores are now computed from the
-    standardized pooled indicators. Previously, the test statistic and
-    its p-value depended on the units of the indicators. Thanks to
-    bashar-al-aghao for reporting this issue.
-
-  - P-values are now computed with the correction of Phipson and Smyth
-    (2010), as in `testMGD()`, so they never equal 0. Step 3 p-values
-    are based on the equal-tailed permutation distribution, in line with
-    Henseler et al. (2016).
-
-  - New argument `.alpha` to set the significance level(s). For each
-    level, `testMICOM()` returns the quantile of the Step 2 permutation
-    distribution, the Step 3 percentile intervals, and the test
-    decisions.
-
-  - Fix: with three or more groups, results could be reported under the
-    wrong group pair.
-
-  - Additional warnings (more than two groups without p-value
-    adjustment, inadmissible pooled estimation in Step 3), and `.R`
-    larger than 10,000 is now possible.
-
-- Release of cSEM version 0.7.1.
-
-- Extend calculateHTMT() to allow for asymptotic inference for the HTMT.
-  Thanks to Jason Berger for his contribution.
-
-- Fix bug in calculating the moments used to estimate non-linear models.
-
-- Fix bug in testMICOM(). Thanks to manzi0 for this contribution!
-
-- Fix issue with setting a seed in non-interactive session. Thanks to
-  Kjell S. Slupphaug and Jason Berger for their contribution.
-
-- Fix bug in PLS-PM estimation of non-linear models involving
-  second-order constructs. Thanks to Kjell S. Slupphaug for this
-  contribution.
-
-- Fix smaller issue in the print function for `assess()`.
-
-- Replace helper function from the matrixcalc package. Thanks to
-  Kjell S. Slupphaug for this contribution.
-
-- Replace the polycor package by a more efficient implementation to
-  calculate polychoric/polyserial correlations. Thanks to Kjell S.
-  Slupphaug who contributed this implementation.
-
-- Adjust p-value calculation in testMGD in case of permutation-based
-  tests to prevent that p-values can be exactly 0. Thanks to Michael
-
-- Fix bug in BasicCIResample(). Thanks to Michael Truong.
-
-- Implementation of doModelSearch() to perform AGAS-PLS. Thanks to
-  Gloria Pietropolli.
-
-- Release of cSEM version 0.6.1
-
-- Release of cSEM Version 0.6.0
-
-- Implementation of a `plot()` function to visualize cSEM models. Thanks
-  to Nguyen.
-
-- Enhancement of the `predict()` function
+Thanks to M-Colley, stolucc and bashar-al-aghao for their contributions
+and reports. See
+[NEWS.md](https://github.com/FloSchuberth/cSEM/blob/master/NEWS.md) for
+details on all changes and earlier versions.
 
 ## Installation
 
@@ -1089,13 +982,14 @@ infer(b1, .quantity = c("CI_standard_z", "CI_percentile")) # no print method yet
 Both bootstrap and jackknife resampling support platform-independent
 multiprocessing as well as setting random seeds via the [future
 framework](https://github.com/futureverse/future/). For multiprocessing
-simply set `.eval_plan = "multisession"` in which case the maximum
-number of available cores is used if not on Windows. On Windows as many
-separate R instances are opened in the background as there are cores
-available instead. Note that this naturally has some overhead so for a
-small number of resamples multiprocessing will not always be faster
-compared to sequential (single core) processing (the default). Seeds are
-set via the `.seed` argument.
+set `.eval_plan = "multisession"`, in which case the resamples are
+computed in separate R sessions running in the background. On Linux and
+macOS, `.eval_plan = "multicore"` (forked processes) is available as
+well; it is not supported on Windows and when running R from RStudio.
+Note that this naturally has some overhead. So for a small number of
+resamples multiprocessing will not always be faster compared to
+sequential (single core) processing (the default). Seeds are set via the
+`.seed` argument.
 
 ``` r
 b <- csem(

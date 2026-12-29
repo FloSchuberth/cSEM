@@ -172,6 +172,8 @@
 #'   For "*ignore*" all results are returned even if all or some of the replications
 #'   yielded inadmissible results (i.e. number of results returned is equal to `.R`). 
 #'   For "*replace*" resampling continues until there are exactly `.R` admissible solutions. 
+#'   `testMGD()` stops if more than `10 * .R_permutation` permutation runs 
+#'   are inadmissible.
 #'   Defaults to "*replace*" to accommodate all approaches.
 #'   
 #' @return If `.output_type = "complete"` a list of class `cSEMTestMGD`. Technically, `cSEMTestMGD` is a 
@@ -372,6 +374,24 @@ testMGD <- function(
   # All these approaches require bootstrap
   if(any(.approach_mgd %in% c("all", "Sarstedt", "Keil", "Nitzl", "Henseler", "CI_para","CI_overlap"))) {
 
+    # The approaches below assume bootstrap resamples
+    if(inherits(.object, "cSEMResults_resampled")) {
+      method <- if(inherits(.object, "cSEMResults_2ndorder")) {
+        .object[[1]]$Second_stage$Information$Resamples$Information_resample$Method
+      } else {
+        .object[[1]]$Information$Information_resample$Method
+      }
+      if(method != "bootstrap") {
+        stop2(
+          "The following error occured in the `testMGD()` function:\n",
+          "The approaches by Sarstedt et al. (2011), Keil et al. (2000),",
+          " Nitzl (2010), Henseler (2007), CI_para, and CI_overlap require",
+          " bootstrap resamples, but the object contains ", method, " resamples.",
+          " Rerun `csem()` with `.resample_method = 'bootstrap'`."
+        )
+      }
+    }  
+    
     # Check if .object already contains resamples; if not, run bootstrap
     if(!inherits(.object, "cSEMResults_resampled")) {
       if(.verbose) {
@@ -623,8 +643,7 @@ testMGD <- function(
     repeat{
       # Counter
       counter <- counter + 1
-      progress_bar_csem(message = sprintf("Permutation run = %g", counter))
-      
+
       # Permutate data
       X_temp <- cbind(X_all, id = sample(id))
       
@@ -684,24 +703,27 @@ testMGD <- function(
         ref_dist[[counter]] <- NA
         
       } else {# status is not ok and .handle_inadmissibles == "replace"
-        # Reset counter and raise number of inadmissibles by 1
+        # Reset counter and raise number of inadmissibles by 1. The run is
+        # repeated, so the progress bar is not advanced.
         counter <- counter - 1
         n_inadmissibles <- n_inadmissibles + 1
+        
+        if(n_inadmissibles > 10 * .R_permutation) {
+          stop2("The following error occured in the `testMGD()` function:\n",
+                "More than ", 10 * .R_permutation, " inadmissible permutation runs.",
+                " Consider `.handle_inadmissibles = 'ignore'`.")
+        }
+        
+        next
       }
       
-      # Update progres bar
-      # if(.verbose){
-      #   setTxtProgressBar(pb, counter)
-      # }
+      progress_bar_csem(message = sprintf("Permutation run = %g", counter))
       
       # Break repeat loop if .R results have been created.
       if(length(ref_dist) == .R_permutation) {
         break
-      } else if(counter + n_inadmissibles == 10000) { 
-        # Stop if 10000 runs did not result in insufficient admissible results
-        stop("Not enough admissible result.", call. = FALSE)
       }
-    } # END repeat 
+    } # END repeat
   }) # END with_progress
 
   
@@ -960,9 +982,12 @@ testMGD <- function(
 
     
     # Calculation of the probability
+    # Use the order of the (dummy) test statistic, since print() pairs
+    # names and p-values by position. names_param has a different order
+    # (comparison model order, and weights before loadings).
     pvalue_Henseler <- lapply(pairs_centered,function(x){
       calculatePr(.resample_centered = x,
-                  .parameters_to_compare = names_param)
+                  .parameters_to_compare = names(teststat_Henseler[[1]]))
     })
     
     # Adjust p-value in case of multiple comparisons
