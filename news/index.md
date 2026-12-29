@@ -3,6 +3,20 @@
 ## cSEM 0.7.1.9000 (development version)
 
 - Fix bug in
+  [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
+  with grouped data (`.id` or a list of data sets) and
+  `.resample_method = "bootstrap"` or `"cross-validation"`: each group
+  was resampled with the same random number stream. Groups of equal size
+  were therefore resampled with the same row positions, and future.apply
+  warned that random numbers were generated without a declared seed.
+  Each group and run now has its own random number stream. For a given
+  `.seed`, resamples of the first group are unchanged, but resamples of
+  all further groups differ from earlier versions. Functions that call
+  [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
+  internally are not affected, as they do not resample grouped data with
+  these methods.
+
+- Fix bug in
   [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md):
   an object called `data_split` in the user’s workspace was resampled in
   place of the data. This affected the jackknife in
