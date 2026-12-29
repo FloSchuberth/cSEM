@@ -1,4 +1,15 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `csem()` and `resampleData()` when the column given to `.id` is
+  a factor with unused levels, for example after subsetting the data.
+  `csem()` stopped with an error, and `resampleData()` returned empty
+  resamples for each unused level without a warning. Unused levels are now
+  dropped. In addition, both functions now stop if the column given to `.id`
+  contains missing values. Previously, these observations were dropped
+  without a warning. `resampleData()` with
+  `.resample_method = "cross-validation"` now stops if `.cv_folds` exceeds
+  the number of observations of the smallest group. Previously, only the
+  largest group was checked. Thanks to M-Colley for this contribution (#661).
+
 - Fix bug in `predict()`: the disturbance proportion of the MSE (`UD_target`
   and `UD_benchmark`) was computed with the squared variance of the actual
   values instead of the variance. `UD` was too large for indicators with a
