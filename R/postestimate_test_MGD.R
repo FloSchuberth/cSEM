@@ -982,9 +982,12 @@ testMGD <- function(
 
     
     # Calculation of the probability
+    # Use the order of the (dummy) test statistic, since print() pairs
+    # names and p-values by position. names_param has a different order
+    # (comparison model order, and weights before loadings).
     pvalue_Henseler <- lapply(pairs_centered,function(x){
       calculatePr(.resample_centered = x,
-                  .parameters_to_compare = names_param)
+                  .parameters_to_compare = names(teststat_Henseler[[1]]))
     })
     
     # Adjust p-value in case of multiple comparisons
