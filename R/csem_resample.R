@@ -316,18 +316,12 @@ resampleData <- function(
           future.apply::future_lapply(1:.R, function(x) {
             # shuffle data set
             y <- y[sample(1:nrow(y)), ]
-            if(ceiling(nrow(data)/.cv_folds)*.cv_folds - nrow(data) < ceiling(nrow(data)/.cv_folds)){
-              
-            #In case that warnings occur, the splitting of the data set might be changed  
-            #suppressWarnings(
-              split(as.data.frame(y), rep(1:.cv_folds, 
-                                          each = ceiling(nrow(y)/.cv_folds)))
-            #)
-            }else{
-              #suppressWarnings(
+            if(ceiling(nrow(y)/.cv_folds)*.cv_folds - nrow(y) < ceiling(nrow(y)/.cv_folds)){
+                split(as.data.frame(y), rep(1:.cv_folds, 
+                                            each = ceiling(nrow(y)/.cv_folds)))
+            } else {
                 split(as.data.frame(y), rep(1:.cv_folds, 
                                             each = floor(nrow(y)/.cv_folds)))
-              #) 
             }
           }, future.seed = .seed)
         })
