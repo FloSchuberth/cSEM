@@ -52,8 +52,10 @@ the fixes change results compared with cSEM 0.7.1:
   and
   [`calculateCN()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
   for multi-group results.
-- Prediction: the `lm` benchmark now includes an intercept, and ordinal
-  indicators with empty categories are handled.
+- Prediction: the `lm` benchmark now includes an intercept, ordinal
+  indicators with empty categories are handled, the benchmark is
+  estimated if `.test_data` is given, and the disturbance proportion
+  `UD` is corrected, so `UM`, `UR` and `UD` add up to 1.
   [`predict()`](https://rdrr.io/r/stats/predict.html) is now an S3
   method, and `.object` is deprecated in favor of `object`.
 - [`testMICOM()`](https://floschuberth.github.io/cSEM/reference/testMICOM.md)
