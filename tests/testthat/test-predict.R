@@ -219,7 +219,6 @@ test_that("predict() works with empty categories and only ordinal indicators", {
   }
 })
 
-<<<<<<< HEAD
 test_that("the UM, UR and UD proportions of predict() add up to one", {
   model <- "
   SAT ~ IMAG
@@ -232,7 +231,7 @@ test_that("the UM, UR and UD proportions of predict() add up to one", {
   expect_equal(m$UM_target + m$UR_target + m$UD_target, rep(1, 3))
   expect_equal(m$UM_benchmark + m$UR_benchmark + m$UD_benchmark, rep(1, 3))
 })
-=======
+
 test_that("predict() estimates the benchmark if .test_data is given", {
   model <- "
   EXPE ~ IMAG
