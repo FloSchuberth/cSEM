@@ -302,3 +302,12 @@ test_that("Q2_predict compares squared errors with the training mean", {
   
   expect_equal(out$Prediction_metrics$Q2_predict, unname(1 - press / sso))
 })
+
+test_that("calculateq2() pairs NA rows of target and mean benchmark", {
+  res <- cbind(a = c(1, -1, 2, NA))
+  mb  <- cbind(a = c(2,  1, 3, 4))
+  # Rows 1 to 3 only: 1 - (1 + 1 + 4) / (4 + 1 + 9)
+  expect_equal(cSEM:::calculateq2(res, mb), c(a = 1 - 6 / 14))
+  # All target residuals NA: NaN instead of 1
+  expect_true(is.nan(cSEM:::calculateq2(res * NA, mb)))
+})

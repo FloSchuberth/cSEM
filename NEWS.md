@@ -1,4 +1,15 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `predict()`: `Q2_predict` subtracted the test-set mean from the
+  prediction errors of the target model and of the mean benchmark before
+  squaring. A systematic bias of the predictions was therefore ignored, and the
+  benchmark was the test mean instead of the training mean. `Q2_predict` now
+  compares the sum of squared prediction errors with that of the training-sample
+  mean (Shmueli et al. 2016, 2019). Values of `Q2_predict` therefore differ from
+    earlier versions. In addition, observations without a target prediction
+  (`.handle_inadmissibles = "set_NA"`) are now also excluded from the
+  benchmark, and `Q2_predict` is `NaN` instead of 1 if no target prediction is
+  available. Thanks to M-Colley for this contribution (#663).
+
 - Fix bug in `resampleData()` with grouped data (`.id` or a list of data
   sets) and `.resample_method = "bootstrap"` or `"cross-validation"`: each
   group was resampled with the same random number stream. Groups of equal
@@ -224,14 +235,6 @@
   All other arguments, including `.seed`, `.approach_predict` and `.disattenuate`,
   were silently replaced by their defaults. Results for multi-group models can
   therefore differ from earlier versions.
-
-- Fix bug in `predict()`: `Q2_predict` subtracted the test-set mean from the
-  prediction errors of the target model and of the mean benchmark before
-  squaring. A systematic bias of the predictions was therefore ignored, and the
-  benchmark was the test mean instead of the training mean. `Q2_predict` now
-  compares the sum of squared prediction errors with that of the training-sample
-  mean (Shmueli et al. 2016, 2019). Values of `Q2_predict` therefore differ from
-  earlier versions. Thanks to M-Colley for this contribution (#663).
 
 - `predict()` is now an S3 method for `stats::predict()` (`predict.cSEMResults()`)
   instead of a separate exported function. Previously, attaching cSEM masked
