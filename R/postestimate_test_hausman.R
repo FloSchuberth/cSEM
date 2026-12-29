@@ -2,8 +2,8 @@
 #' 
 #' \lifecycle{experimental}
 #' 
-#' Calculates the regression-based Hausman test to be used to compare 
-#' OLS to 2SLS estimates or 2SLS to 3SLS estimates. See e.g., \insertCite{Wooldridge2010;textual}{cSEM}
+#' Calculates the regression-based Hausman test to compare OLS to 2SLS
+#' estimates. See e.g., \insertCite{Wooldridge2010;textual}{cSEM}
 #' (pages 131 f.) for details.
 #' 
 #' The function is somewhat experimental. Only use if you know what you are doing.
@@ -43,6 +43,13 @@ testHausman <- function(
   
   if(!inherits(.object, "cSEMResults_default")) {
     stop2("Hausman test currently only available for linear models.")
+  }
+  
+  m <- .object$Information$Model
+  if(.object$Information$Arguments$.approach_paths != "2SLS" ||
+     length(intersect(m$cons_endo, names(m$instruments))) == 0) {
+    stop2("testHausman() requires a model estimated by 2SLS with instruments ",
+          "for at least one structural equation.")
   }
   
   # Define function to bootstrap
@@ -178,9 +185,15 @@ testHausman <- function(
   p_normal  <- 2*pnorm(abs(t), mean = 0, sd = 1, lower.tail = FALSE) 
   # ci_percentile <- out_infer$User_fun$CI_percentile 
   
+  # One row per regressor and one per first stage residual of each equation
+  # for which instruments are given
+  dep_vars <- intersect(m$cons_endo, names(m$instruments))
+  
+  n_coef   <- rowSums(m$structural[dep_vars, , drop = FALSE] != 0) +
+    sapply(m$instruments[dep_vars], nrow)
+
   out_data_frame <- data.frame(
-    "Dep_construct" = rep(out$Information$Model$cons_endo, 
-                           sapply(out$Information$Model$instruments, sum)),
+    "Dep_construct" = rep(dep_vars, n_coef),
     "Name"       = names(beta),
     "Estimate"   = beta,
     "Std_error"  = se,
@@ -196,7 +209,7 @@ testHausman <- function(
   out_temp <- split(out_data_frame, out_data_frame$Dep_construct)
   for(i in names(out_temp)) {
     out_temp[[i]] <- out_temp[[i]][, -1] # remove Dep_construct column
-    out_temp[[i]][, "Name"] <- gsub(paste0(i, "_"), "", out_temp[[i]][, "Name"])
+    out_temp[[i]][, "Name"] <- substring(out_temp[[i]][, "Name"], nchar(i) + 2)
   }
   
   out <- list(

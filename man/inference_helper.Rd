@@ -11,6 +11,7 @@
 \alias{TStatCIResample}
 \alias{BcCIResample}
 \alias{BcaCIResample}
+\alias{calculateAcceleration}
 \title{Internal: Helper for infer()}
 \usage{
 MeanResample(.first_resample)
@@ -46,6 +47,8 @@ TStatCIResample(
 BcCIResample(.first_resample, .probs)
 
 BcaCIResample(.object, .first_resample, .probs)
+
+calculateAcceleration(.theta)
 }
 \arguments{
 \item{.first_resample}{A list containing the \code{.R} resamples based on the original
