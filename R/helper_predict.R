@@ -65,7 +65,7 @@ calculateUR <- function(pred, act, mse2){
 
 calculateUD <- function(pred, act, mse2){
   return(sapply(colnames(act), function(x) suppressWarnings((1 - cor(pred[,x], act[,x])^2)*
-                  var(act[,x])^2/mse2[x])))
+                  var(act[,x])/mse2[x])))
 }
 
 calculateq2 <- function(res, MB){

@@ -375,14 +375,17 @@ predict.cSEMResults <- function(
           }
           }else{
             # For the benchmark predictions, the parameter estimates are obtained
-            # for the target data. If a test sample is given and .disattenuate
-            # equals .disattenuate of .object and if all indicators are numeric
-            # and should be treated in their original form, the estimates equal
-            # the estimates of .object.
-            if((!is.null(.test_data) && args_list[[k]]$.disattenuate == .disattenuate &&
-               all(.object$Information$Type_of_indicator_correlation == 'Pearson'))|
-               (!is.null(.test_data) && args_list[[k]]$.disattenuate == .disattenuate &&
-               .treat_as_continuous == FALSE)){
+            # from the training data. If a test sample is given, the benchmark
+            # uses the same weighting approach and the same .disattenuate as
+            # .object, and the indicators are either all continuous or the
+            # categorical indicators are treated as categorical, the estimates
+            # equal the estimates of .object. Re-estimating would give the same
+            # estimates, as the training data are the data used for .object.
+            if(!is.null(.test_data) &&
+               args_list[[k]]$.approach_weights == args$.approach_weights &&
+               args_list[[k]]$.disattenuate == .disattenuate &&
+               (all(.object$Information$Type_of_indicator_correlation == 'Pearson') ||
+                .treat_as_continuous == FALSE)){
                  Est <- .object
             }else{
               
@@ -476,12 +479,22 @@ predict.cSEMResults <- function(
             Tmin <- -4
             Tmax <- 4
             
-            thresholds <- lapply(thresholds, function(x) c(Tmin, x, Tmax))
+            # Inner thresholds as estimated. A category without observations in
+            # the training data has a threshold equal to the previous one, or -Inf
+            # (first categories) or Inf (last categories). They are sorted and used
+            # to map predicted scores to categories.
+            thresholds_inner <- thresholds
             
-            if(any(apply(X_test[, cat_indicators,drop=FALSE], 2, max) >= lapply(thresholds, function(x) length(x)))){
+            # Bounds for the truncated normal distribution: Tmin and Tmax are added
+            # and infinite thresholds are replaced by them.
+            thresholds <- lapply(thresholds, function(x) pmin(pmax(c(Tmin, x, Tmax), Tmin), Tmax))
+            
+            n_categories <- vapply(thresholds_inner[cat_indicators], length, integer(1)) + 1L
+            
+            if(any(apply(X_test[, cat_indicators, drop = FALSE], 2, max) > n_categories)){
               stop2("The test dataset contains more categories than the train dataset.")
             }
-            
+
             Cov_ind <- Est$Estimates$Indicator_VCV
             X_hat <- matrix(0, nrow = nrow(X_test), ncol = length(endo_indicators),
                                      dimnames = list(rownames(X_test),endo_indicators))
@@ -500,7 +513,7 @@ predict.cSEMResults <- function(
               for(m in colnames(X_hat_endo_star)){
                 if(m %in% cat_indicators){
                   for(o in 1:length(X_hat_endo_star[,1])){
-                    X_hat[o,m] <- findInterval(X_hat_endo_star[o,m], thresholds[[m]])
+                    X_hat[o,m] <- findInterval(X_hat_endo_star[o,m], thresholds_inner[[m]]) + 1
                   }
                 }
               }
@@ -531,6 +544,11 @@ predict.cSEMResults <- function(
                 u <- u[-1]
                 names(l) <- exo_indicators
                 names(u) <- exo_indicators
+
+                # A category that does not occur in the training data has two equal
+                # bounds. Shift the upper one, as the truncation needs l < u.
+                empty <- u <= l
+                u[empty] <- l[empty] + 0.0001
                 
                 # Simulation of values of the truncated normal distribution for the categorical indicators
                 if(length(exo_indicators)==1){
@@ -563,13 +581,15 @@ predict.cSEMResults <- function(
                   X_hat[o,] <- apply(X_hat_endo_star,2,median)
                 }else if(.approach_score == "mode"){
                   for(z in colnames(X_hat_endo_star)){
-                    breaks <- thresholds[[z]]
-                    dupl <- which(duplicated(thresholds[[z]]))
-                    if (length(dupl) > 0) breaks <- thresholds[[z]][-dupl]
+                    # A category without observations in the training data has
+                    # two equal bounds and is not a bin, so the bins are mapped
+                    # back to the categories.
+                    breaks     <- unique(thresholds[[z]])
+                    categories <- which(diff(thresholds[[z]]) > 0)
                     if (min(X_hat_endo_star[, z]) < breaks[1]) breaks[1] <- min(X_hat_endo_star[, z])
                     if (max(X_hat_endo_star[, z]) > breaks[length(breaks)]) breaks[length(breaks)] <- max(X_hat_endo_star[, z])
                     
-                    X_hat[o,z] <- which.max(graphics::hist(X_hat_endo_star[, z], breaks = breaks, plot = FALSE)$density)
+                    X_hat[o,z] <- categories[which.max(graphics::hist(X_hat_endo_star[, z], breaks = breaks, plot = FALSE)$density)]
                   }
                 }
                 
@@ -578,7 +598,7 @@ predict.cSEMResults <- function(
                   # for continuous indicators, the mean/median values are saved
                   for(m in colnames(X_hat)){
                     if(m %in% cat_indicators){
-                      X_hat[o,m] <- findInterval(X_hat[o,m], thresholds[[m]])
+                      X_hat[o,m] <- findInterval(X_hat[o,m], thresholds_inner[[m]]) + 1
                     }
                   }
                 }

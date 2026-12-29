@@ -444,3 +444,41 @@ for(i in seq_along(models)) {
     expect_output(str(parseModel(models[[i]], .check_errors = FALSE)), "List of 13")
   })
 }
+
+test_that("Mixed approach: a first-order construct loads only on its own second-order construct", {
+  model <- "
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3
+  QUAL =~ qual1 + qual2 + qual3
+  VAL  =~ val1 + val2 + val3
+  A =~ IMAG + EXPE
+  B =~ QUAL + VAL
+  B ~ A
+  "
+  res <- csem(satisfaction, model, .approach_2ndorder = "mixed")
+  S <- res$First_stage$Information$Model$structural
+  expect_equal(unname(S[c("IMAG", "EXPE", "QUAL", "VAL"), c("A", "B")]),
+               cbind(c(1, 1, 0, 0), c(0, 0, 1, 1)))
+})
+
+## Mixed approach: one composite and one common-factor second-order construct
+model_mixed <- "
+IMAG <~ imag1 + imag2 + imag3
+EXPE <~ expe1 + expe2 + expe3
+QUAL =~ qual1 + qual2 + qual3
+VAL  =~ val1 + val2 + val3
+A <~ IMAG + EXPE
+B =~ QUAL + VAL
+B ~ A
+"
+
+test_that("convertModel(): mixed approach links first-order constructs only to their own second-order construct", {
+  m1 <- convertModel(parseModel(model_mixed), .approach_2ndorder = "mixed",
+                     .stage = "first")
+  S <- m1$structural
+  expect_equal(unname(S[c("QUAL", "VAL"), "B"]), c(1, 1))
+  expect_equal(unname(S[c("IMAG", "EXPE"), "B"]), c(0, 0))
+  expect_equal(unname(S["A", c("IMAG", "EXPE")]), c(1, 1))
+  expect_s3_class(csem(satisfaction, model_mixed, .approach_2ndorder = "mixed"),
+                  "cSEMResults")
+})

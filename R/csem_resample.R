@@ -194,8 +194,17 @@ resampleData <- function(
         .data <- as.data.frame(.data)
       }
       
+      if(anyNA(.data[, .id])) {
+        stop2(
+          "The following error occured in the `resampleData()` function:\n",
+          "The column given to `.id` contains missing values in rows: ",
+          paste0("`", rownames(.data)[is.na(.data[, .id])], "`", collapse = ", "),
+          "\nRemove these rows or assign them to a group."
+        )
+      }
+      
       data       <- .data 
-      data_split <- split(.data, f = .data[, .id])
+      data_split <- split(.data, f = .data[, .id], drop = TRUE)
       id         <- .id
 
     } else if(any(class(.data) == "list")) {
@@ -296,7 +305,7 @@ resampleData <- function(
       if(!is.null(data_split)) {
         ## The number of folds cannot be larger than the minimum number of
         ## rows/observations for all data sets in data_split
-        if(max(sapply(data_split, nrow)) < .cv_folds) {
+        if(min(sapply(data_split, nrow)) < .cv_folds) {
           stop2(
             "The following error occured in the `resampleData()` function:\n",
             "The number of folds is larger than the number of observations", 
@@ -410,7 +419,7 @@ resampleData <- function(
 #' \insertCite{Hesterberg2015;textual}{cSEM}, p.380, 
 #' \insertCite{Davison1997;textual}{cSEM}, and
 #' \insertCite{Efron2016;textual}{cSEM} for recommendations.
-#' For jackknife `.R` are `.R2` are ignored. 
+#' For jackknife `.R` and `.R2` are ignored. 
 #' 
 #' Resampling may produce inadmissible results (as checked by [verify()]).
 #' By default these results are dropped however users may choose to `"ignore"`
@@ -462,16 +471,24 @@ resampleData <- function(
 #' @return The core structure is the same structure as that of `.object` with
 #' the following elements added:
 #' \itemize{
-#' \item{ `$Estimates_resamples`: A list containing the `.R` resamples and
-#' the original estimates for each of the resampled quantities (Path_estimates, 
-#' Loading_estimates, Weight_estimates, user defined functions). 
-#' Each list element is a list containing elements 
-#' `$Resamples` and `$Original`. `$Resamples` is a `(.R x K)` matrix with each
-#' row representing one resample for each of the `K` parameters/statistics.
-#' `$Original` contains the original estimates (vectorized by column if the output of 
-#' the user provided function is a matrix.}
-#' \item {`$Information_resamples`: A list containing additional information.}
+#' \item `$Estimates$Estimates_resample`: A list with elements `$Estimates1`
+#'   and `$Estimates2`. `$Estimates1` contains the resamples and the original
+#'   estimates for each of the resampled quantities (Path_estimates,
+#'   Loading_estimates, Weight_estimates, user defined functions).
+#'   Each of its elements is a list containing `$Resampled` and `$Original`.
+#'   `$Resampled` is an `(M x K)` matrix with each row representing one
+#'   resample for each of the `K` parameters/statistics. `M` is the number of
+#'   admissible resamples, which is at most `.R` for bootstrap and `N` for
+#'   jackknife. `$Original` contains the original estimates (vectorized by
+#'   column if the output of the user provided function is a matrix).
+#'   `$Estimates2` contains the resamples of each resample if
+#'   `.resample_method2` is not `"none"`, and `NA` otherwise.
+#' \item `$Information$Information_resample`: A list containing additional
+#'   information.
 #' }
+#' For second-order models, both elements are stored in
+#' `$Second_stage$Information$Resamples` as `$Estimates` and
+#' `$Information_resample`.
 #' Use `str(<.object>, list.len = 3)` on the resulting object for an overview.
 #' 
 #' @references
@@ -675,6 +692,19 @@ resamplecSEMResults <- function(
     }
     
     ## Add resamples and additional information 
+    # The jackknife draws one resample per observation, whatever .R is
+    n_obs <- if(inherits(.object, "cSEMResults_2ndorder")) {
+      nrow(.object$Second_stage$Information$Data)
+    } else {
+      nrow(.object$Information$Data)
+    }
+    if(.resample_method == "jackknife") .R <- n_obs
+    # An inner jackknife resamples a first-stage resample: N - 1 rows after a
+    # jackknife, N rows after a bootstrap
+    if(.resample_method2 == "jackknife") {
+      .R2 <- if(.resample_method == "jackknife") n_obs - 1L else n_obs
+    }
+    
     if(inherits(.object, "cSEMResults_2ndorder")) {
       resample_out <- c(.object$Second_stage$Information)
       resample_out[[length(resample_out) + 1]] <- list(
@@ -688,7 +718,9 @@ resamplecSEMResults <- function(
           "Number_of_runs2"         = .R2,
           "Seed"                    = .seed,
           "Handle_inadmissibles"    = .handle_inadmissibles,
-          "Sign_change_option"      = .sign_change_option
+          "Sign_change_option"      = .sign_change_option,
+          "User_funs"               = .user_funs,
+          "User_funs_arguments"     = list(...)
         )
       )
       names(resample_out)[length(resample_out)] <- "Resamples"
@@ -721,7 +753,9 @@ resamplecSEMResults <- function(
         "Number_of_runs2"         = .R2,
         "Seed"                    = .seed,
         "Handle_inadmissibles"    = .handle_inadmissibles,
-        "Sign_change_option"      = .sign_change_option
+        "Sign_change_option"      = .sign_change_option,
+        "User_funs"               = .user_funs,
+        "User_funs_arguments"     = list(...)
       )
       names(info)[length(info)] <- "Information_resample"
       
@@ -1077,7 +1111,9 @@ resamplecSEMResultsCore <- function(
         # applying the same correction as in the first run
         if(.resample_method2 != "none") {
           
-          Est_resamples2 <- resamplecSEMResults(
+          # The inner call opens its own progress bar. Its signals would reach
+          # the progress bar of the outer call, so they are muffled.
+          Est_resamples2 <- progressr::without_progress(resamplecSEMResults(
             .object               = Est_temp,
             .R                    = .R2,
             .handle_inadmissibles = .handle_inadmissibles2,
@@ -1088,7 +1124,7 @@ resamplecSEMResultsCore <- function(
             .force                = FALSE,
             .sign_change_option   = "none",
             ...
-          )
+          ))
           x1 <- list("Estimates1" = x1, "Estimates2" = Est_resamples2)
         }
       } else if(status_code != 0 & .handle_inadmissibles != "ignore") {
