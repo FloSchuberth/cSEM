@@ -77,6 +77,8 @@
 <li>
 <code><a href="reference/testMICOM.html">testMICOM()</a></code> was revised and stops for models with categorical indicators.</li>
 <li>
+<code><a href="reference/doNonlinearEffectsAnalysis.html">doNonlinearEffectsAnalysis()</a></code> now uses <code>.values_moderator</code>, <code>.value_independent</code> and <code>.alpha</code> for multi-group results.</li>
+<li>
 <code>.sign_change_option = "individual"</code> and PCA weights for single indicators now work, and several printing and progress-bar issues are fixed.</li>
 </ul>
 <p>Thanks to M-Colley, stolucc and bashar-al-aghao for their contributions and reports. See <a href="https://github.com/FloSchuberth/cSEM/blob/master/NEWS.md" class="external-link">NEWS.md</a> for details on all changes and earlier versions.</p>
@@ -750,7 +752,7 @@
 <span id="cb18-32"><a href="#cb18-32" tabindex="-1"></a><span class="do">##   sat3          1.3457         1.2995       1.6799         1.6617       0.2035</span></span>
 <span id="cb18-33"><a href="#cb18-33" tabindex="-1"></a><span class="do">##   sat4          1.3257         1.2865       1.6797         1.6477       0.2656</span></span>
 <span id="cb18-34"><a href="#cb18-34" tabindex="-1"></a><span class="do">##   loy1          1.7154         1.7065       2.2619         2.2821       0.2580</span></span>
-<span id="cb18-35"><a href="#cb18-35" tabindex="-1"></a><span class="do">##   loy2          1.4833         1.4593       1.9092         1.9004       0.1365</span></span>
+<span id="cb18-35"><a href="#cb18-35" tabindex="-1"></a><span class="do">##   loy2          1.4833         1.4593       1.9092         1.9004       0.1364</span></span>
 <span id="cb18-36"><a href="#cb18-36" tabindex="-1"></a><span class="do">##   loy3          1.7231         1.7177       2.3143         2.3332       0.2538</span></span>
 <span id="cb18-37"><a href="#cb18-37" tabindex="-1"></a><span class="do">##   loy4          1.7023         1.7152       2.1922         2.2272       0.0796</span></span>
 <span id="cb18-38"><a href="#cb18-38" tabindex="-1"></a><span class="do">## ________________________________________________________________________________</span></span></code></pre></div>

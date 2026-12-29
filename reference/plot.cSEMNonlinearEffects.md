@@ -49,7 +49,8 @@ plot(x, .plot_type = "simpleeffects", .plot_package = "plotly", ...)
 
 - x:
 
-  An R object of class `cSEMNonlinearEffects`.
+  An R object of class `cSEMNonlinearEffects`. For multi-group results,
+  a named list with one plot per group is returned.
 
 - .plot_type:
 

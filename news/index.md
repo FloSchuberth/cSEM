@@ -2,6 +2,23 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for results
+  of
+  [`doNonlinearEffectsAnalysis()`](https://floschuberth.github.io/cSEM/reference/doNonlinearEffectsAnalysis.md)
+  on multi-group objects. [`print()`](https://rdrr.io/r/base/print.html)
+  and `plot(.plot_type = "floodlight")` stopped with an error, and the
+  default simple effects plot was empty.
+  [`print()`](https://rdrr.io/r/base/print.html) now prints each group
+  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
+  named list with one plot per group.
+
+- Fix bug in
+  [`doNonlinearEffectsAnalysis()`](https://floschuberth.github.io/cSEM/reference/doNonlinearEffectsAnalysis.md):
+  `.values_moderator`, `.value_independent` and `.alpha` were ignored
+  for multi-group results. Thanks to M-Colley for this contribution
+  ([\#669](https://github.com/FloSchuberth/cSEM/issues/669)).
+
 - Fix bug in
   [`doModelSearch()`](https://floschuberth.github.io/cSEM/reference/doModelSearch.md):
   the candidate models were estimated with the default arguments of
