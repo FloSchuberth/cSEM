@@ -211,8 +211,17 @@ test_that("predict() works with empty categories and only ordinal indicators", {
     expect_length(thr$y12, 3)
     expect_length(thr$y22, 3)
     for (approach in c("mean", "mode")) {
-      out <- predict(res, .test_data = dat[401:500, ], .seed = 1,
-                     .approach_score_target = approach)
+      # Rounded lm benchmark predictions can be constant if a category is
+      # empty. The test checks the target predictions only.
+      out <- withCallingHandlers(
+        predict(res, .test_data = dat[401:500, ], .seed = 1,
+                .approach_score_target = approach),
+        warning = function(w) {
+          if (startsWith(conditionMessage(w), "The benchmark predictions")) {
+            invokeRestart("muffleWarning")
+          }
+        }
+      )
       expect_s3_class(out, "cSEMPredict")
       pred <- as.matrix(out$Predictions_target[[1]])
       expect_true(all(pred %in% 1:4))

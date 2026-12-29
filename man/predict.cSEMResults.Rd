@@ -98,7 +98,7 @@ named list containing the following list elements:
 
 \describe{
 \item{\verb{$Actual}}{A matrix of the actual values/indicator scores of the endogenous constructs.}
-\item{\verb{$Prediction_target}}{A list containing matrices of the predicted indicator
+\item{\verb{$Predictions_target}}{A list containing matrices of the predicted indicator
 scores of the endogenous constructs based on the target model for each repetition
 .r. Target refers to procedure used to estimate the parameters in \code{object}.}
 \item{\verb{$Residuals_target}}{A list of matrices of the residual indicator scores

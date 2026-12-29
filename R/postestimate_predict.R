@@ -44,7 +44,7 @@
 #'
 #' \describe{
 #'   \item{`$Actual`}{A matrix of the actual values/indicator scores of the endogenous constructs.}
-#'   \item{`$Prediction_target`}{A list containing matrices of the predicted indicator
+#'   \item{`$Predictions_target`}{A list containing matrices of the predicted indicator
 #'    scores of the endogenous constructs based on the target model for each repetition
 #'    .r. Target refers to procedure used to estimate the parameters in `object`.}
 #'   \item{`$Residuals_target`}{A list of matrices of the residual indicator scores 
@@ -747,11 +747,15 @@ predict.cSEMResults <- function(
     if(.benchmark != "NA"){
     ## Create data frame
       
-    if(any(apply(Pred_t, 2, sd, na.rm=TRUE) == 0) | any(apply(Pred_b, 2, sd, na.rm=TRUE) == 0)){
-      warning2("The predictions of at least one indicator are equal for all \n",
-               "observations of the test dataset. UR and UD cannot be calculated \n",
-               "for the respective indicators.")
-    }
+      const_t <- any(apply(Pred_t, 2, sd, na.rm = TRUE) == 0)
+      const_b <- any(apply(Pred_b, 2, sd, na.rm = TRUE) == 0)
+      if(const_t | const_b){
+        warning2("The ",
+                 paste(c("target", "benchmark")[c(const_t, const_b)], collapse = " and "),
+                 " predictions of at least one indicator are equal for all \n",
+                 "observations of the test dataset. UR and UD cannot be calculated \n",
+                 "for the respective indicators.")
+      }
         
     df_metrics[[q]] <- data.frame(
       "MAE_target"     = calculateMAE(resid = Res_t),

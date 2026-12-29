@@ -13,6 +13,11 @@
 - `predict()` no longer warns that disattenuation is not applicable to the `lm`
   benchmark. The warning appeared for every call with the default arguments.
   Results are not affected (#663).
+  
+- `predict()`: the warning about predictions that are equal for all test
+  observations now states whether the target or the benchmark predictions are
+  affected. The help page now lists `$Predictions_target` instead of
+  `$Prediction_target` (#663).
 
 - Fix bug in `resampleData()` with grouped data (`.id` or a list of data
   sets) and `.resample_method = "bootstrap"` or `"cross-validation"`: each
