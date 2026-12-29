@@ -272,43 +272,66 @@ BcaCIResample <- function(.object, .first_resample, .probs) {
   cl <- 1 - .probs[seq(1, length(.probs), by = 2)]*2
   
   ## influence values (estimated via jackknife)
-  # Delete resamples and cSEMResults_resampled class tag 
-  # to be able to run resampling again. 
-  # if(any(class(.object) == "cSEMResults_2ndorder")) {
-  #   .object$Second_stage$Information$ResamplesEstimates$Estimates_resample <- NULL
-  #   .object$Second_stage$Estimates$Information_resample <- NULL
-  # } else {
-  #   .object$Estimates$Estimates_resample <- NULL
-  #   .object$Estimates$Information_resample <- NULL
-  # }
+  # Delete the resamples and the cSEMResults_resampled class tag. Otherwise the
+  # jackknife results are appended after the existing resamples and
+  # `$Estimates_resample` below returns the existing ones.
+  if(inherits(.object, "cSEMResults_2ndorder")) {
+    info <- .object$Second_stage$Information$Resamples$Information_resample
+    .object$Second_stage$Information[["Resamples"]] <- NULL
+  } else {
+    info <- .object$Information$Information_resample
+    .object$Estimates[["Estimates_resample"]] <- NULL
+    .object$Information[["Information_resample"]] <- NULL
+  }
   class(.object) <- setdiff(class(.object), "cSEMResults_resampled")
   
-  jack <- resamplecSEMResults(
-    .object = .object,
-    .resample_method = "jackknife"
-  )
+  # The jackknife must compute the same quantities as the original resampling.
+  # This includes the quantities of `.user_funs`.
+  jack <- do.call("resamplecSEMResults", c(
+    list(
+      .object               = quote(.object),
+      .resample_method      = "jackknife",
+      .user_funs            = info$User_funs,
+      .handle_inadmissibles = if(info$Handle_inadmissibles == "ignore") "ignore" else "drop",
+      .sign_change_option   = info$Sign_change_option
+    ),
+    info$User_funs_arguments
+  ))
   
   jack_estimates <- if(any(class(jack) == "cSEMResults_2ndorder")) {
     jack$Second_stage$Information$Resamples$Estimates$Estimates1
   } else {
     jack$Estimates$Estimates_resample$Estimates1
   }
-  aFun <- function(x) {
-    1/6 * (sum(x^3) / sum(x^2)^1.5)
+  jack_estimates <- jack_estimates[names(.first_resample)]
+  
+  if(any(sapply(jack_estimates, function(x) any(!is.finite(x$Resampled))))) {
+    warning2(
+      "The following issue was encountered in the `infer()` function:\n",
+      "Some jackknife estimates are not finite. They are ignored when",
+      " computing the acceleration of the BCa confidence interval."
+    )
   }
   
   a <- lapply(jack_estimates, function(x) {
-    jack_bar <- colMeans(x$Resampled)
-    t(jack_bar - t(x$Resampled))
-  }) %>% 
-    lapply(function(x) apply(x, 2, aFun)) 
+    apply(x$Resampled, 2, calculateAcceleration)
+  })
   
   p0 <- lapply(.first_resample, function(x) colMeans(t(t(x$Resampled) <= x$Original)))
   z0 <- lapply(p0, qnorm)
   
   out <- lapply(seq_along(.first_resample), function(i) {
     bca <- lapply(1:length(z0[[i]]), function(j) {
-      q <- pnorm(z0[[i]][j] + (z0[[i]][j] + qnorm(.probs))/ (1 - a[[i]][j]*(z0[[i]][j] + qnorm(.probs)))) 
+      z0_ij <- z0[[i]][j]
+      zz    <- z0_ij + qnorm(.probs)
+      q <- if(is.infinite(z0_ij)) {
+        # All resamples lie on one side of the original estimate (e.g., a 
+        # quantity that is constant across resamples). The BCa quantile level
+        # then tends to 0 or 1, whatever the acceleration.
+        rep(pnorm(z0_ij), length(.probs))
+      } else {
+        pnorm(z0_ij + zz / (1 - a[[i]][j] * zz))
+      }
       quantile(.first_resample[[i]]$Resampled[, j], probs = q)
     })
     names(bca) <- names(.first_resample[[i]]$Original)
@@ -324,4 +347,22 @@ BcaCIResample <- function(.object, .first_resample, .probs) {
   
   names(out) <- names(.first_resample)
   out
+}
+
+#' @rdname inference_helper
+# Acceleration of the BCa interval based on jackknife estimates, see 
+# Efron (1987), Eq. (6.6) and DiCiccio & Efron (1996), Eq. (6.7).
+# Non-finite jackknife estimates (e.g., an HTMT2 that cannot be computed) are
+# dropped. For a quantity that does not vary across the jackknife samples 
+# (e.g., the diagonal of the HTMT matrix), the acceleration is set to 0.
+calculateAcceleration <- function(.theta) {
+  .theta <- .theta[is.finite(.theta)]
+  if(length(.theta) < 3) {
+    return(NA_real_)
+  }
+  u <- mean(.theta) - .theta
+  if(max(abs(u)) <= sqrt(.Machine$double.eps) * max(1, abs(mean(.theta)))) {
+    return(0)
+  }
+  sum(u^3) / (6 * sum(u^2)^1.5)
 }

@@ -67,6 +67,10 @@ Moreover, the set of exogenous constructs is taken from the original model provi
 If a model violates the restrictions or does not pass \code{\link[=verify]{verify()}} during the model search, a penalty fitness value \code{.fbar} is assigned to the model.
 Therefore, ensure that \code{.fbar} is sufficiently small.
 The fitness of the model is determined by the criterion provided to \code{.ms_criterion}.
+Each candidate model is estimated with the same settings and data as \code{.object}
+(e.g., \code{.disattenuate}, \code{.PLS_weight_scheme_inner}, \code{.approach_cor_robust}),
+so that its fitness is comparable to the fitness of the original model.
+Currently, only models estimated with \code{.approach_paths = "OLS"} are supported.
 
 To estimate the found model \code{Inputcsem} results can be used, see the example.
 }

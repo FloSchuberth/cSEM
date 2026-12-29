@@ -1,4 +1,202 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `doModelSearch()`: the candidate models were estimated with the
+  default arguments of `csem()` on the standardized data. Settings of `.object`
+  such as `.disattenuate`, `.PLS_weight_scheme_inner` or `.approach_cor_robust`
+  were ignored, so `best_fitness` was not comparable with `original_fitness`.
+  The candidates now use the settings and data of `.object`. 
+  Thanks to M-Colley for this contribution (#665).
+
+- `doModelSearch()` now stops for models estimated with
+  `.approach_paths = "2SLS"`. Before, such models were searched with OLS
+  without notice.
+
+- Fix bug in `predict()`: `Q2_predict` subtracted the test-set mean from the
+  prediction errors of the target model and of the mean benchmark before
+  squaring. A systematic bias of the predictions was therefore ignored, and the
+  benchmark was the test mean instead of the training mean. `Q2_predict` now
+  compares the sum of squared prediction errors with that of the training-sample
+  mean (Shmueli et al. 2016, 2019). Values of `Q2_predict` therefore differ from
+  earlier versions. In addition, observations without a target prediction
+  (`.handle_inadmissibles = "set_NA"`) are now also excluded from the
+  benchmark, and `Q2_predict` is `NaN` instead of 1 if no target prediction is
+  available. Thanks to M-Colley for this contribution (#663).
+  
+- `predict()` no longer warns that disattenuation is not applicable to the `lm`
+  benchmark. The warning appeared for every call with the default arguments.
+  Results are not affected (#663).
+  
+- `predict()`: the warning about predictions that are equal for all test
+  observations now states whether the target or the benchmark predictions are
+  affected. The help page now lists `$Predictions_target` instead of
+  `$Prediction_target` (#663).
+
+- Fix bug in `resampleData()` with grouped data (`.id` or a list of data
+  sets) and `.resample_method = "bootstrap"` or `"cross-validation"`: each
+  group was resampled with the same random number stream. Groups of equal
+  size were therefore resampled with the same row positions, and
+  future.apply warned that random numbers were generated without a
+  declared seed. Each group and run now has its own random number stream.
+  For a given `.seed`, resamples of the first group are unchanged, but
+  resamples of all further groups differ from earlier versions.
+  Functions that call `resampleData()` internally are not
+  affected, as they do not resample grouped data with these methods.
+
+- Fix bug in `resampleData()`: an object called `data_split` in the user's
+  workspace was resampled in place of the data. This affected the jackknife
+  in `resamplecSEMResults()` as well as cross-validation in `predict()` and
+  `testCVPAT()`. In addition, cross-validation with groups chose the fold
+  size from the total number of observations instead of the size of each
+  group, which could leave a fold empty. Thanks to M-Colley for this
+  contribution (#660).
+  
+- Fix bug in `csem()` and `resampleData()` when the column given to `.id` is
+  a factor with unused levels, for example after subsetting the data.
+  `csem()` stopped with an error, and `resampleData()` returned empty
+  resamples for each unused level without a warning. Unused levels are now
+  dropped. In addition, both functions now stop if the column given to `.id`
+  contains missing values. Previously, these observations were dropped
+  without a warning. `resampleData()` with
+  `.resample_method = "cross-validation"` now stops if `.cv_folds` exceeds
+  the number of observations of the smallest group. Previously, only the
+  largest group was checked. Thanks to M-Colley for this contribution (#661).
+
+- Fix bug in `predict()`: the disturbance proportion of the MSE (`UD_target`
+  and `UD_benchmark`) was computed with the squared variance of the actual
+  values instead of the variance. `UD` was too large for indicators with a
+  variance above 1 and too small for indicators with a variance below 1, and
+  `UM`, `UR` and `UD` did not add up to 1. Values of `UD` therefore differ
+  from earlier versions. Thanks to M-Colley for this contribution (#659).
+
+- Fix bug in `testHausman()`: if not every structural equation had
+  instruments, coefficients were assigned to the wrong equation, listed
+  twice, or the function stopped with an error. Estimates and standard
+  errors were not affected, only their assignment to equations. Each
+  equation with instruments now has one row per regressor and one per
+  first-stage residual. Thanks to M-Colley for this contribution (#658).
+
+- Fix bug in `testMGD()` with `.parameters_to_compare`: if the comparison
+  model listed parameters in a different order than the model estimates,
+  parameter differences were labeled with the names of other parameters.
+  For `.approach_mgd = "Keil"` and `"Nitzl"`, the difference of one parameter
+  was divided by the standard error of another, and `"Nitzl"` also used the
+  degrees of freedom of another parameter. For `"CI_para"`, the estimate of
+  one parameter was compared with the confidence interval of another. Test
+  statistics, p-values and decisions of these approaches therefore change for
+  reordered comparison models. For `"Chin"`, only the labels were wrong. In
+  addition, `print()` now shows the p-values of `"Henseler"` next to the
+  correct parameters. Before, they were mislabeled if the comparison model
+  was reordered or contained both composites and common factors. Thanks to
+  M-Colley for this contribution (#657).
+
+- Fix bug in `predict()` with `.test_data`: for `.benchmark = "unit"`,
+  `"PLS-PM"`, `"PCA"`, `"GSCA"` or `"MAXVAR"`, the estimates of `object` were
+  reused for the benchmark whenever the disattenuation settings matched, even
+  if the weighting approaches differed. Benchmark predictions, residuals and
+  metrics then equaled those of the target without a warning. The benchmark
+  model is now estimated unless it uses the same weighting approach as
+  `object`. Thanks to M-Colley for this contribution (#656).
+
+- Fix bug in `csem()` with `.approach_2ndorder = "mixed"`: if the model
+  contained a second-order common factor and at least one other second-order
+  construct, every first-order construct of the model was regressed on the
+  second-order common factor in the first stage, not only its own first-order
+  constructs. Estimates changed without a warning. Thanks to M-Colley for
+  this contribution (#655).
+
+- Fix bug in `calculateDf()`: for second-order models, each measurement error
+  correlation was subtracted once per common factor instead of once. The degrees
+  of freedom were therefore too small for second-order models with correlated
+  measurement errors. Fit measures based on the degrees of freedom, i.e.,
+  `calculateChiSquareDf()`, `calculateCFI()`, `calculateIFI()`, `calculateNNFI()`
+  and `calculateRMSEA()`, change accordingly for these models. Thanks to
+  M-Colley for this contribution (#647).
+
+- Fix warnings from progressr with `.resample_method2 != "none"` in
+  `resamplecSEMResults()`: the progress bar of each inner resampling run
+  interfered with the progress bar of the outer run. Progress updates of
+  the inner runs are now muffled.
+
+- Fix bug in `testMGD()`: an object resampled with
+  `.resample_method = "jackknife"` was passed to the approaches by Sarstedt
+  et al. (2011), Keil et al. (2000), Nitzl (2010), Henseler (2007), CI_para,
+  and CI_overlap, which assume bootstrap resamples. `testMGD()` now stops in
+  this case.
+
+- Fix bug in `resamplecSEMResults()`: with `.resample_method = "jackknife"`, the
+  reported number of runs was `.R` instead of the number of observations. The
+  same applied to `.resample_method2 = "jackknife"`, for which the number of
+  runs per resample is now the number of observations, or the number of
+  observations minus one if the first-stage resamples are also jackknife
+  resamples. Estimates, standard errors, and confidence intervals are not
+  affected. Thanks to M-Colley for this contribution (#675).
+
+- Fix bug in the Croon approach (`.approach_weights` other than PLS-PM and
+  GSCA, with `.disattenuate = TRUE`): the loadings taken from lavaan were not
+  standardized and were too small by the factor sqrt((n - 1) / n). As a
+  consequence, reliabilities were too small by the factor (n - 1) / n (e.g.,
+  the reliability of a single-indicator construct was below 1), and
+  disattenuated construct correlations and path coefficients were slightly too
+  large. Weights are unaffected. Thanks to M-Colley for this contribution (#664).
+
+- Fix: `testMGD()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated permutation runs, which caused warnings from 
+  progressr. In addition, `.R_permutation` larger than 10,000 always failed 
+  with "Not enough admissible result". `testMGD()` now stops only if more 
+  than `10 * .R_permutation` permutation runs are inadmissible. Results are 
+  not affected otherwise.
+
+- Fix: `testOMF()` with `.handle_inadmissibles = "replace"` advanced the 
+  progress bar for repeated runs, which caused warnings from progressr. 
+  Inadmissible runs no longer advance it. In addition, `testOMF()` now stops 
+  if more than `10 * .R` runs are inadmissible instead of running 
+  indefinitely. Results are not affected.
+
+- Fix bug in `infer()` with `.quantity = "CI_bca"`: the acceleration of the 
+  BCa interval was computed from the bootstrap estimates instead of jackknife 
+  estimates (Efron 1987; DiCiccio and Efron 1996), since the jackknife results 
+  were appended after the existing bootstrap results and never used. As a 
+  consequence, the acceleration shrank with the number of bootstrap runs and 
+  the BCa interval was close to the BC interval for large `.R`. The jackknife 
+  now computes the same quantities as the original resampling, including 
+  `.user_funs` and the arguments passed to them via `...`, and uses the same 
+  `.handle_inadmissibles` and `.sign_change_option`. For this purpose, 
+  `resamplecSEMResults()` stores `.user_funs` and their arguments in 
+  `$Information_resample`. In addition, the BCa interval no longer returns 
+  `NaN` for quantities that are constant across resamples, e.g., the HTMT 
+  matrix returned by `calculateHTMT(.inference = "bootstrap", .ci = "CI_bca")`. 
+  Non-finite jackknife estimates (e.g., an HTMT2 that cannot be computed) are 
+  ignored with a warning. BCa intervals therefore differ from earlier versions. 
+  Thanks to M-Colley for this contribution (#652).
+
+- Fix: `testMGD()` with `.approach_mgd = "CI_para"` alone returned `NA` for the 
+  bootstrap seed, the number of bootstrap runs and the number of admissible 
+  results, and `print()` showed `NA` as well. The test decisions were not 
+  affected. The help page now names the approach `"CI_para"` instead of 
+  `"CI_param"`, which `testMGD()` did not accept. Thanks to M-Colley for this 
+  contribution (#672).
+  
+- Fix bug in `print()` for the output of `assess()`: it stopped with an error
+  for models with fewer than two constructs modeled as common factors. It now
+  states that the HTMT and HTMT2 could not be computed instead. In this case,
+  `exportToExcel()` now writes `NA` to the HTMT and HTMT2 sheets, as intended.
+  Thanks to M-Colley for this contribution (#674).
+
+- Fix bug in `predict()` with ordinal indicators if a category does not occur
+  in the training data, e.g., in a cross-validation fold. The thresholds were
+  taken from the last correlation computed for an indicator. Polyserial
+  correlations gave two equal thresholds or a threshold of `-Inf`, so
+  `predict()` failed with `inequality a < b not fulfilled`. Polychoric
+  correlations dropped the empty category, so test observations were assigned
+  to the interval of the next category, or `predict()` stopped with "The test
+  dataset contains more categories than the train dataset". The thresholds are
+  now computed once per indicator from its category frequencies and keep empty
+  categories, including the last one. In addition, `predict()` no longer
+  predicts category 0 or K + 1 for scores outside [-4, 4], and
+  `.approach_score_target = "mode"` and `.approach_score_benchmark = "mode"`
+  now return the correct category if a category is empty. Estimates are not
+  affected. `$Information$Threshold_parameter_estimates` and predictions
+  differ from earlier versions only if a category is empty or a score is
+  outside [-4, 4]. Thanks to M-Colley for this contribution (#506, #654).
 
 - Fix bug in `calculateRelativeGoF()`: the outer model term averaged
   `loading^2 / eigenvalue` over all indicators instead of averaging the sum
@@ -11,7 +209,6 @@
   disattenuated, since the index can then exceed 1. Results therefore differ
   from earlier versions. Thanks to M-Colley for this
   contribution (#649).
-
 
 - Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
   `.null_model` and `.alpha` were not passed on to the groups, so both
@@ -81,7 +278,7 @@
   indicator obtain a weight of 1. Weights of constructs with more than one 
   indicator are unchanged. Thanks to stolucc for reporting this issue (#642).
 
--Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
+- Fix bug in `print.assess()`: RMS_theta_mi returned RMS_theta
 
 - Fix bug in `resamplecSEMResults()`: `.sign_change_option = "individual"` 
   did not work. The internal helper `reverseSign()` started from an empty list 
