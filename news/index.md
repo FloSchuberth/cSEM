@@ -2,6 +2,25 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md)
+  with `.parameters_to_compare`: if the comparison model listed
+  parameters in a different order than the model estimates, parameter
+  differences were labeled with the names of other parameters. For
+  `.approach_mgd = "Keil"` and `"Nitzl"`, the difference of one
+  parameter was divided by the standard error of another, and `"Nitzl"`
+  also used the degrees of freedom of another parameter. For
+  `"CI_para"`, the estimate of one parameter was compared with the
+  confidence interval of another. Test statistics, p-values and
+  decisions of these approaches therefore change for reordered
+  comparison models. For `"Chin"`, only the labels were wrong. In
+  addition, [`print()`](https://rdrr.io/r/base/print.html) now shows the
+  p-values of `"Henseler"` next to the correct parameters. Before, they
+  were mislabeled if the comparison model was reordered or contained
+  both composites and common factors. Thanks to M-Colley for this
+  contribution
+  ([\#657](https://github.com/FloSchuberth/cSEM/issues/657)).
+
 - Fix bug in [`predict()`](https://rdrr.io/r/stats/predict.html) with
   `.test_data`: for `.benchmark = "unit"`, `"PLS-PM"`, `"PCA"`, `"GSCA"`
   or `"MAXVAR"`, the estimates of `object` were reused for the benchmark

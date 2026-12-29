@@ -30,6 +30,11 @@ groups, etc.).
 The development version (cSEM 0.7.1.9000) fixes several bugs. Some of
 the fixes change results compared with cSEM 0.7.1:
 
+- Multi-group tests:
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md)
+  with a reordered `.parameters_to_compare` now pairs each parameter
+  with its own standard error and confidence interval (`"Keil"`,
+  `"Nitzl"`, `"CI_para"`) and labels all results correctly.
 - Second-order constructs: with `.approach_2ndorder = "mixed"`, the
   first stage now regresses each first-order construct only on its own
   second-order common factor, not on all of them.
