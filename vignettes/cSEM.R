@@ -109,7 +109,7 @@ a
 #    .user_funs                   = NULL,
 #    .eval_plan                   = "sequential",
 #    .seed                        = NULL,
-#    .sign_change_option          = "no"
+#    .sign_change_option          = "none"
 #     )
 
 ## ----echo=FALSE, include=FALSE------------------------------------------------

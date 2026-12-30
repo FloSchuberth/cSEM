@@ -45,7 +45,7 @@ Currently, seven approaches are available:
 \item "mean_geometric"
 \item "mean_harmonic"
 \item "mean_arithmetic"
-\item "geo_of_harmonic" (not yet implemented)
+\item "geo_of_harmonic"
 }
 
 See \insertCite{Dijkstra2013}{cSEM} for details.
