@@ -786,8 +786,8 @@ CubicCubic <- function(.i, .j, .Q, .H) {
   
   
   ## Calculate denominator (D)
-  D0a <- prod(.Q[i_single])
-  D0b <- prod(.Q[j_single])
+  D0a <- prod(.Q[i_split])
+  D0b <- prod(.Q[j_split])
   D  <- prod(.Q[ij])
   
   ## Calculate VCV element
