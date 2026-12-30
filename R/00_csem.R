@@ -80,7 +80,9 @@
 #' 
 #' By default path coefficients are estimated using ordinary least squares (`.approach_path = "OLS"`). 
 #' For linear models, two-stage least squares (`"2SLS"`) is available, however, *only if* 
-#' *instruments are internal*, i.e., part of the structural model. Future versions
+#' *instruments are internal*, i.e., part of the structural model. 2SLS is not available 
+#' for models containing second-order constructs, and instruments supplied for 
+#' such models are ignored. Future versions
 #' will add support for external instruments if possible. Instruments must be supplied to 
 #' `.instruments` as a named list where the names
 #' of the list elements are the names of the dependent constructs of the structural 
@@ -403,6 +405,15 @@ csem <- function(
   
   ## Modify model if model contains second order constructs
   if(any(model_original$construct_order == "Second order")) {
+    
+    if(.approach_paths == "2SLS") {
+      stop2(
+        "The following error occured in the `csem()` function:\n",
+        "`.approach_paths = '2SLS'` is not available for models containing ",
+        "second-order constructs. Use `.approach_paths = 'OLS'`."
+      )
+    }
+
     model_1stage <- convertModel(
       .csem_model        = model_original, 
       .approach_2ndorder = args$.approach_2ndorder,
