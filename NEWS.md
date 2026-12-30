@@ -1,4 +1,8 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `calculateHTMT()`: `.type_htmt = "htmt2"` returned 0, `Inf` or `NaN` for constructs
+  with many indicators, because the product of the correlations was too small
+  for a double (#670).
+
 - Fix bug in `print()` and `plot()` for results of
   `doNonlinearEffectsAnalysis()` on multi-group objects. `print()` and
   `plot(.plot_type = "floodlight")` stopped with an error, and the default
@@ -252,10 +256,6 @@
   composite correlations. Both criteria are now optimized as defined by 
   Kettenring (1971). Estimates obtained with `"GENVAR"` and `"SSQCORR"` 
   differ from earlier versions. Thanks to M-Colley for this contribution (#650).
-
-- Fix bug in `calculateHTMT()`: `.type_htmt = "htmt2"` returned 0 for constructs
-  with many indicators, because the product of the correlations was too small
-  for a double (#670).
 
 - The signs of the weights obtained by Kettenring's approaches (`"SUMCORR"`, 
   `"MAXVAR"`, `"SSQCORR"`, `"MINVAR"`, `"GENVAR"`) are now determined. For 

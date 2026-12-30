@@ -1290,7 +1290,7 @@ calculateHTMTasymptoticSE <- function(.gradients, .X) {
     numeric(1)
   )
 }
-#' Internal: Calculate the nth root
+#' Internal: Calculate the nth root, implemented as the geometric mean on the log scale
 #' @noRd
 #' 
 calculateGeometricMean <- function(.x) {
@@ -1422,7 +1422,7 @@ calculateHTMTcore <- function(
         x[[3]] = abs(x[[3]])
         sign_identification = -1
       }
-      if(prod(x[[3]]) < 0 && length(x[[3]]) %% 2 == 0){
+      if(prod(sign(x[[3]])) < 0 && length(x[[3]]) %% 2 == 0){
         warning2("The heterotrait-heteromethod block could not be computed.\n",
                  "Hence the HTMT2 cannot be calculated.")
       }
