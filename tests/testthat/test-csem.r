@@ -478,3 +478,31 @@ test_that("csem() stops if the column given to .id contains NA", {
   "
   expect_error(csem(dat, model, .id = "group"), "missing values")
 })
+
+# ==============================================================================
+# VIF with 2SLS
+# ==============================================================================
+test_that("The 2SLS VIF refers to the regressors of the second stage", {
+  model <- "
+  IMAG <~ imag1 + imag2 + imag3
+  EXPE <~ expe1 + expe2 + expe3
+  QUAL <~ qual1 + qual2 + qual3
+  VAL  <~ val1 + val2 + val3
+  SAT  <~ sat1 + sat2 + sat3
+  EXPE ~ IMAG
+  QUAL ~ IMAG
+  VAL  ~ IMAG
+  SAT  ~ EXPE + QUAL + VAL
+  "
+  r <- csem(satisfaction, model, .disattenuate = FALSE,
+            .approach_paths = "2SLS",
+            .instruments = list(SAT = c("IMAG", "QUAL", "VAL")))
+  H <- as.data.frame(r$Estimates$Construct_scores)
+  X_hat <- cbind(EXPE = fitted(lm(EXPE ~ IMAG + QUAL + VAL, H)),
+                 QUAL = H$QUAL, VAL = H$VAL)
+  vif <- diag(solve(cor(X_hat)))
+  expect_equal(r$Estimates$VIF$SAT[names(vif)], vif)
+  # assess() lists only the regressors of SAT, not the instruments
+  a <- assess(r, .quality_criterion = "vif")
+  expect_setequal(colnames(a$VIF), c("EXPE", "QUAL", "VAL"))
+})
