@@ -118,6 +118,10 @@ testOMF <- function(
     ## Append the 2ndorder approach to args
     arguments$.approach_2ndorder <- x22$Approach_2ndorder
     
+    ## Remove repeated indicators ("mixed" approach). csem() adds them again.
+    x11$Indicator_VCV <- getIndicatorVCV(.object)
+    x12$Data          <- x12$Data[, getOriginalIndicators(.object)]
+    
   } else {
     stop2(
       "The following error occured in the testOMF() function:\n",
@@ -242,16 +246,6 @@ testOMF <- function(
       if(status_code == 0 | (status_code != 0 & .handle_inadmissibles == "ignore")) {
         # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
         # not ok
-        
-        if(inherits(.object, "cSEMResults_default")) {
-          S_temp         <- Est_temp$Estimates$Indicator_VCV
-        } else if(inherits(.object, "cSEMResults_2ndorder")) { 
-          S_temp         <- Est_temp$First_stage$Estimates$Indicator_VCV
-        }
-        
-        Sigma_hat_temp <- fit(Est_temp,
-                              .saturated = .saturated,
-                              .type_vcv  = "indicator")
         
        ref_dist[[counter]] <- if(.fit_measures) {
         c(

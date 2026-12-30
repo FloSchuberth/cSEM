@@ -829,8 +829,9 @@ resamplecSEMResultsCore <- function(
     
     ## Replace original data (which contains either an id column or is a list)
     ## by the data used for the group that is being resampled.
+    ## Repeated indicators ("mixed" approach) are removed because csem() adds them again.
     if(!is.null(args$.id) | inherits(args$.data, "list")) {
-      args$.data <- info1$Data
+      args$.data <- info1$Data[, getOriginalIndicators(.object)]
       args$.id <- NULL
     }
   } else {

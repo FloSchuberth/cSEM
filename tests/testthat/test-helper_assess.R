@@ -452,6 +452,23 @@ test_that("calculateDf() counts 2nd-stage error correlations per block", {
   expect_equal(calculateDf(csem(satisfaction, model)), 127)
 })
 
+test_that("fit measures of the mixed approach leave out the repeated indicators", {
+  res   <- res_single_2ndorder_mixed
+  Sigma <- fit(res)
+  S     <- cor(satisfaction[, colnames(Sigma)])
+  S_inv <- S %*% solve(Sigma)
+  res_2stage <- csem(satisfaction, model_2ndorder_mixed, .approach_2ndorder = "2stage")
+  
+  # 14 indicators: 91 correlations - 33 free parameters
+  expect_equal(calculateDf(res), 58)
+  expect_equal(calculateDf(res), calculateDf(res_2stage))
+  expect_equal(calculateDf(res, .null_model = TRUE), 91)
+  expect_equal(calculateDL(res), 0.5 * sum((S - Sigma)^2))
+  expect_equal(calculateDML(res), sum(diag(S_inv)) - log(det(S_inv)) - nrow(S))
+  expect_equal(calculateSRMR(res),
+               sqrt(mean((S - Sigma)[lower.tri(S, diag = TRUE)]^2)))
+})
+
 # ==============================================================================
 # 5. calculatef2()
 # ==============================================================================

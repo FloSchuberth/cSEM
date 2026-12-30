@@ -24,3 +24,16 @@ test_that("doNonlinearEffectsAnalysis() passes all arguments to each group", {
 
   expect_equal(unclass(analyze(res))$a, analyze(res$a))
 })
+
+test_that("doNonlinearEffectsAnalysis() keeps the second-order approach when it resamples", {
+  skip_if_not_installed("rootSolve")
+  args_used <- NULL
+  local_mocked_bindings(csem = function(...) {
+    args_used <<- list(...)
+    stop("csem() called")
+  })
+  expect_error(doNonlinearEffectsAnalysis(res_single_2ndorder_mixed, "LOY", "SAT", "QUAL"),
+               "csem() called", fixed = TRUE)
+  expect_equal(args_used$.approach_2ndorder, "mixed")
+  expect_equal(args_used$.resample_method, "bootstrap")
+})

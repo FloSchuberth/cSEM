@@ -100,6 +100,19 @@ ETA3 ~ ETA1 + ETA2 + ETA1.ETA2 + ETA1.ETA1 + ETA2.ETA2 +
        ETA1.ETA1.ETA2 + ETA2.ETA2.ETA1
 "
 
+## Second-order model for the mixed approach (the first stage contains
+## repeated indicators)
+model_2ndorder_mixed <- "
+SAT ~ QUAL
+LOY ~ SAT + QUAL
+
+QUAL <~ IMAG + EXPE
+IMAG <~ imag1 + imag2 + imag3
+EXPE <~ expe1 + expe2 + expe3
+SAT  <~ sat1 + sat2 + sat3 + sat4
+LOY  <~ loy1 + loy2 + loy3 + loy4
+"
+
 ## Model and Sigma matrix for 2nd order DGP
 load("../data/DGP_2ndorder_cf_of_composites.RData")
 load("../data/Data_nonlinear_2ndorder.RData")
@@ -161,7 +174,7 @@ dat2ndorder <- list(
   group2 = dat2ndorder2_a[, sample(1:ncol(dat2ndorder2_a))])
 
 
-## Dat for 2norder model with id column
+## Data for 2norder model with id column
 
 dat2ndorder_id <- as.data.frame(rbind(dat2ndorder1_b, dat2ndorder2_b))
 dat2ndorder_id$group <- rep(c("A", "B"), times  = c(100, 200))
@@ -171,6 +184,9 @@ data_nonlinear_2ndorder_list <- list(
   group1 = data_nonlinear_2ndorder[-c(300:400), ],
   group2 = data_nonlinear_2ndorder
 )
+
+## Data for the mixed approach: two groups
+dat_2ndorder_mixed_list <- split(satisfaction, rep(1:2, length.out = nrow(satisfaction)))
 
 ### Estimates (.R is small to save computation time) ---------------------------
 
@@ -190,6 +206,12 @@ res_multi_nonlinear_2ndorder <- csem(data_nonlinear_2ndorder_list, model_nonline
 res_multi_id_linear    <- csem(threecommonfactors_id, model_linear, .id = "Group_id")
 res_multi_id_nonlinear <- csem(threecommonfactors_id, model_nonlinear, .id = "Group_id")
 res_multi_id_2ndorder  <- csem(dat2ndorder_id, model_2ndorder, .id = "group")
+
+## Mixed approach for second-order constructs
+res_single_2ndorder_mixed <- csem(satisfaction, model_2ndorder_mixed,
+                                  .approach_2ndorder = "mixed")
+res_multi_2ndorder_mixed  <- csem(dat_2ndorder_mixed_list, model_2ndorder_mixed,
+                                  .approach_2ndorder = "mixed")
 
 ## Single data set including bootstrap 
 res_single_linear_boot    <- csem(threecommonfactors, model_linear, 

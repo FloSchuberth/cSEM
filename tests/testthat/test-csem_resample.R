@@ -9,7 +9,8 @@
 # res_single_2ndorder, res_multi_linear, res_multi_id_linear,
 # res_multi_2ndorder, res_multi_id_2ndorder, model_linear,
 # threecommonfactors, threecommonfactors_id, threecommonfactors_org,
-# dat2ndorder1_a, model_2ndorder.
+# dat2ndorder1_a, model_2ndorder, model_2ndorder_mixed,
+# dat_2ndorder_mixed_list.
 
 ## Models with two constructs modeled as common factors or composites
 model_cf <- "
@@ -288,4 +289,14 @@ test_that("predict() ignores a user object called data_split", {
   # One element per repetition (.r = 1), each binding the test folds
   expect_length(pred$Actual, 1)
   expect_equal(nrow(pred$Actual[[1]]), nrow(threecommonfactors))
+})
+
+test_that("resamplecSEMResults() resamples the groups of the mixed approach", {
+  args   <- list(.model = model_2ndorder_mixed, .approach_2ndorder = "mixed",
+                 .resample_method = "bootstrap", .R = 5, .seed = 1)
+  multi  <- summarize(do.call(csem, c(list(dat_2ndorder_mixed_list), args)))
+  single <- summarize(do.call(csem, c(list(dat_2ndorder_mixed_list[[1]]), args)))
+  
+  expect_equal(multi[[1]]$Second_stage$Estimates$Path_estimates,
+               single$Second_stage$Estimates$Path_estimates)
 })

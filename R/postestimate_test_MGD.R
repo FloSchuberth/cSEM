@@ -587,10 +587,15 @@ testMGD <- function(
   ## Preparation
   # Put data of each groups in a list and combine
   if(inherits(.object, "cSEMResults_2ndorder")) {
-    # Data is saved in the first stage
-    X_all_list  <- lapply(.object, function(x) x$First_stage$Information$Data)
+    # Data is saved in the first stage. Repeated indicators ("mixed" approach) are 
+    # removed because csem() adds them again.
+    X_all_list  <- lapply(.object, function(x) {
+      x$First_stage$Information$Data[, getOriginalIndicators(x)]
+    })
     # Collect initial arguments (from the first object, but could be any other)
     arguments <- .object[[1]]$Second_stage$Information$Arguments_original
+    # Append the 2ndorder approach to args
+    arguments$.approach_2ndorder <- .object[[1]]$Second_stage$Information$Approach_2ndorder
   } else {
     X_all_list  <- lapply(.object, function(x) x$Information$Data)
     # Collect initial arguments (from the first object, but could be any other)
