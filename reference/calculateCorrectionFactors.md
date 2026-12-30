@@ -64,7 +64,7 @@ Currently, seven approaches are available:
 
 - "mean_arithmetic"
 
-- "geo_of_harmonic" (not yet implemented)
+- "geo_of_harmonic"
 
 See (Dijkstra 2013) for details.
 

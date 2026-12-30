@@ -2,6 +2,34 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- [`print()`](https://rdrr.io/r/base/print.html) for
+  [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md)
+  output with more than one confidence interval referred to a
+  non-existent option for printing all intervals. It now states where
+  all intervals are stored.
+
+- Fix bug in
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) with
+  `.PLS_approach_cf = "mean_geometric"`: the correction factor was
+  infinite for common factors with many indicators, e.g., from about 14
+  indicators with loadings of 0.7. The geometric mean of the ratios was
+  computed as the nth root of their product, which overflows in double
+  precision. It is now computed on the log scale.
+
+- Fix bug in
+  [`calculateHTMT()`](https://floschuberth.github.io/cSEM/reference/calculateHTMT.md)
+  and
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md):
+  the HTMT2 was 0, `Inf` or `NaN` for constructs with many indicators.
+  The geometric means were computed as the nth root of the product of
+  the correlations, and this product underflows to zero in double
+  precision, e.g., for 900 heterotrait correlations of about 0.25. The
+  geometric means are now computed on the log scale. Results change only
+  where the product lost precision. In addition, the warning for
+  heterotrait correlations with a negative product is now also given for
+  large blocks. Thanks to M-Colley for this contribution
+  ([\#670](https://github.com/FloSchuberth/cSEM/issues/670)).
+
 - Fix bug in [`print()`](https://rdrr.io/r/base/print.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for results
   of
