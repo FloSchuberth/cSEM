@@ -120,7 +120,7 @@ testOMF <- function(
     
     ## Remove repeated indicators ("mixed" approach). csem() adds them again.
     x11$Indicator_VCV <- getIndicatorVCV(.object)
-    x12$Data          <- x12$Data[, colnames(x11$Indicator_VCV)]
+    x12$Data          <- x12$Data[, getOriginalIndicators(.object)]
     
   } else {
     stop2(

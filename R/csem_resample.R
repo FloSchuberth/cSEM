@@ -831,7 +831,7 @@ resamplecSEMResultsCore <- function(
     ## by the data used for the group that is being resampled.
     ## Repeated indicators ("mixed" approach) are removed because csem() adds them again.
     if(!is.null(args$.id) | inherits(args$.data, "list")) {
-      args$.data <- info1$Data[, colnames(getIndicatorVCV(.object))]
+      args$.data <- info1$Data[, getOriginalIndicators(.object)]
       args$.id <- NULL
     }
   } else {

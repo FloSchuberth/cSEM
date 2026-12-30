@@ -39,7 +39,9 @@ change results compared with cSEM 0.7.1:
   (`"Keil"`, `"Nitzl"`, `"CI_para"`) and labels all results correctly.
 - Second-order constructs: with `.approach_2ndorder = "mixed"`, the first 
   stage now regresses each first-order construct only on its own 
-  second-order common factor, not on all of them.
+  second-order common factor, not on all of them. Fit measures, 
+  `calculateDf()`, `testOMF()` and `testMGD()` now leave out the repeated 
+  indicators of the first stage.
 - Inference: BCa intervals now compute the acceleration from jackknife estimates.
 - Weights and reliabilities: Croon's approach (e.g., `"unit"`, `"bartlett"`, 
   `"regression"`, `"PCA"`) now uses standardized loadings. `"GENVAR"` and 

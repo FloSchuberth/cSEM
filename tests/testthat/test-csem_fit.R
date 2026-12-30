@@ -1,4 +1,4 @@
-# Tests for R/csem_fit.R: fit() and getIndicatorVCV()
+# Tests for R/csem_fit.R: fit(), getIndicatorVCV() and getOriginalIndicators()
 #
 # res_single_2ndorder and res_single_2ndorder_mixed come from setup-main.R.
 
@@ -19,4 +19,14 @@ test_that("getIndicatorVCV() returns the full first-stage VCV for the 2stage app
 test_that("fit() of the mixed approach has the dimnames of the indicator VCV", {
   expect_equal(dimnames(fit(res_single_2ndorder_mixed)),
                dimnames(getIndicatorVCV(res_single_2ndorder_mixed)))
+})
+
+test_that("getOriginalIndicators() returns the indicators of the original model", {
+  x <- getOriginalIndicators(res_single_2ndorder_mixed)
+  
+  expect_setequal(x, c(paste0("imag", 1:3), paste0("expe", 1:3),
+                       paste0("sat", 1:4), paste0("loy", 1:4)))
+  expect_identical(x, colnames(getIndicatorVCV(res_single_2ndorder_mixed)))
+  expect_identical(getOriginalIndicators(res_single_2ndorder),
+                   colnames(res_single_2ndorder$First_stage$Estimates$Indicator_VCV))
 })

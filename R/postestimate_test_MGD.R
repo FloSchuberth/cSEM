@@ -590,7 +590,7 @@ testMGD <- function(
     # Data is saved in the first stage. Repeated indicators ("mixed" approach) are 
     # removed because csem() adds them again.
     X_all_list  <- lapply(.object, function(x) {
-      x$First_stage$Information$Data[, colnames(getIndicatorVCV(x))]
+      x$First_stage$Information$Data[, getOriginalIndicators(x)]
     })
     # Collect initial arguments (from the first object, but could be any other)
     arguments <- .object[[1]]$Second_stage$Information$Arguments_original
