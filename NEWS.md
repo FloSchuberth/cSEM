@@ -1,4 +1,9 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in the replacement approach (`.approach_nl = "replace"`): `csem()`
+  stopped with an error if an endogenous construct of a nonlinear model
+  explained another construct. Construct names containing `_` or `zeta` 
+  also led to wrong results (#662).
+
 - `print()` for `summarize()` output with more than one confidence interval
   referred to a non-existent option for printing all intervals. It now
   states where all intervals are stored.
@@ -279,10 +284,6 @@
   approaches, the sum of the composite loadings of each block is positive. 
   Previously, the signs were arbitrary. Signs of weights and loadings can 
   therefore differ from earlier versions.
-
-- Fix bug in the replacement approach (`.approach_nl = "replace"`): `csem()`
-  stopped with an error if an endogenous construct of a nonlinear model
-  explained another construct (#662).
 
 - Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.
