@@ -375,8 +375,7 @@ print.cSEMAssess <- function(x, ...) {
     # Get the column names of the columns containing confidence intervals
     ci_colnames <- colnames(x$Effects$Total_effect)[-c(1:6)]
     
-    # Are there more confidence intervals than the default (the 95% percentile CI)
-    # Inform the user to use xxx instead.
+    # Print only the first interval if there are several
     if(length(ci_colnames) > 2) {
       cat2(
         "By default, only one confidence interval is printed."
