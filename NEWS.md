@@ -1,4 +1,19 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `csem()` for models with two cubic terms, e.g., `X.X.X` and
+  `Z.Z.Z`: the covariance between these terms subtracted the product of the
+  third moments of the proxies divided by Q instead of Q^3 (Dijkstra &
+  Schermelleh-Engel, 2014, Eq. 28). Estimates were therefore inconsistent
+  for skewed constructs with a reliability below 1. Under normality, results
+  differ only by sampling error (#666).
+
+- Fix bug in `csem()` for models with nonlinear terms: the adjusted R2 did
+  not count the intercept, i.e., it used n - k instead of n - k - 1 degrees
+  of freedom. This affected all structural equations of such models,
+  including linear ones, e.g., the adjusted R2 of an equation with a single
+  explanatory variable equaled its R2. The adjusted R2 is now computed as for
+  linear models, so its values are slightly smaller than in earlier versions.
+  Thanks to M-Colley for this contribution (#666).
+
 - Fix bug in `csem()` with `.approach_nl = "replace"`: estimation stopped with
   an error if an endogenous construct explained another construct. Only the
   first exogenous construct was added to the structural equations used for
@@ -251,10 +266,6 @@
   disattenuated, since the index can then exceed 1. Results therefore differ
   from earlier versions. Thanks to M-Colley for this
   contribution (#649).
-
-
-- Fix bug in the adjusted R2 of models with nonlinear terms: the intercept was
-  not counted in the degrees of freedom (#666).
 
 - Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
   `.null_model` and `.alpha` were not passed on to the groups, so both
