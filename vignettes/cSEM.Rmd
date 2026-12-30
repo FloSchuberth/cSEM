@@ -294,10 +294,8 @@ data types/structures are accepted:
 1. A list of data frames or matrices. In this case estimation is repeated for
    each data frame or matrix separately.
 
-The current version 0.5.0 available on CRAN does not 
-provide any tools to handle missing values. Future versions are likely to include 
-at least the basic approaches for handling missing values. Regularly check <https://github.com/FloSchuberth/cSEM/>
-to get the latest updates.
+**cSEM** does not provide tools to handle missing values. Missing values need to be
+handled before calling `csem()`, e.g., by listwise deletion or imputation.
 
 ### Specify a model {#specifyingamodel}
 Models are defined using [lavaan model syntax](https://lavaan.ugent.be/tutorial/syntax1.html).
@@ -460,7 +458,7 @@ csem(
    .user_funs                   = NULL,
    .eval_plan                   = "sequential",
    .seed                        = NULL,
-   .sign_change_option          = "no"
+   .sign_change_option          = "none"
     )
 ```
 See the `csem()` documentation for details on the arguments.
@@ -475,7 +473,7 @@ generally, do not have closed-form solutions for standard errors. **cSEM** relie
 **cSEM** offers two ways to compute resamples:
 
 1. Inference can be done by first setting argument `.resample_method` to
-   `"jackkinfe"` or `"bootstrap"` to perform resampling and subsequently use 
+   `"jackknife"` or `"bootstrap"` to perform resampling and subsequently use 
     `infer()` (or more conveniently `summarize()` which internally calls `infer()`) 
     to compute the actual inferential quantities of interest.
 2. The same result is achieved by passing a `cSEMResults` object to `resamplecSEMResults()`

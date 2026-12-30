@@ -11,7 +11,7 @@
 #' \item "mean_geometric"
 #' \item "mean_harmonic"
 #' \item "mean_arithmetic"
-#' \item "geo_of_harmonic" (not yet implemented)
+#' \item "geo_of_harmonic"
 #' }
 #'
 #' See \insertCite{Dijkstra2013}{cSEM} for details.
@@ -113,7 +113,7 @@ calculateCorrectionFactors <- function(
                 cf <- temp_optim$par
               },
               "mean_geometric"       = {
-                cf <- prod(S_vect/W_vect)^(1/length(S_vect))
+                cf <- exp(mean(log(abs(S_vect/W_vect))))
               },
               "mean_arithmetic"      = {
                 cf <- mean(S_vect/W_vect)
@@ -123,8 +123,8 @@ calculateCorrectionFactors <- function(
               },
               "geo_of_harmonic"      = {
                 # eq. (15) in Dijkstra (2013): c = (A*H)^(1/4), where A and H are the
-                # arithmetic and harmonic means of S_vect/W_vect. Line 128 takes the
-                # outer sqrt, so store c^2 = sqrt(A*H) here.
+                # arithmetic and harmonic means of S_vect/W_vect. The outer sqrt is taken
+                # below in `sqrt(abs(cf))`, so store c^2 = sqrt(A*H) here.
                 cf <- sqrt(mean(S_vect/W_vect) * 1/mean(1/(S_vect/W_vect)))
                 }
       )
@@ -534,8 +534,7 @@ calculateReliabilities <- function(
           }
           
           # Extract loading estimates
-          lambda           <- res_lavaan@Model@GLIST$lambda
-          dimnames(lambda) <- res_lavaan@Model@dimNames[[1]]
+          lambda <- lavaan::lavInspect(res_lavaan, "std.all")$lambda
           
           # Extract weights for construct j
           w <- W[j, indicator_names, drop = FALSE]

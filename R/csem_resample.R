@@ -70,8 +70,8 @@
 #'   Possible column types or classes of the data provided are: 
 #'   "`logical`", "`numeric`" ("`double`" or "`integer`"), "`factor`" (ordered and unordered) 
 #'   or a mix of several types. The data may also include
-#'   **one** character column whose column name must be given to `.id`. 
-#'   This column is assumed to contain group identifiers used to split the data into groups.
+#'   **one** column containing group identifiers, whose name or position must
+#'   be given to `.id`. This column is used to split the data into groups.
 #'   If `.data` is provided, `.object` is ignored. Defaults to `NULL`.
 #' @param .resample_method Character string. The resampling method to use. One of: 
 #'  "*bootstrap*", "*jackknife*", "*permutation*", or "*cross-validation*". 
@@ -107,7 +107,9 @@
 #'   If a grouping variable is specified or a list of data is provided 
 #'   (where each list element is assumed to contain data of one group), 
 #'   group membership is permuted. Hence, the result is a list of length `.R`
-#'   where each element of that list is a permutation (re)sample.}
+#'   where each element of that list is a permutation (re)sample.
+#'   The column containing the group identifiers keeps its name and position.
+#'   If a list of data is provided, it is added as the last column `id`.}
 #' \item{Cross-validation}{If a `matrix` or `data.frame` without grouping variable 
 #'   is provided a list of length `.R` is returned. Each list element
 #'   contains a list containing the `k` splits/folds subsequently
@@ -149,16 +151,30 @@ resampleData <- function(
   future::plan("sequential")
   
   ## Get data set
+  # Only grouped data is split
+  data_split <- NULL
+
   if(is.null(.data)) {
     ## Get information according to class of object
     if(any(class(.object) %in% "cSEMResults_default")) {
       data <- as.data.frame(.object$Information$Arguments$.data)
       id   <- NULL
     } else if(any(class(.object) %in% "cSEMResults_multi")) {
-      data        <- .object[[1]]$Information$Data_pooled
-      data_split  <- lapply(.object, function(x) x$Information$Arguments$.data)
-      id          <- ifelse(is.null(.object[[1]]$Information$Arguments$.id), 
-                            "id", .object[[1]]$Information$Arguments$.id)
+      # For second-order models, the data are stored in the first stage
+      first_stage <- if(inherits(.object, "cSEMResults_2ndorder")) {
+        lapply(.object, function(x) x$First_stage)
+      } else {
+        .object
+      }
+      data_split <- lapply(first_stage, function(x) x$Information$Arguments$.data)
+      data       <- first_stage[[1]]$Information$Data_pooled
+      id         <- first_stage[[1]]$Information$Arguments$.id
+      if(is.null(id)) {
+        # Data given as a list: Data_pooled contains the indicators of all
+        # groups, stacked in group order, but no id column
+        id         <- "id"
+        data[, id] <- rep(names(.object), times = sapply(data_split, nrow))
+      }
     } else if(any(class(.object) %in% "cSEMResults_2ndorder")) {
       data <- .object$First_stage$Information$Arguments$.data
       id   <- NULL
@@ -191,13 +207,22 @@ resampleData <- function(
         .data <- as.data.frame(.data)
       }
       
+      if(anyNA(.data[, .id])) {
+        stop2(
+          "The following error occured in the `resampleData()` function:\n",
+          "The column given to `.id` contains missing values in rows: ",
+          paste0("`", rownames(.data)[is.na(.data[, .id])], "`", collapse = ", "),
+          "\nRemove these rows or assign them to a group."
+        )
+      }
+      
       data       <- .data 
-      data_split <- split(.data, f = .data[, .id])
+      data_split <- split(.data, f = .data[, .id], drop = TRUE)
       id         <- .id
 
     } else if(any(class(.data) == "list")) {
       
-      data <- do.call(rbind, .data)
+      data <- as.data.frame(do.call(rbind, .data))
 
       if(is.null(names(.data))) {
         data[, "id"] <- rep(paste0("Data_", 1:length(.data)), 
@@ -215,6 +240,10 @@ resampleData <- function(
       id   <- NULL
     }
   }
+  
+  ## A column index given to .id is replaced by the column name, as the id
+  ## column is selected by name in the permutation step
+  if(is.numeric(id)) id <- colnames(data)[id]
   
   # Save old seed (if it exists) and restore on exit!
   # This is important since users may have
@@ -238,21 +267,31 @@ resampleData <- function(
   ## Set seed
   set.seed(.seed)
   
+  ## Resamples each group .R times in a single future_lapply, so that each
+  ## (group, run) pair gets its own random number stream. Nested calls with
+  ## the same .seed for each group drew identical rows for groups of equal size.
+  resample_by_group <- function(.f) {
+    idx_g <- rep(seq_along(data_split), each = .R)
+    out_g <- future.apply::future_lapply(idx_g, function(g) .f(data_split[[g]]),
+                                         future.seed = .seed)
+    out_g <- lapply(seq_along(data_split), function(g) out_g[idx_g == g])
+    names(out_g) <- names(data_split)
+    out_g
+  }
+  
   ## Choose resampling method
   out <- switch (.resample_method,
     "jackknife"   = {
-      if(exists("data_split")) {
+      if(!is.null(data_split)) {
         future.apply::future_lapply(data_split, function(y) future.apply::future_lapply(1:nrow(y), function(x) y[-x, ]))
       } else {
         future.apply::future_lapply(1:nrow(data), function(x) data[-x, ]) 
       }
     },
     "bootstrap"   = {
-      if(exists("data_split")) {
-        future.apply::future_lapply(data_split, function(y) {
-          future.apply::future_lapply(1:.R, function(x) {
-            y[sample(1:nrow(y), size = nrow(y), replace = TRUE), ]
-          }, future.seed = .seed)
+      if(!is.null(data_split)) {
+        resample_by_group(function(y) {
+          y[sample(1:nrow(y), size = nrow(y), replace = TRUE), ]
         })
       } else {
         future.apply::future_lapply(1:.R, function(x) {
@@ -268,9 +307,11 @@ resampleData <- function(
           "No id column specified to permutate the data with."
         )
       } else {
+        # The id column keeps its name, position and type
         future.apply::future_lapply(1:.R, function(x) {
-          cbind(data[,-which(colnames(data) == id)], "id" = sample(data[, id]))},
-          future.seed = .seed)
+          data[, id] <- sample(data[, id])
+          data
+        }, future.seed = .seed)
       }
     },
     "cross-validation" = {
@@ -290,34 +331,26 @@ resampleData <- function(
       # k-fold cross-validation (=draw k samples of equal size.).
       # Note the last sample may contain less observations if equal sized
       # samples are not possible
-      if(exists("data_split")) {
+      if(!is.null(data_split)) {
         ## The number of folds cannot be larger than the minimum number of
         ## rows/observations for all data sets in data_split
-        if(max(sapply(data_split, nrow)) < .cv_folds) {
+        if(min(sapply(data_split, nrow)) < .cv_folds) {
           stop2(
             "The following error occured in the `resampleData()` function:\n",
             "The number of folds is larger than the number of observations", 
             " in at least one of the groups."
           )
         }
-        future.apply::future_lapply(data_split, function(y) {
-          future.apply::future_lapply(1:.R, function(x) {
-            # shuffle data set
-            y <- y[sample(1:nrow(y)), ]
-            if(ceiling(nrow(data)/.cv_folds)*.cv_folds - nrow(data) < ceiling(nrow(data)/.cv_folds)){
-              
-            #In case that warnings occur, the splitting of the data set might be changed  
-            #suppressWarnings(
-              split(as.data.frame(y), rep(1:.cv_folds, 
-                                          each = ceiling(nrow(y)/.cv_folds)))
-            #)
-            }else{
-              #suppressWarnings(
-                split(as.data.frame(y), rep(1:.cv_folds, 
-                                            each = floor(nrow(y)/.cv_folds)))
-              #) 
-            }
-          }, future.seed = .seed)
+        resample_by_group(function(y) {
+          # shuffle data set
+          y <- y[sample(1:nrow(y)), ]
+          if(ceiling(nrow(y)/.cv_folds)*.cv_folds - nrow(y) < ceiling(nrow(y)/.cv_folds)){
+            split(as.data.frame(y), rep(1:.cv_folds, 
+                                        each = ceiling(nrow(y)/.cv_folds)))
+          } else {
+            split(as.data.frame(y), rep(1:.cv_folds, 
+                                        each = floor(nrow(y)/.cv_folds)))
+          }
         })
       } else {
         ## The number of folds cannot be larger than the minimum number of
@@ -407,7 +440,7 @@ resampleData <- function(
 #' \insertCite{Hesterberg2015;textual}{cSEM}, p.380, 
 #' \insertCite{Davison1997;textual}{cSEM}, and
 #' \insertCite{Efron2016;textual}{cSEM} for recommendations.
-#' For jackknife `.R` are `.R2` are ignored. 
+#' For jackknife `.R` and `.R2` are ignored. 
 #' 
 #' Resampling may produce inadmissible results (as checked by [verify()]).
 #' By default these results are dropped however users may choose to `"ignore"`
@@ -459,16 +492,24 @@ resampleData <- function(
 #' @return The core structure is the same structure as that of `.object` with
 #' the following elements added:
 #' \itemize{
-#' \item{ `$Estimates_resamples`: A list containing the `.R` resamples and
-#' the original estimates for each of the resampled quantities (Path_estimates, 
-#' Loading_estimates, Weight_estimates, user defined functions). 
-#' Each list element is a list containing elements 
-#' `$Resamples` and `$Original`. `$Resamples` is a `(.R x K)` matrix with each
-#' row representing one resample for each of the `K` parameters/statistics.
-#' `$Original` contains the original estimates (vectorized by column if the output of 
-#' the user provided function is a matrix.}
-#' \item {`$Information_resamples`: A list containing additional information.}
+#' \item `$Estimates$Estimates_resample`: A list with elements `$Estimates1`
+#'   and `$Estimates2`. `$Estimates1` contains the resamples and the original
+#'   estimates for each of the resampled quantities (Path_estimates,
+#'   Loading_estimates, Weight_estimates, user defined functions).
+#'   Each of its elements is a list containing `$Resampled` and `$Original`.
+#'   `$Resampled` is an `(M x K)` matrix with each row representing one
+#'   resample for each of the `K` parameters/statistics. `M` is the number of
+#'   admissible resamples, which is at most `.R` for bootstrap and `N` for
+#'   jackknife. `$Original` contains the original estimates (vectorized by
+#'   column if the output of the user provided function is a matrix).
+#'   `$Estimates2` contains the resamples of each resample if
+#'   `.resample_method2` is not `"none"`, and `NA` otherwise.
+#' \item `$Information$Information_resample`: A list containing additional
+#'   information.
 #' }
+#' For second-order models, both elements are stored in
+#' `$Second_stage$Information$Resamples` as `$Estimates` and
+#' `$Information_resample`.
 #' Use `str(<.object>, list.len = 3)` on the resulting object for an overview.
 #' 
 #' @references
@@ -672,6 +713,19 @@ resamplecSEMResults <- function(
     }
     
     ## Add resamples and additional information 
+    # The jackknife draws one resample per observation, whatever .R is
+    n_obs <- if(inherits(.object, "cSEMResults_2ndorder")) {
+      nrow(.object$Second_stage$Information$Data)
+    } else {
+      nrow(.object$Information$Data)
+    }
+    if(.resample_method == "jackknife") .R <- n_obs
+    # An inner jackknife resamples a first-stage resample: N - 1 rows after a
+    # jackknife, N rows after a bootstrap
+    if(.resample_method2 == "jackknife") {
+      .R2 <- if(.resample_method == "jackknife") n_obs - 1L else n_obs
+    }
+    
     if(inherits(.object, "cSEMResults_2ndorder")) {
       resample_out <- c(.object$Second_stage$Information)
       resample_out[[length(resample_out) + 1]] <- list(
@@ -685,7 +739,9 @@ resamplecSEMResults <- function(
           "Number_of_runs2"         = .R2,
           "Seed"                    = .seed,
           "Handle_inadmissibles"    = .handle_inadmissibles,
-          "Sign_change_option"      = .sign_change_option
+          "Sign_change_option"      = .sign_change_option,
+          "User_funs"               = .user_funs,
+          "User_funs_arguments"     = list(...)
         )
       )
       names(resample_out)[length(resample_out)] <- "Resamples"
@@ -718,7 +774,9 @@ resamplecSEMResults <- function(
         "Number_of_runs2"         = .R2,
         "Seed"                    = .seed,
         "Handle_inadmissibles"    = .handle_inadmissibles,
-        "Sign_change_option"      = .sign_change_option
+        "Sign_change_option"      = .sign_change_option,
+        "User_funs"               = .user_funs,
+        "User_funs_arguments"     = list(...)
       )
       names(info)[length(info)] <- "Information_resample"
       
@@ -1075,7 +1133,9 @@ resamplecSEMResultsCore <- function(
         # applying the same correction as in the first run
         if(.resample_method2 != "none") {
           
-          Est_resamples2 <- resamplecSEMResults(
+          # The inner call opens its own progress bar. Its signals would reach
+          # the progress bar of the outer call, so they are muffled.
+          Est_resamples2 <- progressr::without_progress(resamplecSEMResults(
             .object               = Est_temp,
             .R                    = .R2,
             .handle_inadmissibles = .handle_inadmissibles2,
@@ -1086,7 +1146,7 @@ resamplecSEMResultsCore <- function(
             .force                = FALSE,
             .sign_change_option   = "none",
             ...
-          )
+          ))
           x1 <- list("Estimates1" = x1, "Estimates2" = Est_resamples2)
         }
       } else if(status_code != 0 & .handle_inadmissibles != "ignore") {

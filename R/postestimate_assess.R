@@ -165,7 +165,8 @@
 #'   for each structural equation. Practically, VIF_k is defined
 #'   as the ratio of 1 over (1 - R2_k) where R2_k is the R squared from a regression
 #'   of the k'th independent variable on all remaining independent variables.
-#'   Calculated when running [csem()].}
+#'   Calculated when running [csem()]. For equations estimated by 2SLS, the independent
+#'    variables are the fitted values of the first stage.}
 #' \item{Variance inflation factors for PLS-PM mode B (VIF-ModeB); "vifmodeB"}{An index for 
 #'   the amount of (multi-)collinearity between independent variables (indicators) in
 #'   mode B regression equations. Computed only if `.object` was obtained using
@@ -598,6 +599,14 @@ assess <- function(
   if(any(.quality_criterion %in% c("all", "vif")) && !all(x22$Model$structural == 0)) {
     # VIF
     out[["VIF"]]  <- x21$VIF
+    if(inherits(.object, "cSEMResults_2ndorder")) {
+      # Remove temp from the VIFs of the second stage
+      names(out$VIF) <- gsub("_temp", "", names(out$VIF))
+      out$VIF <- lapply(out$VIF, function(x) {
+        names(x) <- gsub("_temp", "", names(x))
+        x
+      })
+    }
     
     # Make output a matrix:
     # Note: this is necessary to be able to bootstrap the VIFs

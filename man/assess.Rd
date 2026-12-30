@@ -208,7 +208,8 @@ Calculation is done by \code{\link[=calculateRhoT]{calculateRhoT()}}.}
 for each structural equation. Practically, VIF_k is defined
 as the ratio of 1 over (1 - R2_k) where R2_k is the R squared from a regression
 of the k'th independent variable on all remaining independent variables.
-Calculated when running \code{\link[=csem]{csem()}}.}
+Calculated when running \code{\link[=csem]{csem()}}. For equations estimated by 2SLS, the independent
+variables are the fitted values of the first stage.}
 \item{Variance inflation factors for PLS-PM mode B (VIF-ModeB); "vifmodeB"}{An index for
 the amount of (multi-)collinearity between independent variables (indicators) in
 mode B regression equations. Computed only if \code{.object} was obtained using

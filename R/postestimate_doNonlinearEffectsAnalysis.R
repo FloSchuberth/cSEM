@@ -49,7 +49,9 @@ doNonlinearEffectsAnalysis <- function(
   if(inherits(.object, "cSEMResults_multi")) {
     out <- lapply(.object, doNonlinearEffectsAnalysis, 
                   .dependent = .dependent, .independent = .independent,
-                  .moderator   = .moderator, .n_steps = .n_steps)
+                  .moderator   = .moderator, .n_steps = .n_steps,
+                  .values_moderator = .values_moderator,
+                  .value_independent = .value_independent, .alpha = .alpha)
     
     class(out) <- c("cSEMNonlinearEffects", "cSEMNonlinearEffects_multi")
     return(out)

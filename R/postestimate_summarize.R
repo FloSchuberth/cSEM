@@ -453,7 +453,7 @@ summarize.cSEMResults_2ndorder <- function(
   
   ## Vif
   names(x21$VIF) <- gsub("_temp", "", names(x21$VIF))
-  lapply(x21$VIF, function(x) {
+  x21$VIF <- lapply(x21$VIF, function(x) {
     names(x) <- gsub("_temp", "", names(x)) 
     x
   })

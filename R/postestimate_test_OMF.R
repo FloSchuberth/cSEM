@@ -28,6 +28,10 @@
 #' a saturated model, i.e., a model in which all constructs are allowed to correlate freely. 
 #' This is useful to test misspecification of the measurement model in isolation.
 #' 
+#' #' If `.handle_inadmissibles = "replace"`, inadmissible bootstrap runs are 
+#' repeated until `.R` admissible results are obtained. `testOMF()` stops with 
+#' an error if more than `10 * .R` runs are inadmissible.
+#' 
 #' @usage testOMF(
 #'  .object                = NULL, 
 #'  .alpha                 = 0.05,
@@ -218,8 +222,7 @@ testOMF <- function(
     repeat{
       # Counter
       counter <- counter + 1
-      progress_bar_csem(message = sprintf("Bootstrap run = %g", counter))
-      
+
       # Draw dataset
       X_temp <- X_trans[sample(1:nrow(X), replace = TRUE), ]
       
@@ -287,10 +290,21 @@ testOMF <- function(
         ref_dist[[counter]] <- NA
         
       } else {# status is not ok and .handle_inadmissibles == "replace"
-        # Reset counter and raise number of inadmissibles by 1
+        # Reset counter and raise number of inadmissibles by 1. The run is
+        # repeated, so the progress bar is not advanced.
         counter <- counter - 1
         n_inadmissibles <- n_inadmissibles + 1
+        
+        if(n_inadmissibles > 10 * .R) {
+          stop2("The following error occured in the `testOMF()` function:\n",
+                "More than ", 10 * .R, " inadmissible bootstrap runs.",
+                " Consider `.handle_inadmissibles = 'drop'`.")
+        }
+        
+        next
       }
+      
+      progress_bar_csem(message = sprintf("Bootstrap run = %g", counter))
       
       # Break repeat loop if .R results have been created.
       if(length(ref_dist) == .R) {
