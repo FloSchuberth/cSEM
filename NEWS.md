@@ -1,4 +1,14 @@
 # cSEM 0.7.1.9000 (development version)
+- `csem()` now stops with an informative error for models containing
+  second-order constructs and `.approach_paths = "2SLS"`. Before, it stopped
+  with "2SLS requires instruments" even if instruments were supplied, since
+  the instruments were not passed on to the stages (#676).
+
+- Fix bug in `assess()` and `summarize()` for second-order models: the
+  names of the VIFs had the internal suffix `_temp`, e.g., `LOY_temp`.
+  The values are not affected. Thanks to M-Colley for this contribution
+  (#676).
+
 - Fix bug in `csem()` with `.approach_paths = "2SLS"`: the variance inflation
   factors of an equation with instruments were computed from the correlations
   of the instruments and labeled with their names. They are now computed from

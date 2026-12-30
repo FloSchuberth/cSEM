@@ -599,6 +599,14 @@ assess <- function(
   if(any(.quality_criterion %in% c("all", "vif")) && !all(x22$Model$structural == 0)) {
     # VIF
     out[["VIF"]]  <- x21$VIF
+    if(inherits(.object, "cSEMResults_2ndorder")) {
+      # Remove temp from the VIFs of the second stage
+      names(out$VIF) <- gsub("_temp", "", names(out$VIF))
+      out$VIF <- lapply(out$VIF, function(x) {
+        names(x) <- gsub("_temp", "", names(x))
+        x
+      })
+    }
     
     # Make output a matrix:
     # Note: this is necessary to be able to bootstrap the VIFs
