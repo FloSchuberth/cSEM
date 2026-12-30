@@ -22,8 +22,8 @@ resampleData(
 Possible column types or classes of the data provided are:
 "\code{logical}", "\code{numeric}" ("\code{double}" or "\code{integer}"), "\code{factor}" (ordered and unordered)
 or a mix of several types. The data may also include
-\strong{one} character column whose column name must be given to \code{.id}.
-This column is assumed to contain group identifiers used to split the data into groups.
+\strong{one} column containing group identifiers, whose name or position must
+be given to \code{.id}. This column is used to split the data into groups.
 If \code{.data} is provided, \code{.object} is ignored. Defaults to \code{NULL}.}
 
 \item{.resample_method}{Character string. The resampling method to use. One of:

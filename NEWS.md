@@ -1,4 +1,10 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `resampleData()` with `.resample_method = "permutation"`: for
+  multi-group objects estimated from a list of data sets, the function
+  stopped with an error. If `.id` was a column index, each permutation
+  resample contained only the group id and no indicators. Thanks to
+  M-Colley for this contribution (#671).
+
 - `csem()` now stops with an informative error for models containing
   second-order constructs and `.approach_paths = "2SLS"`. Before, it stopped
   with "2SLS requires instruments" even if instruments were supplied, since
@@ -325,10 +331,6 @@
   approaches, the sum of the composite loadings of each block is positive. 
   Previously, the signs were arbitrary. Signs of weights and loadings can 
   therefore differ from earlier versions.
-
-- Fix bug in `resampleData()`: `.resample_method = "permutation"` failed for
-  multi-group objects that were estimated from a list of data sets, and returned
-  no indicators if `.id` was a column index (#671).
 
 - Fix bug in `predict()` for multi-group models: only `.benchmark`, `.cv_folds`,
   `.handle_inadmissibles`, `.r` and `.test_data` were passed on to the groups.

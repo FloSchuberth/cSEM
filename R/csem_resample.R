@@ -70,8 +70,8 @@
 #'   Possible column types or classes of the data provided are: 
 #'   "`logical`", "`numeric`" ("`double`" or "`integer`"), "`factor`" (ordered and unordered) 
 #'   or a mix of several types. The data may also include
-#'   **one** character column whose column name must be given to `.id`. 
-#'   This column is assumed to contain group identifiers used to split the data into groups.
+#'   **one** column containing group identifiers, whose name or position must
+#'   be given to `.id`. This column is used to split the data into groups.
 #'   If `.data` is provided, `.object` is ignored. Defaults to `NULL`.
 #' @param .resample_method Character string. The resampling method to use. One of: 
 #'  "*bootstrap*", "*jackknife*", "*permutation*", or "*cross-validation*". 
@@ -159,15 +159,13 @@ resampleData <- function(
       id   <- NULL
     } else if(any(class(.object) %in% "cSEMResults_multi")) {
       data_split <- lapply(.object, function(x) x$Information$Arguments$.data)
+      data       <- .object[[1]]$Information$Data_pooled
       id         <- .object[[1]]$Information$Arguments$.id
       if(is.null(id)) {
-        # Data given as a list: the pooled data has no id column
-        id        <- "id"
-        data       <- as.data.frame(do.call(rbind, data_split))
-        data[, id] <- rep(names(data_split), times = sapply(data_split, nrow))
-      } else {
-        data <- .object[[1]]$Information$Data_pooled
-        if(is.numeric(id)) id <- colnames(data)[id]
+        # Data given as a list: Data_pooled contains the indicators of all
+        # groups, stacked in group order, but no id column
+        id         <- "id"
+        data[, id] <- rep(names(.object), times = sapply(data_split, nrow))
       }
     } else if(any(class(.object) %in% "cSEMResults_2ndorder")) {
       data <- .object$First_stage$Information$Arguments$.data
@@ -234,6 +232,10 @@ resampleData <- function(
       id   <- NULL
     }
   }
+  
+  ## A column index given to .id is replaced by the column name, as the id
+  ## column is selected by name in the permutation step
+  if(is.numeric(id)) id <- colnames(data)[id]
   
   # Save old seed (if it exists) and restore on exit!
   # This is important since users may have
