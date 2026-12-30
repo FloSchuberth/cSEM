@@ -49,7 +49,7 @@ expect_pop_values <- function(.cmp, .tolerance = NULL, .label = "") {
 
 ## Data for the nonlinear model with cubic terms
 simulate_nonlinear_data <- function(n, seed) {
-  set.seed(seed)
+  withr::local_seed(seed)
   
   rho12 <- -0.30
   gamma <- c(
@@ -123,7 +123,7 @@ approaches_kettenring <- c("SUMCORR", "MAXVAR", "SSQCORR", "MINVAR", "GENVAR")
 
 fit_kettenring <- function() {
   res <- lapply(approaches_kettenring, function(a) {
-    set.seed(1)
+    withr::local_seed(1)
     csem(satisfaction, model_kettenring, .approach_weights = a)
   })
   names(res) <- approaches_kettenring
@@ -310,7 +310,7 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
 # ==============================================================================
 test_that("The replacement approach recovers the population path coefficients", {
   # population: E1 = .3 X1 + .2 X2 + .15 (X1^2 - 1), E2 = .5 E1 + .2 X1 + .1 X2
-  set.seed(1)
+  withr::local_seed(1)
   n  <- 1e5
   X  <- MASS::mvrnorm(n, c(0, 0), matrix(c(1, .4, .4, 1), 2))
   s1 <- .3 * X[, 1] + .2 * X[, 2] + .15 * (X[, 1]^2 - 1)
