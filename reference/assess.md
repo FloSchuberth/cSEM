@@ -289,7 +289,9 @@ are implemented (in alphabetical order):
   R2_k) where R2_k is the R squared from a regression of the k'th
   independent variable on all remaining independent variables.
   Calculated when running
-  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md).
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md). For
+  equations estimated by 2SLS, the independent variables are the fitted
+  values of the first stage.
 
 - Variance inflation factors for PLS-PM mode B (VIF-ModeB); "vifmodeB":
 
@@ -553,7 +555,7 @@ res <- csem(threecommonfactors, model,
 
 ## Look at the resamples
 res$Estimates$Estimates_resample$Estimates1$User_fun$Resampled[1:4, ]
-#> [1] 0.03744554 0.03265763 0.02277238 0.02200332
+#> [1] 0.02729107 0.03122488 0.02422886 0.02643579
 
 ## Use infer() to compute e.g., the 95% percentile confidence interval
 res_infer <- infer(res, .quantity = "CI_percentile")
@@ -562,8 +564,8 @@ res_infer <- infer(res, .quantity = "CI_percentile")
 res_infer$User_fun 
 #> $CI_percentile
 #>            [,1]
-#> 95%L 0.01752846
-#> 95%U 0.03749949
+#> 95%L 0.01997644
+#> 95%U 0.03541771
 #> 
 
 ## Several quality criteria can be resampled simultaneously
@@ -577,7 +579,7 @@ res <- csem(threecommonfactors, model,
             .tolerance = 1e-04
 )
 res$Estimates$Estimates_resample$Estimates1$SRMR$Resampled[1:4, ]
-#> [1] 0.01900508 0.02459068 0.02447758 0.02849853
+#> [1] 0.01729373 0.02425391 0.02909318 0.02374059
 res$Estimates$Estimates_resample$Estimates1$RMS_theta$Resampled[1:4]
-#> [1] 0.1086150 0.1018982 0.1096150 0.1024184
+#> [1] 0.09968248 0.10579521 0.10798377 0.09767569
 ```

@@ -3,6 +3,21 @@
 ## cSEM 0.7.1.9000 (development version)
 
 - Fix bug in
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) with
+  `.approach_paths = "2SLS"`: the variance inflation factors of an
+  equation with instruments were computed from the correlations of the
+  instruments and labeled with their names. They are now computed from
+  the fitted regressors of the second stage, as stated in the code.
+  Values therefore differ from earlier versions, and equations with a
+  single regressor no longer report a VIF, as for OLS. The VIF table of
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  and
+  [`exportToExcel()`](https://floschuberth.github.io/cSEM/reference/exportToExcel.md)
+  no longer lists instruments that are not regressors of an equation.
+  Thanks to M-Colley for this contribution
+  ([\#673](https://github.com/FloSchuberth/cSEM/issues/673)).
+
+- Fix bug in
   [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) for
   models with two cubic terms, e.g., `X.X.X` and `Z.Z.Z`: the covariance
   between these terms subtracted the product of the third moments of the

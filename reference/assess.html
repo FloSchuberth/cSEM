@@ -281,7 +281,8 @@ Calculation is done by <code><a href="reliability.html">calculateRhoT()</a></cod
 for each structural equation. Practically, VIF_k is defined
 as the ratio of 1 over (1 - R2_k) where R2_k is the R squared from a regression
 of the k'th independent variable on all remaining independent variables.
-Calculated when running <code><a href="csem.html">csem()</a></code>.</p></dd>
+Calculated when running <code><a href="csem.html">csem()</a></code>. For equations estimated by 2SLS, the independent
+variables are the fitted values of the first stage.</p></dd>
 
 <dt>Variance inflation factors for PLS-PM mode B (VIF-ModeB); "vifmodeB"</dt>
 <dd><p>An index for
@@ -538,7 +539,7 @@ See <code><a href="resamplecSEMResults.html">resamplecSEMResults()</a></code> fo
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Look at the resamples</span></span></span>
 <span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">Estimates</span><span class="op">$</span><span class="va">Estimates_resample</span><span class="op">$</span><span class="va">Estimates1</span><span class="op">$</span><span class="va">User_fun</span><span class="op">$</span><span class="va">Resampled</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.03744554 0.03265763 0.02277238 0.02200332</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.02729107 0.03122488 0.02422886 0.02643579</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Use infer() to compute e.g., the 95% percentile confidence interval</span></span></span>
 <span class="r-in"><span><span class="va">res_infer</span> <span class="op">&lt;-</span> <span class="fu"><a href="infer.html">infer</a></span><span class="op">(</span><span class="va">res</span>, .quantity <span class="op">=</span> <span class="st">"CI_percentile"</span><span class="op">)</span></span></span>
@@ -547,8 +548,8 @@ See <code><a href="resamplecSEMResults.html">resamplecSEMResults()</a></code> fo
 <span class="r-in"><span><span class="va">res_infer</span><span class="op">$</span><span class="va">User_fun</span> </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $CI_percentile</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            [,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 95%L 0.01752846</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 95%U 0.03749949</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95%L 0.01997644</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95%U 0.03541771</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Several quality criteria can be resampled simultaneously</span></span></span>
@@ -562,9 +563,9 @@ See <code><a href="resamplecSEMResults.html">resamplecSEMResults()</a></code> fo
 <span class="r-in"><span>            .tolerance <span class="op">=</span> <span class="fl">1e-04</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">Estimates</span><span class="op">$</span><span class="va">Estimates_resample</span><span class="op">$</span><span class="va">Estimates1</span><span class="op">$</span><span class="va">SRMR</span><span class="op">$</span><span class="va">Resampled</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01900508 0.02459068 0.02447758 0.02849853</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01729373 0.02425391 0.02909318 0.02374059</span>
 <span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">Estimates</span><span class="op">$</span><span class="va">Estimates_resample</span><span class="op">$</span><span class="va">Estimates1</span><span class="op">$</span><span class="va">RMS_theta</span><span class="op">$</span><span class="va">Resampled</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.1086150 0.1018982 0.1096150 0.1024184</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.09968248 0.10579521 0.10798377 0.09767569</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
