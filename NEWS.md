@@ -1,4 +1,13 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in the mixed approach for second-order constructs
+  (`.approach_2ndorder = "mixed"`): `assess()`, `testOMF()`, `testMGD()`, and
+  the resampling of multi-group objects stopped with an error, since they used
+  the repeated indicators of the first stage. `calculateDf()` counted them as
+  well, e.g., 157 instead of 58 degrees of freedom for the model in #677.
+  Moreover, the permutation runs of `testMGD()` and the bootstrap that
+  `doNonlinearEffectsAnalysis()` runs for objects without resamples used the
+  "2stage" approach. Thanks to M-Colley for this contribution (#677).
+
 - `resampleData()` with `.resample_method = "permutation"`: the column with
   the permuted group identifiers now keeps its name and position. Before, it
   was moved to the last column and renamed to `id`, so the resamples could
@@ -303,11 +312,6 @@
   disattenuated, since the index can then exceed 1. Results therefore differ
   from earlier versions. Thanks to M-Colley for this
   contribution (#649).
-
-- Fix bug in the mixed approach for second-order constructs
-  (`.approach_2ndorder = "mixed"`): `assess()`, `testOMF()`, `testMGD()`, and the
-  resampling of groups stopped with an error, and `calculateDf()` counted the
-  repeated indicators (#677).
 
 - Fix bug in `calculateDf()` and `calculateCN()` for multi-group results:
   `.null_model` and `.alpha` were not passed on to the groups, so both

@@ -154,3 +154,8 @@ test_that("VIFs of second-order models carry no '_temp' suffix", {
   vif_summarize <- summarize(res)$Second_stage$Estimates$VIF
   expect_setequal(names(vif_summarize$SAT), c("QUAL", "c4"))
 })
+
+test_that("assess() works for the mixed approach", {
+  # assess() warns that some criteria are not available for second-order models
+  expect_s3_class(suppressWarnings(assess(res_single_2ndorder_mixed)), "cSEMAssess")
+})

@@ -152,3 +152,14 @@ test_that("testMGD() pairs estimates, SEs and CIs by name if .parameters_to_comp
   expect_identical(names(o2$Henseler$Test_statistic$a_b),
                    names(o2$Henseler$P_value$none$a_b))
 })
+
+test_that("testMGD() keeps the mixed approach in the permutation runs", {
+  perm <- lapply(c("mixed", "2stage"), function(x) {
+    res <- csem(dat_2ndorder_mixed_list, model_2ndorder_mixed, .approach_2ndorder = x)
+    out <- testMGD(res, .approach_mgd = "Klesel", .R_permutation = 5,
+                   .handle_inadmissibles = "replace", .seed = 1, .verbose = FALSE)
+    out$Information$Information_permutation$Permutation_values$Klesel
+  })
+  expect_equal(dim(perm[[1]]), c(2, 5))
+  expect_false(isTRUE(all.equal(perm[[1]], perm[[2]])))
+})

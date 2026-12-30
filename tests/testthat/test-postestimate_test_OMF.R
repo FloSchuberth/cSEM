@@ -74,4 +74,9 @@ test_that(paste(".seed in testOMF works corretly"),  {
   expect_identical(r1, r2)
 })
 
-
+test_that("testOMF() works for the mixed approach", {
+  out <- testOMF(res_single_2ndorder_mixed, .R = 4,
+                 .handle_inadmissibles = "replace", .seed = 1)
+  expect_equal(out$Test_statistic[["dL"]], calculateDL(res_single_2ndorder_mixed))
+  expect_true(all(is.finite(out$Critical_value)))
+})

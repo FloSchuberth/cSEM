@@ -247,16 +247,6 @@ testOMF <- function(
         # Compute if status is ok or .handle inadmissibles = "ignore" AND the status is 
         # not ok
         
-        if(inherits(.object, "cSEMResults_default")) {
-          S_temp         <- Est_temp$Estimates$Indicator_VCV
-        } else if(inherits(.object, "cSEMResults_2ndorder")) { 
-          S_temp         <- Est_temp$First_stage$Estimates$Indicator_VCV
-        }
-        
-        Sigma_hat_temp <- fit(Est_temp,
-                              .saturated = .saturated,
-                              .type_vcv  = "indicator")
-        
        ref_dist[[counter]] <- if(.fit_measures) {
         c(
           "dG"           = calculateDG(Est_temp,.saturated = .saturated),

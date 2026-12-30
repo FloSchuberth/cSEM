@@ -63,6 +63,8 @@ doNonlinearEffectsAnalysis <- function(
         args <- .object$Information$Arguments
       } else {
         args <- .object$Second_stage$Information$Arguments_original
+        # Arguments_original does not contain the second-order approach
+        args$.approach_2ndorder <- .object$Second_stage$Information$Approach_2ndorder
       }
       args[".resample_method"] <- "bootstrap"
       .object <- do.call(csem, args)
