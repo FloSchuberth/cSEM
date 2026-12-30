@@ -6,7 +6,8 @@
 # Helpers
 # ==============================================================================
 # The following objects come from setup-main.R: res_single_linear,
-# res_single_2ndorder, res_multi_linear, res_multi_id_linear, model_linear,
+# res_single_2ndorder, res_multi_linear, res_multi_id_linear,
+# res_multi_2ndorder, res_multi_id_2ndorder, model_linear,
 # threecommonfactors, threecommonfactors_id, threecommonfactors_org,
 # dat2ndorder1_a, model_2ndorder.
 
@@ -175,18 +176,19 @@ test_that("resampleData() permutes the group id of multi-group objects", {
   
   for (res in list(res_multi_linear, res_multi_id_linear, res_index)) {
     pooled <- res[[1]]$Information$Data_pooled
-    vars   <- setdiff(colnames(pooled), "Group_id")
+    id     <- if (is.null(res[[1]]$Information$Arguments$.id)) "id" else "Group_id"
+    vars   <- setdiff(colnames(pooled), id)
     orig   <- rep(names(res), times = sizes)
     out    <- resampleData(res, .resample_method = "permutation", .R = 3,
                            .seed = 1)
     
     expect_length(out, 3)
     for (x in out) {
-      # All columns are kept and only the group id is permuted
-      expect_setequal(colnames(x), c(vars, "id"))
+      # Columns keep their names and positions, only the group id is permuted
+      expect_identical(colnames(x), unique(c(colnames(pooled), id)))
       expect_equal(x[, vars], pooled[, vars], ignore_attr = TRUE)
-      expect_equal(as.vector(table(x$id)), sizes)
-      expect_false(identical(as.character(x$id), orig))
+      expect_equal(as.vector(table(x[, id])), sizes)
+      expect_false(identical(as.character(x[, id]), orig))
     }
   }
 })
@@ -195,9 +197,8 @@ test_that("resampleData() permutes data given to .data with a column index", {
   k   <- which(colnames(threecommonfactors_id) == "Group_id")
   out <- resampleData(.data = threecommonfactors_id, .id = k,
                       .resample_method = "permutation", .R = 2, .seed = 1)
-  expect_setequal(colnames(out[[1]]),
-                  c(colnames(threecommonfactors_id)[-k], "id"))
-  expect_equal(as.vector(table(out[[1]]$id)), c(500, 200, 121))
+  expect_identical(colnames(out[[1]]), colnames(threecommonfactors_id))
+  expect_equal(as.vector(table(out[[1]]$Group_id)), c(500, 200, 121))
   
   # A list of matrices
   mat <- as.matrix(threecommonfactors_org)
@@ -210,7 +211,7 @@ test_that("resampleData() resamples multi-group second-order objects", {
   # Groups of res_multi_2ndorder have different unused columns
   for (res in list(res_multi_2ndorder, res_multi_id_2ndorder)) {
     pooled <- res[[1]]$First_stage$Information$Data_pooled
-    vars   <- setdiff(colnames(pooled), "group")
+    id     <- if (is.null(res[[1]]$First_stage$Information$Arguments$.id)) "id" else "group"
     
     out <- resampleData(res, .resample_method = "bootstrap", .R = 2, .seed = 1)
     expect_named(out, names(res))
@@ -219,8 +220,8 @@ test_that("resampleData() resamples multi-group second-order objects", {
     
     out <- resampleData(res, .resample_method = "permutation", .R = 2,
                         .seed = 1)
-    expect_setequal(colnames(out[[1]]), c(vars, "id"))
-    expect_equal(as.vector(table(out[[1]]$id)), c(100, 200))
+    expect_identical(colnames(out[[1]]), unique(c(colnames(pooled), id)))
+    expect_equal(as.vector(table(out[[1]][, id])), c(100, 200))
   }
 })
 

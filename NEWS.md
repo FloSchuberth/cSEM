@@ -1,4 +1,10 @@
 # cSEM 0.7.1.9000 (development version)
+- `resampleData()` with `.resample_method = "permutation"`: the column with
+  the permuted group identifiers now keeps its name and position. Before, it
+  was moved to the last column and renamed to `id`, so the resamples could
+  not be split with the original `.id`. For a list of data sets, the column
+  is still added as `id` (#671).
+
 - Fix bug in `resampleData()` for multi-group objects with second-order
   constructs: the function stopped with an error for all resampling methods,
   since it looked for the data outside the first stage, where these objects

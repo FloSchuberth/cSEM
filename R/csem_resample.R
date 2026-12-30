@@ -107,7 +107,9 @@
 #'   If a grouping variable is specified or a list of data is provided 
 #'   (where each list element is assumed to contain data of one group), 
 #'   group membership is permuted. Hence, the result is a list of length `.R`
-#'   where each element of that list is a permutation (re)sample.}
+#'   where each element of that list is a permutation (re)sample.
+#'   The column containing the group identifiers keeps its name and position.
+#'   If a list of data is provided, it is added as the last column `id`.}
 #' \item{Cross-validation}{If a `matrix` or `data.frame` without grouping variable 
 #'   is provided a list of length `.R` is returned. Each list element
 #'   contains a list containing the `k` splits/folds subsequently
@@ -305,9 +307,11 @@ resampleData <- function(
           "No id column specified to permutate the data with."
         )
       } else {
+        # The id column keeps its name, position and type
         future.apply::future_lapply(1:.R, function(x) {
-          cbind(data[,-which(colnames(data) == id)], "id" = sample(data[, id]))},
-          future.seed = .seed)
+          data[, id] <- sample(data[, id])
+          data
+        }, future.seed = .seed)
       }
     },
     "cross-validation" = {

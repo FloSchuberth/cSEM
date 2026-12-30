@@ -74,7 +74,9 @@ is provided an error is returned as permutation will simply reorder the observat
 If a grouping variable is specified or a list of data is provided
 (where each list element is assumed to contain data of one group),
 group membership is permuted. Hence, the result is a list of length \code{.R}
-where each element of that list is a permutation (re)sample.}
+where each element of that list is a permutation (re)sample.
+The column containing the group identifiers keeps its name and position.
+If a list of data is provided, it is added as the last column \code{id}.}
 \item{Cross-validation}{If a \code{matrix} or \code{data.frame} without grouping variable
 is provided a list of length \code{.R} is returned. Each list element
 contains a list containing the \code{k} splits/folds subsequently
