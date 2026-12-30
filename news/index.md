@@ -2,6 +2,23 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) with
+  `.approach_nl = "replace"`: estimation stopped with an error if an
+  endogenous construct explained another construct. Only the first
+  exogenous construct was added to the structural equations used for the
+  replacement, and an internal helper applied `&&` to vectors, which is
+  an error since R 4.3.0. Estimates of models that could be estimated
+  before are unchanged. Thanks to M-Colley for this contribution
+  ([\#662](https://github.com/FloSchuberth/cSEM/issues/662)).
+
+- Fix bug in
+  [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) with
+  `.approach_nl = "replace"`: constructs whose names contain `zeta` or
+  `_` were mistaken for structural error terms or were given the error
+  variance of another construct. Path coefficients of such models were
+  wrong ([\#662](https://github.com/FloSchuberth/cSEM/issues/662)).
+
 - [`print()`](https://rdrr.io/r/base/print.html) for
   [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md)
   output with more than one confidence interval referred to a
