@@ -1,4 +1,10 @@
 # cSEM 0.7.1.9000 (development version)
+- Fix bug in `resampleData()` for multi-group objects with second-order
+  constructs: the function stopped with an error for all resampling methods,
+  since it looked for the data outside the first stage, where these objects
+  store them. `resamplecSEMResults()` is not affected, as it resamples each
+  group separately (#671).
+
 - Fix bug in `resampleData()` with `.resample_method = "permutation"`: for
   multi-group objects estimated from a list of data sets, the function
   stopped with an error. If `.id` was a column index, each permutation

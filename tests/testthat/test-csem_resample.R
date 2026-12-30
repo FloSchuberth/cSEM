@@ -206,6 +206,24 @@ test_that("resampleData() permutes data given to .data with a column index", {
   expect_equal(as.vector(table(out[[1]]$id)), c(200, 300))
 })
 
+test_that("resampleData() resamples multi-group second-order objects", {
+  # Groups of res_multi_2ndorder have different unused columns
+  for (res in list(res_multi_2ndorder, res_multi_id_2ndorder)) {
+    pooled <- res[[1]]$First_stage$Information$Data_pooled
+    vars   <- setdiff(colnames(pooled), "group")
+    
+    out <- resampleData(res, .resample_method = "bootstrap", .R = 2, .seed = 1)
+    expect_named(out, names(res))
+    expect_equal(sapply(out, function(x) nrow(x[[1]])), c(100, 200),
+                 ignore_attr = TRUE)
+    
+    out <- resampleData(res, .resample_method = "permutation", .R = 2,
+                        .seed = 1)
+    expect_setequal(colnames(out[[1]]), c(vars, "id"))
+    expect_equal(as.vector(table(out[[1]]$id)), c(100, 200))
+  }
+})
+
 # ==============================================================================
 # resampleData(): objects in the user's workspace
 # ==============================================================================

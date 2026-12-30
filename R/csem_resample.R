@@ -158,9 +158,15 @@ resampleData <- function(
       data <- as.data.frame(.object$Information$Arguments$.data)
       id   <- NULL
     } else if(any(class(.object) %in% "cSEMResults_multi")) {
-      data_split <- lapply(.object, function(x) x$Information$Arguments$.data)
-      data       <- .object[[1]]$Information$Data_pooled
-      id         <- .object[[1]]$Information$Arguments$.id
+      # For second-order models, the data are stored in the first stage
+      first_stage <- if(inherits(.object, "cSEMResults_2ndorder")) {
+        lapply(.object, function(x) x$First_stage)
+      } else {
+        .object
+      }
+      data_split <- lapply(first_stage, function(x) x$Information$Arguments$.data)
+      data       <- first_stage[[1]]$Information$Data_pooled
+      id         <- first_stage[[1]]$Information$Arguments$.id
       if(is.null(id)) {
         # Data given as a list: Data_pooled contains the indicators of all
         # groups, stacked in group order, but no id column
