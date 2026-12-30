@@ -497,7 +497,8 @@ calculateDf <- function(
           n_loadings <- sum(x22$measurement[j, ] == 1)
           
           # Number of measurement errors assumed to correlate
-          n_error <- sum(x22$error_cor == 1) / 2
+          j_names <- names(which(x22$measurement[j, ] == 1))
+          n_error <- sum(x22$error_cor[j_names, j_names, drop = FALSE] == 1) / 2
           
           # Calculate dfs per construct
           k[j] <- n_loadings + n_error
@@ -522,7 +523,8 @@ calculateDf <- function(
           n_loadings <- sum(x12$measurement[j, ] == 1)
           
           # Number of measurement errors assumed to correlate
-          n_error <- sum(x12$error_cor == 1) / 2
+          j_names <- names(which(x12$measurement[j, ] == 1))
+          n_error <- sum(x12$error_cor[j_names, j_names, drop = FALSE] == 1) / 2
           
           # Calculate dfs per construct
           k[j] <- n_loadings + n_error

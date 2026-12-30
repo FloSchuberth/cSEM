@@ -6,7 +6,7 @@
 \usage{
 calculateFitness(
   .matrix_vector,
-  .data,
+  .args,
   .model_org,
   .only_structural,
   .ms_criterion,

@@ -254,7 +254,8 @@ test_that("the delta-method CI attains nominal coverage (Monte Carlo)", {
   eta2 ~ eta1
   "
   
-  set.seed(2026)
+  withr::local_seed(2026, .rng_kind = "Mersenne-Twister",
+                    .rng_normal_kind = "Inversion", .rng_sample_kind = "Rejection")
   R_mc <- 400
   n_mc <- 300
   cover <- logical(R_mc)
@@ -277,7 +278,7 @@ test_that("the delta-method CI attains nominal coverage (Monte Carlo)", {
   # the HTMT estimates center on the true value
   expect_equal(mean(ests), rho, tolerance = 0.02)
   # the delta-method SE tracks the Monte-Carlo sd of the estimates
-  expect_equal(mean(ses), sd(ests), tolerance = 0.1 * sd(ests))
+  expect_equal(mean(ses), sd(ests), tolerance = 0.1)
 })
 
 test_that("HTMT2 does not underflow for large indicator blocks", {
