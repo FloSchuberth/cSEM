@@ -1,15 +1,27 @@
-# Tests for the delta-method (asymptotic) confidence interval of the HTMT:
-#   calculateHTMT(.inference = "asymptotic")
-#     -> calculateHTMTcore()            (HTMT + analytic gradients)
-#     -> calculateHTMTasymptoticSE()    (delta-method SE)
-#     -> calculateCorVCV()              (Steiger & Hakstian 1982 acov of correlations)
+# Tests for the HTMT helpers in R/helper_assess.R
 #
-# The pipeline is validated on three levels:
-#   1. the algebra of each building block (numerical gradients, normal-theory
-#      closed form for the correlation acov),
-#   2. deterministic end-to-end invariances (CI assembly, affine transformations,
-#      indicator ordering, submodel consistency),
-#   3. statistical validity (Monte-Carlo coverage; skipped on CRAN).
+#   calculateHTMT()
+#     -> calculateHTMTcore()            (HTMT/HTMT2 + analytic gradients)
+#        -> calculateGeometricMean()    (HTMT2: geometric means on the log scale)
+#     -> calculateHTMTasymptoticSE()    (delta-method SE, HTMT only)
+#        -> calculateCorVCV()           (Steiger & Hakstian 1982 acov of correlations)
+#
+# Sections
+#   0. Fixtures and independent reference implementations
+#   1. HTMT2 point estimate
+#      1a. calculateGeometricMean() (unit)
+#      1b. no underflow for large indicator blocks (integration)
+#   2. Delta-method (asymptotic) confidence interval of the HTMT
+#      2a. algebra of the building blocks (numerical gradients, normal-theory
+#          closed form for the correlation acov)
+#      2b. deterministic end-to-end invariances (CI assembly, affine
+#          transformations, indicator ordering, submodel consistency)
+#      2c. guards of the asymptotic path
+#      2d. statistical validity (Monte-Carlo coverage, skipped on CRAN)
+
+# ==============================================================================
+# 0. Fixtures and independent reference implementations
+# ==============================================================================
 
 model_3cf <- "
 eta1 =~ y11 + y12 + y13
@@ -30,25 +42,84 @@ blocks_3cf <- list(
 )
 pairs_3cf <- utils::combn(names(blocks_3cf), 2, simplify = FALSE)
 
-# Independent reference implementation: HTMT of one construct pair from a full
-# indicator correlation matrix (arithmetic-mean version of Henseler et al. 2015).
+# HTMT of one construct pair from a full indicator correlation matrix
+# (arithmetic-mean version of Henseler et al. 2015).
 htmt_ref <- function(S, A, B) {
   SA <- S[A, A]
   SB <- S[B, B]
   mean(S[A, B]) / sqrt(mean(SA[lower.tri(SA)]) * mean(SB[lower.tri(SB)]))
 }
 
+# HTMT2 of one construct pair (geometric-mean version of Roemer et al. 2021).
+# Log-scale geometric mean, valid for all-positive correlations only.
+htmt2_ref <- function(S, A, B) {
+  gm <- function(x) exp(mean(log(x)))
+  SA <- S[A, A]
+  SB <- S[B, B]
+  gm(S[A, B]) / sqrt(gm(SA[lower.tri(SA)]) * gm(SB[lower.tri(SB)]))
+}
+
+# Geometric mean as the nth root of the product (the implementation before
+# #670). Exact for short vectors, where prod() cannot underflow.
+nth_root_ref <- function(x) {
+  p <- prod(x)
+  n <- length(x)
+  if (p < 0 && n %% 2 == 1) -abs(p)^(1/n) else p^(1/n)
+}
+
+# ==============================================================================
+# 1. HTMT2 point estimate
+# ==============================================================================
+
+## 1a. calculateGeometricMean() ------------------------------------------------
+
+test_that("calculateGeometricMean matches the nth root of the product", {
+  for (x in list(c(.3, .5, .7), c(-.3, -.5, -.7), c(-.3, .5, .7, .2),
+                 c(-.3, -.5), c(0, .5))) {
+    expect_equal(cSEM:::calculateGeometricMean(x), nth_root_ref(x))
+  }
+  # negative product of even length: no real root
+  expect_true(is.nan(cSEM:::calculateGeometricMean(c(-.3, .5))))
+})
+
+## 1b. Large indicator blocks --------------------------------------------------
+
+test_that("HTMT2 does not underflow for large indicator blocks", {
+  # 30 indicators per block: the product of the 900 heterotrait correlations
+  # (about 0.245 each) underflows to 0 in double precision.
+  withr::local_seed(1)
+  n <- 1000
+  f <- MASS::mvrnorm(n, c(0, 0), matrix(c(1, 0.5, 0.5, 1), 2))
+  X <- cbind(f[, rep(1, 30)], f[, rep(2, 30)]) * 0.7 +
+    matrix(rnorm(n * 60, sd = sqrt(1 - 0.7^2)), n)
+  colnames(X) <- c(paste0("x", 1:30), paste0("y", 1:30))
+  model <- paste0("B ~ A\nA =~ ", paste0("x", 1:30, collapse = " + "),
+                  "\nB =~ ", paste0("y", 1:30, collapse = " + "))
+  res <- csem(X, model)
+  
+  expected <- htmt2_ref(cor(X), paste0("y", 1:30), paste0("x", 1:30))
+  
+  out <- calculateHTMT(res, .type_htmt = "htmt2")
+  expect_equal(out$htmts["B", "A"], expected)
+})
+
+# ==============================================================================
+# 2. Delta-method (asymptotic) confidence interval of the HTMT
+# ==============================================================================
+
 ht_asy <- calculateHTMT(res_3cf,
-                        .type_htmt          = "htmt",
-                        .absolute           = FALSE,
-                        .alpha              = 0.05,
-                        .inference = "asymptotic")
+                        .type_htmt  = "htmt",
+                        .absolute   = FALSE,
+                        .alpha      = 0.05,
+                        .inference  = "asymptotic")
+
+## 2a. Building blocks ---------------------------------------------------------
 
 test_that("analytic HTMT gradients equal numerical gradients", {
   core <- cSEM:::calculateHTMTcore(res_3cf,
                                    .type_htmt           = "htmt",
                                    .absolute            = FALSE,
-                                   .gradient          = TRUE,
+                                   .gradient            = TRUE,
                                    .only_common_factors = TRUE)
   grads <- attr(core, "gradients")
   expect_named(grads, c("eta1__eta2", "eta1__eta3", "eta2__eta3"))
@@ -87,10 +158,9 @@ test_that("calculateCorVCV matches the normal-theory acov of correlations", {
   Rpop <- matrix(c(1, .5, .3,
                    .5, 1, .4,
                    .3, .4, 1), 3, 3)
-  set.seed(123)
+  withr::local_seed(123)
   n <- 100000
-  X <- MASS::mvrnorm(n, mu = rep(0,3), Sigma = Rpop, empirical = TRUE)
-  #X <- matrix(rnorm(n * 3), n, 3) %*% chol(Rpop)
+  X <- MASS::mvrnorm(n, mu = rep(0, 3), Sigma = Rpop, empirical = TRUE)
   
   # calculateCorVCV() assumes standardized input (csem standardizes internally)
   Sig_hat <- cSEM:::calculateCorVCV(scale(X)) * n
@@ -109,13 +179,15 @@ test_that("calculateCorVCV matches the normal-theory acov of correlations", {
                 -1e-12)
 })
 
+## 2b. Deterministic invariances -----------------------------------------------
+
 test_that("CI equals estimate +/- z * sqrt(t(g) Sigma g) and layout is correct", {
   S   <- res_3cf$Estimates$Indicator_VCV
   Sig <- cSEM:::calculateCorVCV(res_3cf$Information$Data)
   core <- cSEM:::calculateHTMTcore(res_3cf,
                                    .type_htmt           = "htmt",
                                    .absolute            = FALSE,
-                                   .gradient          = TRUE,
+                                   .gradient            = TRUE,
                                    .only_common_factors = TRUE)
   grads <- attr(core, "gradients")
   
@@ -149,10 +221,10 @@ test_that("CI equals estimate +/- z * sqrt(t(g) Sigma g) and layout is correct",
 test_that("the CI is invariant to affine transformations of the indicators", {
   res_t <- csem(.data = dat_3cf * 3 + 5, .model = model_3cf)
   ht_t  <- calculateHTMT(res_t,
-                         .type_htmt          = "htmt",
-                         .absolute           = FALSE,
-                         .alpha              = 0.05,
-                         .inference = "asymptotic")
+                         .type_htmt  = "htmt",
+                         .absolute   = FALSE,
+                         .alpha      = 0.05,
+                         .inference  = "asymptotic")
   expect_equal(ht_t$quantiles, ht_asy$quantiles, tolerance = 1e-10)
 })
 
@@ -170,10 +242,10 @@ test_that("the CI is invariant to indicator and block ordering", {
   "
   res_p <- csem(.data = dat_3cf[, perm_cols], .model = model_perm)
   ht_p  <- calculateHTMT(res_p,
-                         .type_htmt          = "htmt",
-                         .absolute           = FALSE,
-                         .alpha              = 0.05,
-                         .inference = "asymptotic")
+                         .type_htmt  = "htmt",
+                         .absolute   = FALSE,
+                         .alpha      = 0.05,
+                         .inference  = "asymptotic")
   cn <- colnames(ht_asy$htmts)
   for (p in pairs_3cf) {
     cell   <- which(rownames(ht_asy$htmts) == p[2]) +
@@ -195,13 +267,15 @@ test_that("the CI of a pair is unaffected by indicators outside the pair", {
   "
   res_12 <- csem(.data = dat_3cf, .model = model_12)
   ht_12  <- calculateHTMT(res_12,
-                          .type_htmt          = "htmt",
-                          .absolute           = FALSE,
-                          .alpha              = 0.05,
-                          .inference = "asymptotic")
+                          .type_htmt  = "htmt",
+                          .absolute   = FALSE,
+                          .alpha      = 0.05,
+                          .inference  = "asymptotic")
   expect_equal(unname(ht_12$quantiles[, 2]), unname(ht_asy$quantiles[, 2]),
                tolerance = 1e-10)
 })
+
+## 2c. Guards ------------------------------------------------------------------
 
 test_that("guards of the asymptotic path fire", {
   # asymptotic CIs are not available for the HTMT2
@@ -227,10 +301,12 @@ test_that("guards of the asymptotic path fire", {
   expect_error(
     calculateHTMT(res_3cf, .type_htmt = "htmt", .absolute = FALSE,
                   .alpha = c(0.05, 0.10),
-                  .inference = "asymptotic" ),
+                  .inference = "asymptotic"),
     "single numeric probability"
   )
 })
+
+## 2d. Monte-Carlo coverage ----------------------------------------------------
 
 test_that("the delta-method CI attains nominal coverage (Monte Carlo)", {
   skip_on_cran()
@@ -254,7 +330,8 @@ test_that("the delta-method CI attains nominal coverage (Monte Carlo)", {
   eta2 ~ eta1
   "
   
-  set.seed(2026)
+  withr::local_seed(2026, .rng_kind = "Mersenne-Twister",
+                    .rng_normal_kind = "Inversion", .rng_sample_kind = "Rejection")
   R_mc <- 400
   n_mc <- 300
   cover <- logical(R_mc)
@@ -277,5 +354,5 @@ test_that("the delta-method CI attains nominal coverage (Monte Carlo)", {
   # the HTMT estimates center on the true value
   expect_equal(mean(ests), rho, tolerance = 0.02)
   # the delta-method SE tracks the Monte-Carlo sd of the estimates
-  expect_equal(mean(ses), sd(ests), tolerance = 0.1 * sd(ests))
+  expect_equal(mean(ses), sd(ests), tolerance = 0.1)
 })

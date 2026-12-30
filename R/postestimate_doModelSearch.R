@@ -11,6 +11,10 @@
 #' If a model violates the restrictions or does not pass [verify()] during the model search, a penalty fitness value `.fbar` is assigned to the model.
 #' Therefore, ensure that `.fbar` is sufficiently small. 
 #' The fitness of the model is determined by the criterion provided to `.ms_criterion`.
+#' Each candidate model is estimated with the same settings and data as `.object`
+#' (e.g., `.disattenuate`, `.PLS_weight_scheme_inner`, `.approach_cor_robust`),
+#' so that its fitness is comparable to the fitness of the original model.
+#' Currently, only models estimated with `.approach_paths = "OLS"` are supported.
 #' 
 #' To estimate the found model `Inputcsem` results can be used, see the example.
 #' 
@@ -128,6 +132,9 @@ doModelSearch <- function(.object = NULL,
     stop2("Currently, `doModelSearch()` supports only PLS-PM.")
   }
   
+  if(.object$Information$Arguments$.approach_paths != "OLS"){
+    stop2("Currently, `doModelSearch()` supports only `.approach_paths = 'OLS'`.")
+  }  
   
 #   Model selection criterion value of the original model
   fitness <- calculateModelSelectionCriteria(
@@ -145,7 +152,7 @@ doModelSearch <- function(.object = NULL,
     pmutation = .prob_mutation,
     pcrossover = .prob_crossover,
     fitness = function(x) calculateFitness(.matrix_vector = x,
-                                           .data = .object$Information$Data,
+                                           .args = .object$Information$Arguments,
                                            .model_org = model_original,
                                            .only_structural = .only_structural,
                                            .ms_criterion = .ms_criterion,

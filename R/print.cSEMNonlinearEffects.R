@@ -13,6 +13,15 @@ print.cSEMNonlinearEffects <- function(x, ...) {
   if(!inherits(x, "cSEMNonlinearEffects")) {
     stop2("x must be of class `cSEMNonlinearEffects`")
   }
+  
+  if(inherits(x, "cSEMNonlinearEffects_multi")) {
+    for(j in seq_along(x)) {
+      cat2("\nGroup: ", names(x)[j], "\n")
+      print(x[[j]])
+    }
+    return(invisible(x))
+  }
+  
   cat2(
     rule2(type = 2), "\n",
     rule2("Simple slope analysis", type = 1, align = "center")

@@ -153,9 +153,11 @@ estimatePath <- function(
         r2    = NA
         r2adj = NA
         
-        # The VIF should be based on the second-stage equation 
-        vif <- if(length(names_Z) > 1) {
-          diag(solve(cov2cor(.P[names_Z, names_Z, drop = FALSE])))
+        # The VIF is based on the second-stage equation, i.e. on the fitted
+        # values of the independent variables: V(X_hat) = beta_1st' V(Z) beta_1st
+        vif <- if(length(names_X) > 1) {
+          diag(solve(cov2cor(
+            t(beta_1st) %*% .P[names_Z, names_Z, drop = FALSE] %*% beta_1st)))
         } else {
           NA
         }
@@ -283,7 +285,7 @@ estimatePath <- function(
                  SIMPLIFY = FALSE)
     
     # Adjusted R^2 
-    r2adj <- mapply(function(x,y) 1-(1-x)*(n-1)/(n-nrow(y)),
+    r2adj <- mapply(function(x,y) 1-(1-x)*(n-1)/(n-nrow(y)-1),
                    x = r2,
                    y = coef)
     
@@ -308,7 +310,6 @@ estimatePath <- function(
     # Replacement approach
     ### ========================================================================
     if(.approach_nl == "replace") {
-      # warning("Something is wrong here!")
       ### Preparation ==========================================================
       if(.normality == FALSE) {
         
@@ -326,13 +327,9 @@ estimatePath <- function(
       # Add a "structural equation" for all exogenous constructs
       temp <- intersect(rownames(.csem_model$structural), vars_exo)
       
-      if(length(temp) > 0 ) {
-        
-        struc_coef_ls <- lapply(temp, function(x) {
-          struc_coef_ls[[x]] <- 1
-          names(struc_coef_ls[[x]]) <- x
-          struc_coef_ls
-        })[[1]] # there is a problem here 
+      for(x in temp) {
+        struc_coef_ls[[x]]        <- 1
+        names(struc_coef_ls[[x]]) <- x
       }
       
       ### Calculation ==========================================================
@@ -403,7 +400,7 @@ estimatePath <- function(
           
           coef[[k]]  <- solve(vcv[[k]]) %*% t(cv_endo_explana_ls[[k]])
           r2[[k]]    <- t(coef[[k]]) %*% vcv[[k]] %*% coef[[k]]
-          r2adj[[k]] <- 1-(1-r2[[k]])*(n-1)/(n-nrow(coef[[k]]))
+          r2adj[[k]] <- 1-(1-r2[[k]])*(n-1)/(n-nrow(coef[[k]])-1)
           vif[[k]]   <-       tryCatch(
             expr  = {diag(solve(cov2cor(vcv[[k]])))},
             error = function(e) {

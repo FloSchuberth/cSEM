@@ -133,6 +133,7 @@ test_that("predict() passes .seed to all groups", {
                predict(res_multi_linear, .cv_folds = 2, .seed = 1))
 })
 
+### lm benchmark (#651)
 test_that("predict() fits the lm benchmark with an intercept", {
   model <- "
   SAT ~ IMAG
@@ -143,7 +144,7 @@ test_that("predict() fits the lm benchmark with an intercept", {
   out <- predict(csem(satisfaction, model), .benchmark = "lm", .test_data = test)
   fit <- lm(cbind(sat1, sat2, sat3) ~ imag1 + imag2 + imag3, data = satisfaction)
   res <- as.matrix(test[, c("sat1", "sat2", "sat3")]) - predict(fit, test)
-
+  
   expect_equal(unname(out$Residuals_benchmark[[1]]), unname(res))
 })
 
@@ -165,6 +166,7 @@ test_that("predict() lm benchmark matches lm() with cross-validation", {
 })
 
 
+### Ordinal indicators with equal thresholds or empty categories (#654)
 test_that("predict() works if two thresholds are equal", {
   indicators <- c("y11", "y12", "y13", "y21", "y22", "y23")
   dat <- cSEM::threecommonfactors[, indicators]
@@ -209,12 +211,119 @@ test_that("predict() works with empty categories and only ordinal indicators", {
     expect_length(thr$y12, 3)
     expect_length(thr$y22, 3)
     for (approach in c("mean", "mode")) {
-      out <- predict(res, .test_data = dat[401:500, ], .seed = 1,
-                     .approach_score_target = approach)
+      # Rounded lm benchmark predictions can be constant if a category is
+      # empty. The test checks the target predictions only.
+      out <- withCallingHandlers(
+        predict(res, .test_data = dat[401:500, ], .seed = 1,
+                .approach_score_target = approach),
+        warning = function(w) {
+          if (startsWith(conditionMessage(w), "The benchmark predictions")) {
+            invokeRestart("muffleWarning")
+          }
+        }
+      )
       expect_s3_class(out, "cSEMPredict")
       pred <- as.matrix(out$Predictions_target[[1]])
       expect_true(all(pred %in% 1:4))
       expect_false(any(pred[, "y22"] == category))   # new
     }
   }
+})
+
+### Benchmark estimation with .test_data (#656)
+test_that("predict() estimates the benchmark if .test_data is given", {
+  model <- "
+  EXPE ~ IMAG
+  SAT ~ IMAG + EXPE
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  res <- csem(satisfaction, model)
+  res_unit <- csem(satisfaction, model, .approach_weights = "unit")
+  
+  out <- predict(res, .benchmark = "unit", .test_data = test)
+  out_unit <- predict(res_unit, .benchmark = "NA", .test_data = test)
+  
+  expect_equal(out$Residuals_benchmark, out_unit$Residuals_target)
+})
+
+test_that("predict() reuses object only if the benchmark approach matches", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  test <- satisfaction[201:250, ]
+  res  <- csem(satisfaction, model)
+  
+  # Mock only after csem(), which itself calls foreman()
+  local_mocked_bindings(foreman = function(...) stop("foreman was called"))
+  
+  expect_warning(
+    predict(res, .benchmark = "PLS-PM", .test_data = test),
+    "same approach"
+  )
+  expect_error(
+    predict(res, .benchmark = "unit", .test_data = test),
+    "foreman was called"
+  )
+})
+
+### Decomposition of the MSE into UM, UR and UD (#659)
+test_that("the UM, UR and UD proportions of predict() add up to one", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  out <- predict(csem(satisfaction, model), .benchmark = "unit",
+                 .test_data = satisfaction[201:250, ])
+  m <- out$Prediction_metrics
+  
+  expect_equal(m$UM_target + m$UR_target + m$UD_target, rep(1, 3))
+  expect_equal(m$UM_benchmark + m$UR_benchmark + m$UD_benchmark, rep(1, 3))
+  
+  # UD = (1 - r^2) * var(a) / ((mean(p) - mean(a))^2 + var(a - p)), with the
+  # MSE recomputed from a - p instead of taken from calculateMSE2()
+  p <- out$Predictions_target[[1]]
+  a <- out$Actual[[1]]
+  ud <- sapply(m$Name, function(x) {
+    (1 - cor(p[, x], a[, x])^2) * var(a[, x]) /
+      ((mean(p[, x]) - mean(a[, x]))^2 + var(a[, x] - p[, x]))
+  })
+  expect_equal(m$UD_target, unname(ud))
+})
+
+### Q2_predict uses the raw prediction errors (#663)
+test_that("Q2_predict compares squared errors with the training mean", {
+  model <- "
+  SAT ~ IMAG
+  IMAG =~ imag1 + imag2 + imag3
+  SAT =~ sat1 + sat2 + sat3
+  "
+  y <- c("sat1", "sat2", "sat3")
+  test <- satisfaction[201:250, ]
+  out <- predict(csem(satisfaction, model), .test_data = test)
+  press <- colSums(out$Residuals_target[[1]]^2)
+  sso <- colSums(sweep(as.matrix(test[, y]), 2, colMeans(satisfaction[, y]))^2)
+  
+  expect_equal(out$Prediction_metrics$Q2_predict, unname(1 - press / sso))
+})
+
+test_that("calculateq2() pairs NA rows of target and mean benchmark", {
+  res <- cbind(a = c(1, -1, 2, NA))
+  mb  <- cbind(a = c(2,  1, 3, 4))
+  # Rows 1 to 3 only: 1 - (1 + 1 + 4) / (4 + 1 + 9)
+  expect_equal(cSEM:::calculateq2(res, mb), c(a = 1 - 6 / 14))
+  # All target residuals NA: NaN instead of 1
+  expect_true(is.nan(cSEM:::calculateq2(res * NA, mb)))
+})
+
+test_that("predict() with default arguments does not warn about disattenuation", {
+  expect_no_warning(
+    predict(res_single_linear, .cv_folds = 2, .seed = 1),
+    message = "Disattenuation is not applicable"
+  )
 })
