@@ -555,7 +555,7 @@ res <- csem(threecommonfactors, model,
 
 ## Look at the resamples
 res$Estimates$Estimates_resample$Estimates1$User_fun$Resampled[1:4, ]
-#> [1] 0.02729107 0.03122488 0.02422886 0.02643579
+#> [1] 0.02001013 0.03346472 0.02591091 0.03250464
 
 ## Use infer() to compute e.g., the 95% percentile confidence interval
 res_infer <- infer(res, .quantity = "CI_percentile")
@@ -564,8 +564,8 @@ res_infer <- infer(res, .quantity = "CI_percentile")
 res_infer$User_fun 
 #> $CI_percentile
 #>            [,1]
-#> 95%L 0.01997644
-#> 95%U 0.03541771
+#> 95%L 0.01997477
+#> 95%U 0.03487084
 #> 
 
 ## Several quality criteria can be resampled simultaneously
@@ -579,7 +579,7 @@ res <- csem(threecommonfactors, model,
             .tolerance = 1e-04
 )
 res$Estimates$Estimates_resample$Estimates1$SRMR$Resampled[1:4, ]
-#> [1] 0.01729373 0.02425391 0.02909318 0.02374059
+#> [1] 0.02756578 0.02375862 0.02880947 0.02429088
 res$Estimates$Estimates_resample$Estimates1$RMS_theta$Resampled[1:4]
-#> [1] 0.09968248 0.10579521 0.10798377 0.09767569
+#> [1] 0.10592365 0.10502398 0.10140835 0.09864114
 ```

@@ -2,6 +2,22 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) now
+  stops with an informative error for models containing second-order
+  constructs and `.approach_paths = "2SLS"`. Before, it stopped with
+  “2SLS requires instruments” even if instruments were supplied, since
+  the instruments were not passed on to the stages
+  ([\#676](https://github.com/FloSchuberth/cSEM/issues/676)).
+
+- Fix bug in
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md)
+  and
+  [`summarize()`](https://floschuberth.github.io/cSEM/reference/summarize.md)
+  for second-order models: the names of the VIFs had the internal suffix
+  `_temp`, e.g., `LOY_temp`. The values are not affected. Thanks to
+  M-Colley for this contribution
+  ([\#676](https://github.com/FloSchuberth/cSEM/issues/676)).
+
 - Fix bug in
   [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) with
   `.approach_paths = "2SLS"`: the variance inflation factors of an
