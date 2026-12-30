@@ -70,8 +70,8 @@
 #'   Possible column types or classes of the data provided are: 
 #'   "`logical`", "`numeric`" ("`double`" or "`integer`"), "`factor`" (ordered and unordered) 
 #'   or a mix of several types. The data may also include
-#'   **one** character column whose column name must be given to `.id`. 
-#'   This column is assumed to contain group identifiers used to split the data into groups.
+#'   **one** column containing group identifiers, whose name or position must
+#'   be given to `.id`. This column is used to split the data into groups.
 #'   If `.data` is provided, `.object` is ignored. Defaults to `NULL`.
 #' @param .resample_method Character string. The resampling method to use. One of: 
 #'  "*bootstrap*", "*jackknife*", "*permutation*", or "*cross-validation*". 
@@ -107,7 +107,9 @@
 #'   If a grouping variable is specified or a list of data is provided 
 #'   (where each list element is assumed to contain data of one group), 
 #'   group membership is permuted. Hence, the result is a list of length `.R`
-#'   where each element of that list is a permutation (re)sample.}
+#'   where each element of that list is a permutation (re)sample.
+#'   The column containing the group identifiers keeps its name and position.
+#'   If a list of data is provided, it is added as the last column `id`.}
 #' \item{Cross-validation}{If a `matrix` or `data.frame` without grouping variable 
 #'   is provided a list of length `.R` is returned. Each list element
 #'   contains a list containing the `k` splits/folds subsequently
@@ -158,10 +160,21 @@ resampleData <- function(
       data <- as.data.frame(.object$Information$Arguments$.data)
       id   <- NULL
     } else if(any(class(.object) %in% "cSEMResults_multi")) {
-      data        <- .object[[1]]$Information$Data_pooled
-      data_split  <- lapply(.object, function(x) x$Information$Arguments$.data)
-      id          <- ifelse(is.null(.object[[1]]$Information$Arguments$.id), 
-                            "id", .object[[1]]$Information$Arguments$.id)
+      # For second-order models, the data are stored in the first stage
+      first_stage <- if(inherits(.object, "cSEMResults_2ndorder")) {
+        lapply(.object, function(x) x$First_stage)
+      } else {
+        .object
+      }
+      data_split <- lapply(first_stage, function(x) x$Information$Arguments$.data)
+      data       <- first_stage[[1]]$Information$Data_pooled
+      id         <- first_stage[[1]]$Information$Arguments$.id
+      if(is.null(id)) {
+        # Data given as a list: Data_pooled contains the indicators of all
+        # groups, stacked in group order, but no id column
+        id         <- "id"
+        data[, id] <- rep(names(.object), times = sapply(data_split, nrow))
+      }
     } else if(any(class(.object) %in% "cSEMResults_2ndorder")) {
       data <- .object$First_stage$Information$Arguments$.data
       id   <- NULL
@@ -209,7 +222,7 @@ resampleData <- function(
 
     } else if(any(class(.data) == "list")) {
       
-      data <- do.call(rbind, .data)
+      data <- as.data.frame(do.call(rbind, .data))
 
       if(is.null(names(.data))) {
         data[, "id"] <- rep(paste0("Data_", 1:length(.data)), 
@@ -227,6 +240,10 @@ resampleData <- function(
       id   <- NULL
     }
   }
+  
+  ## A column index given to .id is replaced by the column name, as the id
+  ## column is selected by name in the permutation step
+  if(is.numeric(id)) id <- colnames(data)[id]
   
   # Save old seed (if it exists) and restore on exit!
   # This is important since users may have
@@ -290,9 +307,11 @@ resampleData <- function(
           "No id column specified to permutate the data with."
         )
       } else {
+        # The id column keeps its name, position and type
         future.apply::future_lapply(1:.R, function(x) {
-          cbind(data[,-which(colnames(data) == id)], "id" = sample(data[, id]))},
-          future.seed = .seed)
+          data[, id] <- sample(data[, id])
+          data
+        }, future.seed = .seed)
       }
     },
     "cross-validation" = {
