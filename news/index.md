@@ -2,6 +2,32 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
+  with `.resample_method = "permutation"`: the column with the permuted
+  group identifiers now keeps its name and position. Before, it was
+  moved to the last column and renamed to `id`, so the resamples could
+  not be split with the original `.id`. For a list of data sets, the
+  column is still added as `id`
+  ([\#671](https://github.com/FloSchuberth/cSEM/issues/671)).
+
+- Fix bug in
+  [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
+  for multi-group objects with second-order constructs: the function
+  stopped with an error for all resampling methods, since it looked for
+  the data outside the first stage, where these objects store them.
+  [`resamplecSEMResults()`](https://floschuberth.github.io/cSEM/reference/resamplecSEMResults.md)
+  is not affected, as it resamples each group separately
+  ([\#671](https://github.com/FloSchuberth/cSEM/issues/671)).
+
+- Fix bug in
+  [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
+  with `.resample_method = "permutation"`: for multi-group objects
+  estimated from a list of data sets, the function stopped with an
+  error. If `.id` was a column index, each permutation resample
+  contained only the group id and no indicators. Thanks to M-Colley for
+  this contribution
+  ([\#671](https://github.com/FloSchuberth/cSEM/issues/671)).
+
 - [`csem()`](https://floschuberth.github.io/cSEM/reference/csem.md) now
   stops with an informative error for models containing second-order
   constructs and `.approach_paths = "2SLS"`. Before, it stopped with
