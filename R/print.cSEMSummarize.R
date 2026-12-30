@@ -55,12 +55,13 @@ print.cSEMSummarize <- function(x, .full_output = TRUE, ...) {
   # Get the column names of the columns containing confidence intervals
   ci_colnames <- colnames(x21$Loading_estimates)[-c(1:6)]
   
-  # Are there more confidence intervals than the default (the 95% percentile CI)
-  # Inform the user to use xxx instead.
+  # Print only the first interval if there are several and tell the user
+  # where all intervals are stored.
   if(length(ci_colnames) > 2) {
     cat2(
-      "By default, only one confidence interval supplied to `.ci` is printed.\n",
-      "Use `xxx` to print all confidence intervals (not yet implemented)."
+      "By default, only the first confidence interval is printed.\n",
+      "All intervals are in the estimate tables of the summarize() output, ",
+      "e.g., `$Estimates$Path_estimates`."
     )
     ci_colnames <- ci_colnames[1:2]
     cat("\n\n")

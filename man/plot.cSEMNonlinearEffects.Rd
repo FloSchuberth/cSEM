@@ -7,7 +7,8 @@
 \method{plot}{cSEMNonlinearEffects}(x, .plot_type = "simpleeffects", .plot_package = "plotly", ...)
 }
 \arguments{
-\item{x}{An R object of class \code{cSEMNonlinearEffects}.}
+\item{x}{An R object of class \code{cSEMNonlinearEffects}. For multi-group
+results, a named list with one plot per group is returned.}
 
 \item{.plot_type}{A character string indicating the type of plot that should be produced.
 Options are "\emph{simpleeffects}", "\emph{surface}", and "\emph{floodlight}". Defaults to "\emph{simpleeffects}".}

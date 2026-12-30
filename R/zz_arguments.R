@@ -343,7 +343,7 @@
 #'   Defaults to *"ML"*.
 #' @param .type_ci Character string. Which confidence interval should be calculated? 
 #'   For possible choices, see the `.quantity` argument of the [infer()] function.
-#'   Only used if `.approch_mgd` is one of "*CI_para*" or "*CI_overlap*". Ignored otherwise.
+#'   Only used if `.approach_mgd` is one of "*CI_para*" or "*CI_overlap*". Ignored otherwise.
 #'   Defaults to "*CI_percentile*". 
 #' @param .type_htmt Character string indicating the type of HTMT that should be 
 #' calculated, i.e., the original HTMT ("*htmt*") or the HTMT2 ("*htmt2*").

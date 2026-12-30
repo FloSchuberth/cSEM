@@ -1,4 +1,7 @@
-## reverseSign() ---------------------------------------------------------------
+# Tests for R/helper_resample.R: reverseSign()
+#
+# res_single_linear and res_single_2ndorder come from setup-main.R.
+
 test_that("reverseSign() returns all estimates if no sign differs", {
   expect_equal(cSEM:::reverseSign(res_single_linear, summarize(res_single_linear)),
                cSEM:::selectAndVectorize(res_single_linear))

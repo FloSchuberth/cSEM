@@ -76,16 +76,24 @@ be used to handle flipping signs when resampling? One of "\emph{none}","\emph{in
 The core structure is the same structure as that of \code{.object} with
 the following elements added:
 \itemize{
-\item{ \verb{$Estimates_resamples}: A list containing the \code{.R} resamples and
-the original estimates for each of the resampled quantities (Path_estimates,
+\item \verb{$Estimates$Estimates_resample}: A list with elements \verb{$Estimates1}
+and \verb{$Estimates2}. \verb{$Estimates1} contains the resamples and the original
+estimates for each of the resampled quantities (Path_estimates,
 Loading_estimates, Weight_estimates, user defined functions).
-Each list element is a list containing elements
-\verb{$Resamples} and \verb{$Original}. \verb{$Resamples} is a \verb{(.R x K)} matrix with each
-row representing one resample for each of the \code{K} parameters/statistics.
-\verb{$Original} contains the original estimates (vectorized by column if the output of
-the user provided function is a matrix.}
-\item {\verb{$Information_resamples}: A list containing additional information.}
+Each of its elements is a list containing \verb{$Resampled} and \verb{$Original}.
+\verb{$Resampled} is an \verb{(M x K)} matrix with each row representing one
+resample for each of the \code{K} parameters/statistics. \code{M} is the number of
+admissible resamples, which is at most \code{.R} for bootstrap and \code{N} for
+jackknife. \verb{$Original} contains the original estimates (vectorized by
+column if the output of the user provided function is a matrix).
+\verb{$Estimates2} contains the resamples of each resample if
+\code{.resample_method2} is not \code{"none"}, and \code{NA} otherwise.
+\item \verb{$Information$Information_resample}: A list containing additional
+information.
 }
+For second-order models, both elements are stored in
+\verb{$Second_stage$Information$Resamples} as \verb{$Estimates} and
+\verb{$Information_resample}.
 Use \verb{str(<.object>, list.len = 3)} on the resulting object for an overview.
 }
 \description{
@@ -145,7 +153,7 @@ but should be increased in real applications. See e.g.,
 \insertCite{Hesterberg2015;textual}{cSEM}, p.380,
 \insertCite{Davison1997;textual}{cSEM}, and
 \insertCite{Efron2016;textual}{cSEM} for recommendations.
-For jackknife \code{.R} are \code{.R2} are ignored.
+For jackknife \code{.R} and \code{.R2} are ignored.
 
 Resampling may produce inadmissible results (as checked by \code{\link[=verify]{verify()}}).
 By default these results are dropped however users may choose to \code{"ignore"}
