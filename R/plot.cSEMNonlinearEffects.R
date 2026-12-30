@@ -30,7 +30,8 @@
 #' The values are predicted based on a certain moderator and a certain 
 #' independent variable including all their higher-order terms.
 #' 
-#' @param x An R object of class `cSEMNonlinearEffects`.
+#' @param x An R object of class `cSEMNonlinearEffects`. For multi-group
+#'   results, a named list with one plot per group is returned.
 #' @param .plot_type A character string indicating the type of plot that should be produced.
 #' Options are "*simpleeffects*", "*surface*", and "*floodlight*". Defaults to "*simpleeffects*".
 #' @param .plot_package A character vector indicating the plot package used. Options are
@@ -53,6 +54,12 @@ plot.cSEMNonlinearEffects <- function(
   
   if(!(.plot_type %in% c('simpleeffects','surface','floodlight'))){
     stop2("Currenlty only the plot types `simpleeffects`, `surface`, and `floodlight` are supported.")
+  }
+  
+  if(inherits(x, "cSEMNonlinearEffects_multi")) {
+    out <- lapply(x, plot, .plot_type = .plot_type,
+                  .plot_package = .plot_package, ...)
+    return(out)
   }
   
   ## Create Simple Effects plot -----------------------

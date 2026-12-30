@@ -167,12 +167,12 @@ exportToExcel <- function(
     openxlsx::writeData(wb, sheet = "Model selection criteria", d)
     openxlsx::writeData(wb, sheet = "VIFs", data.frame("Name" = rownames(.postestimation_object$VIF), .postestimation_object$VIF))
     openxlsx::writeData(wb, sheet = "Effect sizes", data.frame("Name" = rownames(.postestimation_object$F2), .postestimation_object$F2))
-    openxlsx::writeData(wb, sheet = "HTMT", if(is.null(.postestimation_object$HTMT)) {
+    openxlsx::writeData(wb, sheet = "HTMT", if(is.null(.postestimation_object[["HTMT"]][["htmts"]])) {
       NA
     } else {
       .postestimation_object$HTMT$htmts
     })
-    openxlsx::writeData(wb, sheet = "HTMT2", if(is.null(.postestimation_object$HTMT2)) {
+    openxlsx::writeData(wb, sheet = "HTMT2", if(is.null(.postestimation_object[["HTMT2"]][["htmts"]])) {
       NA
     } else {
       .postestimation_object$HTMT2$htmts

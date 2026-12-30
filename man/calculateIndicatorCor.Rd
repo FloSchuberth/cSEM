@@ -29,7 +29,10 @@ A list with elements:
 \item{\verb{$S}}{The (K x K) indicator correlation matrix}
 \item{\verb{$cor_type}}{The type(s) of indicator correlation computed (
 "Pearson", "Polyserial", "Polychoric")}
-\item{\verb{$thre_est}}{Currently ignored (NULL)}
+\item{\verb{$thres_est}}{A named list with the thresholds of each ordinal
+indicator (see \code{calculateThresholds()}) and \code{NA} for each continuous
+indicator. \code{NULL} if all indicators are continuous or if
+\code{.approach_cor_robust} is not "none".}
 }
 }
 \description{
