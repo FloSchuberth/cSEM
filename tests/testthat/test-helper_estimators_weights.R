@@ -1,7 +1,8 @@
-# ==============================================================================
-# PCA weights: calculateWeightsPCABlock(), .approach_weights = "PCA", and the
-# PLS mode "PCA", including constructs with a single indicator
-# ==============================================================================
+# Tests for R/helper_estimators_weights.R: calculateWeightsPCABlock() and the
+# PLS mode "PCA" of calculateOuterWeightsPLS(), including constructs with a
+# single indicator
+#
+# .approach_weights = "PCA" is tested in test-estimators_weights.R.
 
 ## Model with a single-indicator construct (from the issue report)
 model_pca <- "
@@ -10,9 +11,7 @@ QUAL <~ qual1
 QUAL ~ EXPE
 "
 
-ind_expe <- c("expe1", "expe2", "expe3")
-
-### Unit tests of the internal helper ------------------------------------------
+### calculateWeightsPCABlock() -------------------------------------------------
 test_that("calculateWeightsPCABlock() returns 1 for a single indicator", {
   expect_equal(calculateWeightsPCABlock(matrix(1)), 1)
 })
@@ -51,22 +50,7 @@ test_that("calculateWeightsPCABlock() agrees with psych::principal()", {
                c(psych::principal(S, nfactors = 1)$weights))
 })
 
-### Integration tests via csem() -----------------------------------------------
-test_that(".approach_weights = 'PCA' works with a single-indicator construct", {
-  res <- csem(satisfaction, model_pca, .approach_weights = "PCA")
-  expect_s3_class(res, "cSEMResults")
-
-  W <- res$Estimates$Weight_estimates
-  S <- res$Estimates$Indicator_VCV
-
-  expect_equal(W["QUAL", "qual1"], 1)
-  expect_equal(unname(W["EXPE", ind_expe]),
-               calculateWeightsPCABlock(S[ind_expe, ind_expe]))
-  # All composites have unit variance
-  expect_equal(unname(apply(res$Estimates$Construct_scores, 2, var)), rep(1, 2))
-  expect_true(all(res$Information$Weight_info$Modes == "PCA"))
-})
-
+### PLS mode "PCA" via csem() -------------------------------------------------
 test_that("PLS mode 'PCA' works with a single-indicator construct", {
   res_mode <- csem(satisfaction, model_pca,
                    .PLS_modes = list(EXPE = "PCA", QUAL = "PCA"))

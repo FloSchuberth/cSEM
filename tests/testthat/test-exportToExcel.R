@@ -1,5 +1,5 @@
 # Tests for exportToExcel()
-# The models are the same as in test-csem.r (DGP_linear_3commonfactors and 
+# The models are the same as in test-00_csem.R (DGP_linear_3commonfactors and 
 # DGP_2ndorder - Common factor of common factors). All files are written to a 
 # temporary folder that is deleted at the end of each test.
 
