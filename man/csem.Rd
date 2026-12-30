@@ -297,7 +297,9 @@ the structural model are modeled as a common factor!
 
 By default path coefficients are estimated using ordinary least squares (\code{.approach_path = "OLS"}).
 For linear models, two-stage least squares (\code{"2SLS"}) is available, however, \emph{only if}
-\emph{instruments are internal}, i.e., part of the structural model. Future versions
+\emph{instruments are internal}, i.e., part of the structural model. 2SLS is not available
+for models containing second-order constructs, and instruments supplied for
+such models are ignored. Future versions
 will add support for external instruments if possible. Instruments must be supplied to
 \code{.instruments} as a named list where the names
 of the list elements are the names of the dependent constructs of the structural
@@ -371,7 +373,16 @@ involved in modeling second-order constructs. For instance, the three-stage appr
 proposed by \insertCite{VanRiel2017;textual}{cSEM} is applied in case of a second-order construct specified as a
 composite of common factors. On the other hand, if no common factors are involved the two-stage approach
 is applied as proposed by \insertCite{Schuberth2020;textual}{cSEM}.}
-\item{\code{"mixed"}. The mixed repeated indicators/two-stage approach as proposed by \insertCite{Ringle2012;textual}{cSEM}.}
+\item{\code{"mixed"}. The mixed repeated indicators/two-stage approach, also known
+as the embedded two-stage approach \insertCite{Sarstedt2019}{cSEM}, as proposed
+by \insertCite{Wilson2010;textual}{cSEM} and \insertCite{Ringle2012;textual}{cSEM}.
+In the first stage, construct scores are obtained by the repeated indicators
+approach using the structural model as specified. In the second stage, these
+scores are used as indicators of the second-order constructs. For second-order
+composites of composites, \insertCite{Schuberth2020;textual}{cSEM} show that
+this approach is not Fisher consistent. If a second-order composite is built
+by common factors, the third-stage correction of
+\insertCite{VanRiel2017;textual}{cSEM} is applied as for \code{"2stage"}.}
 }
 
 The repeated indicators approach as proposed by \insertCite{Joereskog1982b;textual}{cSEM}
