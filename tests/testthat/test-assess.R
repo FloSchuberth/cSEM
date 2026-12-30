@@ -1,4 +1,26 @@
-## Linear
+# Tests for assess() and its helpers
+#
+# Sections
+#   0. Fixtures (res_single_* and res_multi_* come from setup-main.R)
+#   1. assess()
+#      1a. single data set: reference values of all quality criteria
+#      1b. additional arguments (bootstrap inference)
+#      1c. multi-group and second-order objects
+#   2. Helper functions
+#      2a. calculateAVE()
+#      2b. calculateCN() and calculateDf()
+#      2c. calculatef2()
+#      2d. calculateGoF() and calculateRelativeGoF()
+#      2e. calculateGFI()
+#   3. print.cSEMAssess()
+#
+# The HTMT/HTMT2 helpers and the asymptotic CI of the HTMT are tested in
+# test-helper_assess.R.
+
+# ==============================================================================
+# 0. Fixtures
+# ==============================================================================
+
 model_linear <- "
 # Structural model
 eta2 ~ eta1
@@ -10,11 +32,16 @@ eta2 <~ y21 + y22 + y23
 eta3 =~ y31 + y32 + y33
 "
 
-## Single data set
-res    <- csem(threecommonfactors, model_linear, .PLS_weight_scheme_inner = "factorial")
-a <- assess(res, .only_common_factors = FALSE)
+res <- csem(threecommonfactors, model_linear, .PLS_weight_scheme_inner = "factorial")
+a   <- assess(res, .only_common_factors = FALSE)
 
-test_that("Assess works for all choices of .quality_criterion", {
+# ==============================================================================
+# 1. assess()
+# ==============================================================================
+
+## 1a. Reference values --------------------------------------------------------
+
+test_that("assess() works for all choices of .quality_criterion", {
   expect_identical(class(a), "cSEMAssess")
   expect_equal(unname(a$AVE), c(0.4802837, 0.6318118, 0.5557484), tolerance = 1e-07)
   expect_equal(unname(a$AIC), c(-209.8370237, -318.7730588), tolerance = 1e-07)
@@ -28,70 +55,120 @@ test_that("Assess works for all choices of .quality_criterion", {
   expect_equal(unname(a$Mallows_Cp), c(3, 5), tolerance = 1e-07)
   expect_equal(unname(a$RhoC), c(0.7339026, 0.8329352, 0.7883384), tolerance = 1e-07)
   expect_equal(unname(a$RhoC_mm), c(0.7341254, 0.9446712, 0.7876519), tolerance = 1e-07)
-  expect_equal(unname(a$RhoC_weighted), c(0.7388285, 1.0000000, 0.7958698 ), tolerance = 1e-07)
+  expect_equal(unname(a$RhoC_weighted), c(0.7388285, 1.0000000, 0.7958698), tolerance = 1e-07)
   expect_equal(unname(a$RhoC_weighted_mm), c(0.7388285, 0.8845458, 0.7958698), tolerance = 1e-07)
-  expect_equal(unname(a$DG), 0.005499167 , tolerance = 1e-07)
+  expect_equal(unname(a$DG), 0.005499167, tolerance = 1e-07)
   expect_equal(unname(a$DL), 0.010414836, tolerance = 1e-07)
   expect_equal(unname(a$DML), 0.02928953, tolerance = 1e-07)
   expect_equal(unname(a$Df), 22, tolerance = 1e-07)
   expect_equal(unname(c(a$F2)), c(0.53061872, 0.34344601, 0,
-                               0.06958792, 0.00000000, 0), 
-                    tolerance = 1e-07)
+                                  0.06958792, 0.00000000, 0),
+               tolerance = 1e-07)
   expect_equal(unname(a$Chi_square), 14.61547, tolerance = 1e-05)
   expect_equal(unname(a$Chi_square_df), 0.6643398, tolerance = 1e-07)
   expect_equal(unname(a$CFI), 1, tolerance = 1e-07)
   expect_equal(unname(a$GFI), 0.9934548, tolerance = 1e-07)
   expect_equal(unname(a$CN), 1159.24462058346, tolerance = 1e-07)
   expect_equal(unname(a$IFI), 1.005165, tolerance = 1e-06)
-  expect_equal(unname(a$NFI), 0.9899318 , tolerance = 1e-07)
+  expect_equal(unname(a$NFI), 0.9899318, tolerance = 1e-07)
   expect_equal(unname(a$NNFI), 1, tolerance = 1e-06)
   expect_equal(unname(a$RMSEA), 0, tolerance = 1e-07)
   expect_equal(unname(a$RMS_theta), 0.08470806, tolerance = 1e-07)
   expect_equal(unname(a$SRMR), 0.01521318, tolerance = 1e-06)
-  expect_equal(unname(c(a$`Fornell-Larcker`)), c(0.4802837, 0.3466694, 0.4402532, 
-                                              0.3466694, 0.6318118, 0.2969352,
-                                              0.4402532, 0.2969352, 0.5557484), 
-                    tolerance = 1e-07)
-  expect_equal(unname(a$GoF), 0.4784006 , tolerance = 1e-07)
+  expect_equal(unname(c(a$`Fornell-Larcker`)), c(0.4802837, 0.3466694, 0.4402532,
+                                                 0.3466694, 0.6318118, 0.2969352,
+                                                 0.4402532, 0.2969352, 0.5557484),
+               tolerance = 1e-07)
+  expect_equal(unname(a$GoF), 0.4784006, tolerance = 1e-07)
   expect_equal(unname(c(a$HTMT$htmts)), c(1, 0.6782752, 0.6668841,
-                                 0, 1.0000000, 0.6124418,
-                                 0, 0.0000000, 1.0000000), tolerance = 1e-07)
-  expect_equal(unname(c(a$HTMT2$htmts)), c(1.0000000, 0.6724003, 0.6652760, 
-                                         0.0000000, 1.0000000, 0.5958725,
-                                         0.0000000, 0.0000000, 1.0000000), tolerance = 1e-07)
+                                          0, 1.0000000, 0.6124418,
+                                          0, 0.0000000, 1.0000000), tolerance = 1e-07)
+  expect_equal(unname(c(a$HTMT2$htmts)), c(1.0000000, 0.6724003, 0.6652760,
+                                           0.0000000, 1.0000000, 0.5958725,
+                                           0.0000000, 0.0000000, 1.0000000), tolerance = 1e-07)
   expect_equal(unname(a$R2), c(0.3466694, 0.4766706), tolerance = 1e-07)
   expect_equal(unname(a$R2_adj), c(0.3453575, 0.4745646), tolerance = 1e-07)
   expect_equal(unname(a$RhoT), c(0.7317595, 0.7280738, 0.7859542), tolerance = 1e-07)
-  expect_equal(unname(a$RhoT_weighted), c(0.7288400, 0.6637134, 0.7821770) , tolerance = 1e-07)
+  expect_equal(unname(a$RhoT_weighted), c(0.7288400, 0.6637134, 0.7821770), tolerance = 1e-07)
   expect_equal(unname(c(a$VIF)), c(1.530619, 1.530619), tolerance = 1e-06)
   expect_equal(unname(c(a$VIF_modeB)), c(1.271908, 1.619737, 1.620424), tolerance = 1e-06)
 })
 
-## Assess using additional arguments
-## .inference is set to "bootstrap" for tests regarding the asymptotic pipeline, 
-## see test-helper_assess.R
-assess(res,   
-            .absolute            = TRUE,
-            .alpha               = 0.05,
-            .ci                  = "CI_percentile",
-            .closed_form_ci      = FALSE,
-            .handle_inadmissibles= "drop",
-            .inference           = "bootstrap",
-            .null_model          = FALSE,
-            .R                   = 199,
-            .saturated           = FALSE,
-            .seed                = NULL,
-            .type_gfi            = "ML",
-            .type_vcv            = "indicator"
-            )
+## 1b. Additional arguments ----------------------------------------------------
 
-### Test assess for other classes ----------------------------------------------
-# source("test-main.R")
+test_that("assess() runs with bootstrap inference and additional arguments", {
+  # .inference = "bootstrap" here, the asymptotic pipeline is tested in
+  # test-helper_assess.R. .absolute = TRUE warns once for the HTMT and once
+  # for the HTMT2.
+  w <- capture_warnings(
+    out <- assess(res,
+                  .absolute             = TRUE,
+                  .alpha                = 0.05,
+                  .ci                   = "CI_percentile",
+                  .closed_form_ci       = FALSE,
+                  .handle_inadmissibles = "drop",
+                  .inference            = "bootstrap",
+                  .null_model           = FALSE,
+                  .R                    = 199,
+                  .saturated            = FALSE,
+                  .seed                 = NULL,
+                  .type_gfi             = "ML",
+                  .type_vcv             = "indicator")
+  )
+  expect_s3_class(out, "cSEMAssess")
+  expect_length(w, 2)
+  expect_match(w, "set .absolute to FALSE", fixed = TRUE)
+})
+
+## 1c. Multi-group and second-order objects ------------------------------------
 
 test_that("assess() works for list of data", {
-  expect_equal(class(assess(res_multi_linear)), "list")  
-  expect_error(class(assess(res_multi_nonlinear)))
-  expect_equal(class(assess(res_multi_2ndorder)), "list")
+  expect_equal(class(assess(res_multi_linear)), "list")
+  expect_error(assess(res_multi_nonlinear))
+  
+  # RMS_theta, Fornell-Larcker and HTMT are skipped for each of the 2 groups
+  w <- capture_warnings(out <- assess(res_multi_2ndorder))
+  expect_equal(class(out), "list")
+  expect_length(w, 6)
+  expect_match(w, "not supported for models containing second-order constructs",
+               fixed = TRUE)
+})
+
+# ==============================================================================
+# 2. Helper functions
+# ==============================================================================
+
+## 2a. calculateAVE() ----------------------------------------------------------
+
+test_that("calculateAVE() returns the correct output", {
+  expect_length(calculateAVE(res_single_linear), 2)
+  expect_named(calculateAVE(res_single_linear), c("eta1", "eta3"))
+  expect_length(calculateAVE(res_single_nonlinear), 2)
+  expect_named(calculateAVE(res_single_nonlinear), c("eta1", "eta3"))
+  expect_length(calculateAVE(res_single_2ndorder), 3)
+  expect_named(calculateAVE(res_single_2ndorder), c("eta1", "eta2", "c4"))
+  
+  expect_equal(class(calculateAVE(res_multi_linear)), "list")
+  expect_equal(class(calculateAVE(res_multi_nonlinear)), "list")
+  expect_equal(class(calculateAVE(res_multi_2ndorder)), "list")
+})
+
+## 2b. calculateCN() and calculateDf() -----------------------------------------
+
+test_that("calculateDf() returns the correct output", {
+  expect_identical(calculateDf(res_single_linear), 22)
+  expect_warning(calculateDf(res_single_nonlinear))
+  expect_identical(calculateDf(res_single_2ndorder), 132)
+  expect_warning(calculateDf(res_single_nonlinear_2ndorder))
+  
+  expect_identical(unlist(calculateDf(res_multi_linear)),
+                   c("group1" = 22, "group2" = 22, "group3" = 22))
+  # one warning per group
+  w <- capture_warnings(calculateDf(res_multi_nonlinear))
+  expect_length(w, 3)
+  expect_match(w, "experimental", fixed = TRUE)
+  expect_identical(unlist(calculateDf(res_multi_2ndorder)),
+                   c("group1" = 132, "group2" = 132))
 })
 
 test_that("calculateCN() and calculateDf() pass their arguments to each group", {
@@ -105,36 +182,6 @@ test_that("calculateCN() and calculateDf() pass their arguments to each group", 
 test_that("calculateDf() passes .null_model to each group of a second-order model", {
   expect_equal(calculateDf(res_multi_2ndorder, .null_model = TRUE),
                lapply(res_multi_2ndorder, calculateDf, .null_model = TRUE))
-})
-
-### Test individual assess's helper functions individually ---------------------
-
-## calculateAVE()
-test_that("Test that calculateAVE() returns the correct output:", {
-  expect_length(calculateAVE(res_single_linear), 2)
-  expect_named(calculateAVE(res_single_linear), c("eta1", "eta3"))
-  expect_length(calculateAVE(res_single_nonlinear), 2)
-  expect_named(calculateAVE(res_single_nonlinear), c("eta1", "eta3"))
-  expect_length(calculateAVE(res_single_2ndorder), 3)
-  expect_named(calculateAVE(res_single_2ndorder), c("eta1", "eta2", "c4"))
-  
-  expect_equal(class(calculateAVE(res_multi_linear)), "list")
-  expect_equal(class(calculateAVE(res_multi_nonlinear)), "list")
-  expect_equal(class(calculateAVE(res_multi_2ndorder)), "list")
-})
-
-## calculateDf()
-test_that("Test that calculateDf() returns the correct output:", {
-  expect_identical(calculateDf(res_single_linear), 22)
-  expect_warning(calculateDf(res_single_nonlinear))
-  expect_identical(calculateDf(res_single_2ndorder), 132)
-  expect_warning(calculateDf(res_single_nonlinear_2ndorder))
-  
-  expect_identical(unlist(calculateDf(res_multi_linear)), 
-                   c("group1" = 22, "group2" = 22, "group3" = 22))
-  expect_warning(calculateDf(res_multi_nonlinear))
-  expect_identical(unlist(calculateDf(res_multi_2ndorder)), 
-                   c("group1" = 132, "group2" = 132))
 })
 
 test_that("calculateDf() counts each error correlation once in 2nd-order models", {
@@ -173,8 +220,9 @@ test_that("calculateDf() counts 2nd-stage error correlations per block", {
   expect_equal(calculateDf(csem(satisfaction, model)), 127)
 })
 
-## Calculatef2
-test_that("Test that calculatef2() returns the correct output:", {
+## 2c. calculatef2() -----------------------------------------------------------
+
+test_that("calculatef2() returns the correct output", {
   expect_true(inherits(calculatef2(res_single_linear), "matrix"))
   expect_true(inherits(calculatef2(res_single_nonlinear), "matrix"))
   expect_true(inherits(calculatef2(res_single_2ndorder), "matrix"))
@@ -185,7 +233,8 @@ test_that("Test that calculatef2() returns the correct output:", {
   expect_equal(class(calculatef2(res_multi_2ndorder)), "list")
 })
 
-## calculateRelativeGoF()
+## 2d. calculateGoF() and calculateRelativeGoF() -------------------------------
+
 test_that("calculateRelativeGoF() returns the value of Henseler & Sarstedt (2013)", {
   # Correlation matrix of Table 2
   l <- c(0.6, 0.7, 0.8)
@@ -232,7 +281,6 @@ test_that("calculateRelativeGoF() relates each block to its largest eigenvalue",
                sqrt(unname(res$Estimates$R2) / r^2))
 })
 
-
 test_that("calculateRelativeGoF() warns only for disattenuated common factors", {
   model_cf <- "
   EXPE ~ IMAG
@@ -253,18 +301,18 @@ test_that("calculateRelativeGoF() warns only for disattenuated common factors", 
                  regexp = NA)
 })
 
-## Fit indices
-test_that("Test that calculateGFI returns the correct output:", {
+## 2e. calculateGFI() ----------------------------------------------------------
+
+test_that("calculateGFI() returns the correct output", {
   expect_length(calculateGFI(res_single_linear), 1)
   expect_length(calculateGFI(res_single_linear, .type = "ULS"), 1)
   expect_error(calculateGFI(res_single_nonlinear))
   expect_error(calculateGFI(res_single_nonlinear, .type = "ULS"))
   expect_length(calculateGFI(res_single_2ndorder), 1)
   expect_length(calculateGFI(res_single_2ndorder, .type = "ULS"), 1)
-  
 })
 
-test_that("calculateGFI uses tr(A^2) for ML and GLS", {
+test_that("calculateGFI() uses tr(A^2) for ML and GLS", {
   model <- "
   EXPE ~ IMAG
   IMAG =~ imag1 + imag2 + imag3
@@ -273,7 +321,7 @@ test_that("calculateGFI uses tr(A^2) for ML and GLS", {
   res <- csem(satisfaction, model)
   S <- res$Estimates$Indicator_VCV
   Sigma <- fit(res)
-
+  
   # GFI with the symmetric matrices W^-1/2 X W^-1/2, see the vignette "Using assess"
   gfi <- function(W) {
     e <- eigen(W, symmetric = TRUE)
@@ -284,6 +332,10 @@ test_that("calculateGFI uses tr(A^2) for ML and GLS", {
   expect_equal(calculateGFI(res, .type_gfi = "GLS"), gfi(S))
   expect_equal(calculateGFI(res, .type_gfi = "ULS"), gfi(diag(nrow(S))))
 })
+
+# ==============================================================================
+# 3. print.cSEMAssess()
+# ==============================================================================
 
 test_that("print() works without an HTMT, i.e. with less than two common factors", {
   models <- list(
