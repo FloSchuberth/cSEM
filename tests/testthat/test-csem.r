@@ -318,7 +318,7 @@ test_that("The adjusted R2 of a nonlinear model counts all regressors", {
   "
   r <- csem(satisfaction, model, .disattenuate = FALSE)
   n <- nrow(satisfaction)
-  k <- c(EXPE = 1, QUAL = 3)
+  k <- c(EXPE = 1, QUAL = 3)[names(r$Estimates$R2)]
   expect_equal(r$Estimates$R2adj, 
                1 - (1 - r$Estimates$R2) * (n - 1) / (n - k - 1))
 })
@@ -359,6 +359,12 @@ test_that("The replacement approach recovers the population path coefficients", 
   model_us <- gsub("X2", "X_zeta", gsub("E1", "E_zeta", model))
   r_us <- csem(d, model_us, .approach_nl = "replace", .normality = TRUE)
   expect_equal(unname(r_us$Estimates$Path_estimates), unname(P))
+  
+  # Adjusted R2 counts the intercept (E2 goes through the replace loop,
+  # E1 through the default nonlinear expression)
+  k <- c(E1 = 3, E2 = 3)[names(r$Estimates$R2)]
+  expect_equal(r$Estimates$R2adj,
+               1 - (1 - r$Estimates$R2) * (n - 1) / (n - k - 1))
 })
 
 test_that("The replacement approach handles nonlinear terms of endogenous constructs", {
