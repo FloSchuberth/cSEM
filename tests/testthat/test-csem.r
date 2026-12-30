@@ -306,36 +306,13 @@ test_that("Kettenring's approaches return weights with positive loading sums", {
 })
 
 # ==============================================================================
-<<<<<<< HEAD
-# VIF with 2SLS
-# ==============================================================================
-test_that("The 2SLS VIF refers to the regressors of the second stage", {
-=======
 # Adjusted R2 of nonlinear models
 # ==============================================================================
 test_that("The adjusted R2 of a nonlinear model counts all regressors", {
->>>>>>> b12efacf8cdec50dc497ed09aa00df2d3b50c06d
   model <- "
   IMAG <~ imag1 + imag2 + imag3
   EXPE <~ expe1 + expe2 + expe3
   QUAL <~ qual1 + qual2 + qual3
-<<<<<<< HEAD
-  VAL  <~ val1 + val2 + val3
-  SAT  <~ sat1 + sat2 + sat3
-  EXPE ~ IMAG
-  VAL  ~ IMAG
-  QUAL ~ IMAG
-  SAT  ~ EXPE + QUAL
-  "
-  r <- csem(satisfaction, model, .disattenuate = FALSE, 
-            .approach_paths = "2SLS",
-            .instruments = list(SAT = c("IMAG", "VAL", "QUAL")))
-  H <- as.data.frame(r$Estimates$Construct_scores)
-  EXPE_hat <- fitted(lm(EXPE ~ IMAG + VAL + QUAL, H))
-  vif <- 1 / (1 - cor(EXPE_hat, H$QUAL)^2)
-  expect_equal(r$Estimates$VIF$SAT, c(EXPE = vif, QUAL = vif))
-})
-=======
   EXPE ~ IMAG
   QUAL ~ EXPE + IMAG + IMAG.IMAG
   "
@@ -501,4 +478,31 @@ test_that("csem() stops if the column given to .id contains NA", {
   "
   expect_error(csem(dat, model, .id = "group"), "missing values")
 })
->>>>>>> b12efacf8cdec50dc497ed09aa00df2d3b50c06d
+
+# ==============================================================================
+# VIF with 2SLS
+# ==============================================================================
+test_that("The 2SLS VIF refers to the regressors of the second stage", {
+  model <- "
+  IMAG <~ imag1 + imag2 + imag3
+  EXPE <~ expe1 + expe2 + expe3
+  QUAL <~ qual1 + qual2 + qual3
+  VAL  <~ val1 + val2 + val3
+  SAT  <~ sat1 + sat2 + sat3
+  EXPE ~ IMAG
+  QUAL ~ IMAG
+  VAL  ~ IMAG
+  SAT  ~ EXPE + QUAL + VAL
+  "
+  r <- csem(satisfaction, model, .disattenuate = FALSE,
+            .approach_paths = "2SLS",
+            .instruments = list(SAT = c("IMAG", "QUAL", "VAL")))
+  H <- as.data.frame(r$Estimates$Construct_scores)
+  X_hat <- cbind(EXPE = fitted(lm(EXPE ~ IMAG + QUAL + VAL, H)),
+                 QUAL = H$QUAL, VAL = H$VAL)
+  vif <- diag(solve(cor(X_hat)))
+  expect_equal(r$Estimates$VIF$SAT[names(vif)], vif)
+  # assess() lists only the regressors of SAT, not the instruments
+  a <- assess(r, .quality_criterion = "vif")
+  expect_setequal(colnames(a$VIF), c("EXPE", "QUAL", "VAL"))
+})
