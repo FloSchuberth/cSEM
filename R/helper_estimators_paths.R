@@ -172,9 +172,9 @@ f4 <- function(.i, .j, .Q, .H, .var_struc_error, .temp = NULL) {
 
       freq      <- tab_i$Component_freq
       component <- tab_i$Component
-      select    <- tab_i[tab_i$Component_freq == 1 && grepl("zeta", tab_i$Component)]
+      select    <- tab_i[tab_i$Component_freq == 1 & grepl("^zeta_", tab_i$Component), ]
 
-      if(length(select) != 0) {
+      if(nrow(select) != 0) {
 
       moment[k] <- 0
 
@@ -218,12 +218,12 @@ f4 <- function(.i, .j, .Q, .H, .var_struc_error, .temp = NULL) {
 #' @rdname nonlinear_estimation_utilities
 f5 <- function(.i, .j, .H, .Q, .var_struc_error) {
 
-  err_i <- grepl("zeta", .i)
-  err_j <- grepl("zeta", .j)
-
+  err_i <- grepl("^zeta_", .i)
+  err_j <- grepl("^zeta_", .j)
+  
   if(err_i == TRUE && err_j == TRUE && .i == .j) {
-
-    x <- .var_struc_error[unlist(strsplit(.i, "_"))[2]]
+    
+    x <- .var_struc_error[sub("^zeta_", "", .i)]
 
   } else if (any(err_i == TRUE, err_j == TRUE)) {
 

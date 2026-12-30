@@ -157,7 +157,7 @@ code span.ot { color: #007020; }
 <section class="page-header">
 <h1 class="title toc-ignore project-name">Introduction to cSEM</h1>
 <h4 class="author project-author">Manuel Rademaker</h4>
-<h4 class="date project-date">Last edited: 2026-09-08</h4>
+<h4 class="date project-date">Last edited: 2026-12-30</h4>
 </section>
 
 
@@ -529,11 +529,9 @@ composite model description.</p></li>
 <li><p>A list of data frames or matrices. In this case estimation is
 repeated for each data frame or matrix separately.</p></li>
 </ol>
-<p>The current version 0.5.0 available on CRAN does not provide any
-tools to handle missing values. Future versions are likely to include at
-least the basic approaches for handling missing values. Regularly check
-<a href="https://github.com/FloSchuberth/cSEM/" class="uri">https://github.com/FloSchuberth/cSEM/</a> to get the latest
-updates.</p>
+<p><strong>cSEM</strong> does not provide tools to handle missing
+values. Missing values need to be handled before calling
+<code>csem()</code>, e.g., by listwise deletion or imputation.</p>
 </div>
 <div id="specifyingamodel" class="section level3">
 <h3>Specify a model</h3>
@@ -734,7 +732,7 @@ and a model:</p>
 <span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a>   <span class="at">.user_funs                   =</span> <span class="cn">NULL</span>,</span>
 <span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>   <span class="at">.eval_plan                   =</span> <span class="st">&quot;sequential&quot;</span>,</span>
 <span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>   <span class="at">.seed                        =</span> <span class="cn">NULL</span>,</span>
-<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>   <span class="at">.sign_change_option          =</span> <span class="st">&quot;no&quot;</span></span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>   <span class="at">.sign_change_option          =</span> <span class="st">&quot;none&quot;</span></span>
 <span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a>    )</span></code></pre></div>
 <p>See the <code>csem()</code> documentation for details on the
 arguments.</p>
@@ -749,7 +747,7 @@ intervals.</p>
 <p><strong>cSEM</strong> offers two ways to compute resamples:</p>
 <ol style="list-style-type: decimal">
 <li>Inference can be done by first setting argument
-<code>.resample_method</code> to <code>&quot;jackkinfe&quot;</code> or
+<code>.resample_method</code> to <code>&quot;jackknife&quot;</code> or
 <code>&quot;bootstrap&quot;</code> to perform resampling and subsequently use
 <code>infer()</code> (or more conveniently <code>summarize()</code>
 which internally calls <code>infer()</code>) to compute the actual
@@ -758,11 +756,12 @@ inferential quantities of interest.</li>
 object to <code>resamplecSEMResults()</code> and subsequently using
 <code>summarize()</code> or <code>infer()</code>.</li>
 </ol>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>b1 <span class="ot">&lt;-</span> <span class="fu">csem</span>(<span class="at">.data =</span> threecommonfactors, <span class="at">.model =</span> model, <span class="at">.resample_method =</span> <span class="st">&quot;bootstrap&quot;</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>b2 <span class="ot">&lt;-</span> <span class="fu">resamplecSEMResults</span>(a)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>b1 <span class="ot">&lt;-</span> <span class="fu">csem</span>(<span class="at">.data =</span> threecommonfactors, <span class="at">.model =</span> model, <span class="at">.resample_method =</span> <span class="st">&quot;bootstrap&quot;</span>)</span></code></pre></div>
+<pre><code>## Warning: package &#39;future&#39; was built under R version 4.6.2</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>b2 <span class="ot">&lt;-</span> <span class="fu">resamplecSEMResults</span>(a)</span></code></pre></div>
 <p>Several confidence intervals are implemented, see
 <code>?infer()</code>:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">summarize</span>(b1)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">summarize</span>(b1)</span></code></pre></div>
 <pre><code>## ________________________________________________________________________________
 ## ----------------------------------- Overview -----------------------------------
 ## 
@@ -785,7 +784,7 @@ object to <code>resamplecSEMResults()</code> and subsequently using
 ##  Number of admissible results       = 499
 ##  Approach to handle inadmissibles   = &quot;drop&quot;
 ##  Sign change option                 = &quot;none&quot;
-##  Random seed                        = -272566908
+##  Random seed                        = -314253372
 ## 
 ##  Construct details:
 ##  ------------------
@@ -801,37 +800,37 @@ object to <code>resamplecSEMResults()</code> and subsequently using
 ## ============================
 ##                                                              CI_percentile   
 ##   Path           Estimate  Std. error   t-stat.   p-value         95%        
-##   eta2 ~ eta1      0.6713      0.0418   16.0671    0.0000 [ 0.5924; 0.7520 ] 
-##   eta3 ~ eta1      0.4585      0.0825    5.5581    0.0000 [ 0.3107; 0.6316 ] 
-##   eta3 ~ eta2      0.3052      0.0892    3.4213    0.0006 [ 0.1203; 0.4685 ] 
+##   eta2 ~ eta1      0.6713      0.0431   15.5691    0.0000 [ 0.5863; 0.7608 ] 
+##   eta3 ~ eta1      0.4585      0.0808    5.6741    0.0000 [ 0.3057; 0.6264 ] 
+##   eta3 ~ eta2      0.3052      0.0843    3.6211    0.0003 [ 0.1325; 0.4620 ] 
 ## 
 ## Estimated loadings:
 ## ===================
 ##                                                              CI_percentile   
 ##   Loading        Estimate  Std. error   t-stat.   p-value         95%        
-##   eta1 =~ y11      0.6631      0.0400   16.5630    0.0000 [ 0.5890; 0.7455 ] 
-##   eta1 =~ y12      0.6493      0.0406   16.0028    0.0000 [ 0.5705; 0.7242 ] 
-##   eta1 =~ y13      0.7613      0.0333   22.8651    0.0000 [ 0.6958; 0.8197 ] 
-##   eta2 =~ y21      0.5165      0.0516   10.0089    0.0000 [ 0.4053; 0.6077 ] 
-##   eta2 =~ y22      0.7554      0.0360   20.9775    0.0000 [ 0.6813; 0.8240 ] 
-##   eta2 =~ y23      0.7997      0.0376   21.2890    0.0000 [ 0.7193; 0.8634 ] 
-##   eta3 =~ y31      0.8223      0.0334   24.6412    0.0000 [ 0.7502; 0.8791 ] 
-##   eta3 =~ y32      0.6581      0.0390   16.8586    0.0000 [ 0.5751; 0.7319 ] 
-##   eta3 =~ y33      0.7474      0.0391   19.1100    0.0000 [ 0.6728; 0.8206 ] 
+##   eta1 =~ y11      0.6631      0.0407   16.2953    0.0000 [ 0.5801; 0.7441 ] 
+##   eta1 =~ y12      0.6493      0.0403   16.1004    0.0000 [ 0.5741; 0.7314 ] 
+##   eta1 =~ y13      0.7613      0.0345   22.0566    0.0000 [ 0.6989; 0.8234 ] 
+##   eta2 =~ y21      0.5165      0.0540    9.5579    0.0000 [ 0.4105; 0.6178 ] 
+##   eta2 =~ y22      0.7554      0.0384   19.6834    0.0000 [ 0.6751; 0.8236 ] 
+##   eta2 =~ y23      0.7997      0.0368   21.7210    0.0000 [ 0.7241; 0.8660 ] 
+##   eta3 =~ y31      0.8223      0.0317   25.9801    0.0000 [ 0.7601; 0.8790 ] 
+##   eta3 =~ y32      0.6581      0.0393   16.7413    0.0000 [ 0.5790; 0.7386 ] 
+##   eta3 =~ y33      0.7474      0.0413   18.1165    0.0000 [ 0.6621; 0.8272 ] 
 ## 
 ## Estimated weights:
 ## ==================
 ##                                                              CI_percentile   
 ##   Weight         Estimate  Std. error   t-stat.   p-value         95%        
-##   eta1 &lt;~ y11      0.3956      0.0217   18.2295    0.0000 [ 0.3522; 0.4369 ] 
-##   eta1 &lt;~ y12      0.3873      0.0201   19.2558    0.0000 [ 0.3478; 0.4272 ] 
-##   eta1 &lt;~ y13      0.4542      0.0199   22.8452    0.0000 [ 0.4124; 0.4905 ] 
-##   eta2 &lt;~ y21      0.3058      0.0275   11.1201    0.0000 [ 0.2450; 0.3566 ] 
-##   eta2 &lt;~ y22      0.4473      0.0220   20.3460    0.0000 [ 0.4071; 0.4905 ] 
-##   eta2 &lt;~ y23      0.4735      0.0196   24.1166    0.0000 [ 0.4367; 0.5146 ] 
-##   eta3 &lt;~ y31      0.4400      0.0195   22.5093    0.0000 [ 0.4019; 0.4790 ] 
-##   eta3 &lt;~ y32      0.3521      0.0181   19.4559    0.0000 [ 0.3159; 0.3863 ] 
-##   eta3 &lt;~ y33      0.3999      0.0186   21.5536    0.0000 [ 0.3667; 0.4392 ] 
+##   eta1 &lt;~ y11      0.3956      0.0224   17.6412    0.0000 [ 0.3487; 0.4387 ] 
+##   eta1 &lt;~ y12      0.3873      0.0202   19.2175    0.0000 [ 0.3502; 0.4290 ] 
+##   eta1 &lt;~ y13      0.4542      0.0208   21.8715    0.0000 [ 0.4160; 0.4967 ] 
+##   eta2 &lt;~ y21      0.3058      0.0275   11.1171    0.0000 [ 0.2512; 0.3575 ] 
+##   eta2 &lt;~ y22      0.4473      0.0222   20.1289    0.0000 [ 0.4070; 0.4921 ] 
+##   eta2 &lt;~ y23      0.4735      0.0209   22.6845    0.0000 [ 0.4340; 0.5143 ] 
+##   eta3 &lt;~ y31      0.4400      0.0187   23.4935    0.0000 [ 0.4053; 0.4754 ] 
+##   eta3 &lt;~ y32      0.3521      0.0183   19.2930    0.0000 [ 0.3165; 0.3878 ] 
+##   eta3 &lt;~ y33      0.3999      0.0189   21.1557    0.0000 [ 0.3640; 0.4378 ] 
 ## 
 ## ------------------------------------ Effects -----------------------------------
 ## 
@@ -839,32 +838,32 @@ object to <code>resamplecSEMResults()</code> and subsequently using
 ## ========================
 ##                                                               CI_percentile   
 ##   Total effect    Estimate  Std. error   t-stat.   p-value         95%        
-##   eta2 ~ eta1       0.6713      0.0418   16.0671    0.0000 [ 0.5924; 0.7520 ] 
-##   eta3 ~ eta1       0.6634      0.0387   17.1512    0.0000 [ 0.5859; 0.7412 ] 
-##   eta3 ~ eta2       0.3052      0.0892    3.4213    0.0006 [ 0.1203; 0.4685 ] 
+##   eta2 ~ eta1       0.6713      0.0431   15.5691    0.0000 [ 0.5863; 0.7608 ] 
+##   eta3 ~ eta1       0.6634      0.0387   17.1265    0.0000 [ 0.5863; 0.7383 ] 
+##   eta3 ~ eta2       0.3052      0.0843    3.6211    0.0003 [ 0.1325; 0.4620 ] 
 ## 
 ## Estimated indirect effects:
 ## ===========================
 ##                                                                  CI_percentile   
 ##   Indirect effect    Estimate  Std. error   t-stat.   p-value         95%        
-##   eta3 ~ eta1          0.2049      0.0586    3.4983    0.0005 [ 0.0844; 0.3186 ] 
+##   eta3 ~ eta1          0.2049      0.0566    3.6200    0.0003 [ 0.0899; 0.3214 ] 
 ## ________________________________________________________________________________</code></pre>
 <p>Or directly via <code>infer()</code></p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>ii <span class="ot">&lt;-</span> <span class="fu">infer</span>(b1, <span class="at">.quantity =</span> <span class="fu">c</span>(<span class="st">&quot;CI_standard_z&quot;</span>, <span class="st">&quot;CI_percentile&quot;</span>), <span class="at">.alpha =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.05</span>))</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>ii<span class="sc">$</span>Path_estimates</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>ii <span class="ot">&lt;-</span> <span class="fu">infer</span>(b1, <span class="at">.quantity =</span> <span class="fu">c</span>(<span class="st">&quot;CI_standard_z&quot;</span>, <span class="st">&quot;CI_percentile&quot;</span>), <span class="at">.alpha =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.05</span>))</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>ii<span class="sc">$</span>Path_estimates</span></code></pre></div>
 <pre><code>## $CI_standard_z
 ##      eta2 ~ eta1 eta3 ~ eta1 eta3 ~ eta2
-## 99%L   0.5638414   0.2420301   0.0758224
-## 99%U   0.7790932   0.6670072   0.5353080
-## 95%L   0.5895741   0.2928348   0.1307525
-## 95%U   0.7533605   0.6162025   0.4803779
+## 99%L   0.5599698   0.2491785  0.08772323
+## 99%U   0.7821069   0.6654662  0.52185732
+## 95%L   0.5865257   0.2989444  0.13962266
+## 95%U   0.7555511   0.6157002  0.46995790
 ## 
 ## $CI_percentile
 ##      eta2 ~ eta1 eta3 ~ eta1 eta3 ~ eta2
-## 99%L   0.5629483   0.2746801  0.07614266
-## 99%U   0.7667738   0.6865937  0.51474233
-## 95%L   0.5924157   0.3106998  0.12026722
-## 95%U   0.7519693   0.6315564  0.46851924</code></pre>
+## 99%L   0.5508951   0.2720735  0.08467566
+## 99%U   0.7868941   0.6571999  0.52220973
+## 95%L   0.5862796   0.3056744  0.13252844
+## 95%U   0.7607581   0.6263679  0.46202798</code></pre>
 <p>Both bootstrap and jackknife resampling support platform-independent
 multiprocessing as well as random seeds via the <a href="https://github.com/futureverse/future/">future framework</a>. For
 multiprocessing simply set <code>.eval_plan = &quot;multiprocess&quot;</code> in
@@ -875,15 +874,15 @@ naturally has some overhead. Consequently, for a small number of
 resamples multiprocessing will generally not be faster compared to
 sequential (single core) processing (the default). Seeds are set via the
 <code>.seed</code> argument. A typical call would look like this:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">csem</span>(</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">.data            =</span> satisfaction,</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">.model           =</span> model,</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">.resample_method =</span> <span class="st">&quot;bootstrap&quot;</span>,</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="at">.R               =</span> <span class="dv">999</span>,</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="at">.seed            =</span> <span class="dv">98234</span>,</span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="at">.eval_plan       =</span> <span class="st">&quot;multiprocess&quot;</span>)</span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a></span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co"># Output omitted</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">csem</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="at">.data            =</span> satisfaction,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">.model           =</span> model,</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="at">.resample_method =</span> <span class="st">&quot;bootstrap&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="at">.R               =</span> <span class="dv">999</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  <span class="at">.seed            =</span> <span class="dv">98234</span>,</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>  <span class="at">.eval_plan       =</span> <span class="st">&quot;multiprocess&quot;</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co"># Output omitted</span></span></code></pre></div>
 </div>
 </div>
 <div id="postestimate" class="section level3">
@@ -1034,21 +1033,21 @@ estimates are correctly disattenuated by default if any of the concepts
 involved is modeled as a common factor! Disattenuation is controlled by
 the <code>.disattenuate</code> argument of <code>csem()</code>.</p>
 <p><strong>Example</strong></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">&quot;</span></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="st">## Structural model</span></span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="st">eta2 ~ eta1</span></span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a></span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="st">## Measurement model</span></span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="st">eta1 &lt;~ y11 + y12 + y13</span></span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="st">eta2 =~ y21 + y22 + y23</span></span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="st">&quot;</span></span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co"># Identical</span></span>
-<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model)</span>
-<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.disattenuate =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a></span>
-<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co"># To supress automatic disattenuation</span></span>
-<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.disattenuate =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">&quot;</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="st">## Structural model</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="st">eta2 ~ eta1</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="st">## Measurement model</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="st">eta1 &lt;~ y11 + y12 + y13</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="st">eta2 =~ y21 + y22 + y23</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="st">&quot;</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co"># Identical</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model)</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.disattenuate =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co"># To supress automatic disattenuation</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.disattenuate =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <p>Note that since <code>.approach_weights = &quot;PLS-PM&quot;</code> and
 <code>.disattentuate = TRUE</code> by default (see for <a href="#roleofpls">The role of the weighting scheme and partial least
 squares (PLS)</a> below) and one of the concepts in the model above is
@@ -1080,36 +1079,36 @@ less.<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a> In
 <strong>cSEM</strong> this is reflected by the fact that
 <code>&quot;PLS&quot;</code> and <code>&quot;GSCA&quot;</code> are choices of the
 <code>.approach_weights</code> argument.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">&quot;</span></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="st">## Structural model</span></span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="st">eta2 ~ eta1</span></span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a></span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="st">## Composite model</span></span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="st">eta1 &lt;~ y11 + y12 + y13</span></span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="st">eta2 &lt;~ y21 + y22 + y23</span></span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="st">&quot;</span></span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a></span>
-<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="do">### Currently the following weight approaches are implemented</span></span>
-<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co"># Partial least squares path modeling (PLS)</span></span>
-<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;PLS-PM&quot;</span>) <span class="co"># default</span></span>
-<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a></span>
-<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co"># Generalized canonical correlation analysis (Kettenring approaches)</span></span>
-<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;SUMCORR&quot;</span>)</span>
-<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;MAXVAR&quot;</span>)</span>
-<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;SSQCORR&quot;</span>)</span>
-<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;MINVAR&quot;</span>)</span>
-<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;GENVAR&quot;</span>)</span>
-<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a></span>
-<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a><span class="co"># Generalized structured component analysis (GSCA)</span></span>
-<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;GSCA&quot;</span>)</span>
-<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a></span>
-<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a><span class="co"># Principal component analysis (PCA)</span></span>
-<span id="cb16-25"><a href="#cb16-25" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;PCA&quot;</span>)</span>
-<span id="cb16-26"><a href="#cb16-26" tabindex="-1"></a></span>
-<span id="cb16-27"><a href="#cb16-27" tabindex="-1"></a><span class="co"># Factor score regression (FSR) using &quot;unit&quot;, &quot;bartlett&quot; or &quot;regression&quot; weights</span></span>
-<span id="cb16-28"><a href="#cb16-28" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;unit&quot;</span>)</span>
-<span id="cb16-29"><a href="#cb16-29" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;bartlett&quot;</span>)</span>
-<span id="cb16-30"><a href="#cb16-30" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;regression&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">&quot;</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="st">## Structural model</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="st">eta2 ~ eta1</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="st">## Composite model</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="st">eta1 &lt;~ y11 + y12 + y13</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="st">eta2 &lt;~ y21 + y22 + y23</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="st">&quot;</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="do">### Currently the following weight approaches are implemented</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a><span class="co"># Partial least squares path modeling (PLS)</span></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;PLS-PM&quot;</span>) <span class="co"># default</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="co"># Generalized canonical correlation analysis (Kettenring approaches)</span></span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;SUMCORR&quot;</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;MAXVAR&quot;</span>)</span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;SSQCORR&quot;</span>)</span>
+<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;MINVAR&quot;</span>)</span>
+<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;GENVAR&quot;</span>)</span>
+<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a></span>
+<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="co"># Generalized structured component analysis (GSCA)</span></span>
+<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;GSCA&quot;</span>)</span>
+<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a></span>
+<span id="cb18-24"><a href="#cb18-24" tabindex="-1"></a><span class="co"># Principal component analysis (PCA)</span></span>
+<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;PCA&quot;</span>)</span>
+<span id="cb18-26"><a href="#cb18-26" tabindex="-1"></a></span>
+<span id="cb18-27"><a href="#cb18-27" tabindex="-1"></a><span class="co"># Factor score regression (FSR) using &quot;unit&quot;, &quot;bartlett&quot; or &quot;regression&quot; weights</span></span>
+<span id="cb18-28"><a href="#cb18-28" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;unit&quot;</span>)</span>
+<span id="cb18-29"><a href="#cb18-29" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;bartlett&quot;</span>)</span>
+<span id="cb18-30"><a href="#cb18-30" tabindex="-1"></a><span class="fu">csem</span>(threecommonfactors, model, <span class="at">.approach_weights =</span> <span class="st">&quot;regression&quot;</span>)</span></code></pre></div>
 </div>
 </div>
 </div>

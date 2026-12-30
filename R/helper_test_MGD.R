@@ -453,7 +453,7 @@ calculateParameterDifference <- function(
   path_estimates  <- lapply(path_estimates, function(y) {
     y1 <- y[y$Name %in% names_path, "Estimate"]
     if(length(y1) != 0) {
-      names(y1) <- names_path
+      names(y1) <- y$Name[y$Name %in% names_path]
     }
     y1
   })
@@ -461,7 +461,7 @@ calculateParameterDifference <- function(
   loading_estimates <- lapply(loading_estimates, function(y) {
     y1 <- y[y$Name %in% names_loadings, "Estimate"] 
     if(length(y1) != 0) {
-      names(y1) <- names_loadings
+      names(y1) <- y$Name[y$Name %in% names_loadings]
     }
     y1
   })
@@ -469,7 +469,7 @@ calculateParameterDifference <- function(
   weight_estimates <- lapply(weight_estimates, function(y) {
     y1 <- y[y$Name %in% names_weights, "Estimate"]
     if(length(y1) != 0) {
-      names(y1) <- names_weights
+      names(y1) <- y$Name[y$Name %in% names_weights]
     }
     y1
   })
@@ -477,7 +477,7 @@ calculateParameterDifference <- function(
   cor_cons_exo_estimates <- lapply(cor_cons_exo_estimates, function(y) {
     y1 <- y[y$Name %in% names_cor_exo_cons, "Estimate"]
     if(length(y1) != 0) {
-      names(y1) <- names_cor_exo_cons
+      names(y1) <- y$Name[y$Name %in% names_cor_exo_cons]
     }
     y1
   })
@@ -682,7 +682,7 @@ getRelevantParameters <- function(
   path_estimates  <- lapply(path_estimates, function(y) {
     y1 <- y[y$Name %in% names_path, "Estimate"]
     if(length(y1) != 0) {
-      names(y1) <- names_path
+      names(y1) <- y$Name[y$Name %in% names_path]
     }
     y1
   })
@@ -690,7 +690,7 @@ getRelevantParameters <- function(
   loading_estimates <- lapply(loading_estimates, function(y) {
     y1 <- y[y$Name %in% names_loadings, "Estimate"] 
     if(length(y1) != 0) {
-      names(y1) <- names_loadings
+      names(y1) <- y$Name[y$Name %in% names_loadings]
     }
     y1
   })
@@ -698,7 +698,7 @@ getRelevantParameters <- function(
   weight_estimates <- lapply(weight_estimates, function(y) {
     y1 <- y[y$Name %in% names_weights, "Estimate"]
     if(length(y1) != 0) {
-      names(y1) <- names_weights
+      names(y1) <- y$Name[y$Name %in% names_weights]
     }
     y1
   })
@@ -706,7 +706,7 @@ getRelevantParameters <- function(
   cor_cons_exo_estimates <- lapply(cor_cons_exo_estimates, function(y) {
     y1 <- y[y$Name %in% names_cor_exo_cons, "Estimate"]
     if(length(y1) != 0) {
-      names(y1) <- names_cor_exo_cons
+      names(y1) <- y$Name[y$Name %in% names_cor_exo_cons]
     }
     y1
   })
