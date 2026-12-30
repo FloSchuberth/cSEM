@@ -140,9 +140,6 @@ test_ha <- testHausman(res_2sls, .R = 200)
 #> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
 #> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
 #> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
-#> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
-#> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
-#> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
 test_ha
 #> ________________________________________________________________________________
 #> ───────────────────────── Regression-based Hausman test ────────────────────────
@@ -162,17 +159,17 @@ test_ha
 #>   Dependent construct: 'eta5'
 #> 
 #>  Independent construct    Estimate  Std. error   t-stat.   p-value
-#>  eta1                      -0.3000      0.1027   -2.9202    0.0035
-#>  eta2                       0.4999      0.0866    5.7751    0.0000
-#>  eta6                       0.2501      0.1370    1.8259    0.0679
-#>  Resid_eta6                 0.9784      0.2572    3.8047    0.0001
+#>  eta1                      -0.3000      0.1253   -2.3933    0.0167
+#>  eta2                       0.4999      0.1049    4.7650    0.0000
+#>  eta6                       0.2501      0.1388    1.8021    0.0715
+#>  Resid_eta6                 0.9784      0.2599    3.7651    0.0002
 #> 
 #>   Dependent construct: 'eta6'
 #> 
 #>  Independent construct    Estimate  Std. error   t-stat.   p-value
-#>  eta3                       0.4999      0.0513    9.7469    0.0000
-#>  eta4                       0.2501      0.0653    3.8296    0.0001
-#>  eta5                       0.5001      0.1118    4.4714    0.0000
-#>  Resid_eta5                -0.0056      0.1448   -0.0386    0.9692
+#>  eta3                       0.4999      0.0550    9.0874    0.0000
+#>  eta4                       0.2501      0.0607    4.1213    0.0000
+#>  eta5                       0.5001      0.0893    5.5997    0.0000
+#>  Resid_eta5                -0.0056      0.1162   -0.0480    0.9617
 #> ________________________________________________________________________________
 ```

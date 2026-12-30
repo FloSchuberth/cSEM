@@ -2,6 +2,24 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- Fix bug in the mixed approach for second-order constructs
+  (`.approach_2ndorder = "mixed"`):
+  [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md),
+  [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md),
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md),
+  and the resampling of multi-group objects stopped with an error, since
+  they used the repeated indicators of the first stage.
+  [`calculateDf()`](https://floschuberth.github.io/cSEM/reference/calculateDf.md)
+  counted them as well, e.g., 157 instead of 58 degrees of freedom for
+  the model in [\#677](https://github.com/FloSchuberth/cSEM/issues/677).
+  Moreover, the permutation runs of
+  [`testMGD()`](https://floschuberth.github.io/cSEM/reference/testMGD.md)
+  and the bootstrap that
+  [`doNonlinearEffectsAnalysis()`](https://floschuberth.github.io/cSEM/reference/doNonlinearEffectsAnalysis.md)
+  runs for objects without resamples used the “2stage” approach. Thanks
+  to M-Colley for this contribution
+  ([\#677](https://github.com/FloSchuberth/cSEM/issues/677)).
+
 - [`resampleData()`](https://floschuberth.github.io/cSEM/reference/resampleData.md)
   with `.resample_method = "permutation"`: the column with the permuted
   group identifiers now keeps its name and position. Before, it was
