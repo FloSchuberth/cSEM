@@ -336,8 +336,9 @@ test_that("The replacement approach recovers the population path coefficients", 
                tolerance = 0.03)
   
   # Construct names containing "_" and "zeta" must not be mistaken for 
-  # structural error terms (zeta_<name>)
-  model_us <- gsub("E1", "E_zeta", model)
+  # structural error terms (zeta_<name>): E_zeta checks the mapping of the 
+  # error variance, X_zeta the detection of error terms
+  model_us <- gsub("X2", "X_zeta", gsub("E1", "E_zeta", model))
   r_us <- csem(d, model_us, .approach_nl = "replace", .normality = TRUE)
   expect_equal(unname(r_us$Estimates$Path_estimates), unname(P))
 })
