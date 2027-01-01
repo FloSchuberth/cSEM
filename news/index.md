@@ -2,6 +2,17 @@
 
 ## cSEM 0.7.1.9000 (development version)
 
+- [`calculateGFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  and
+  [`calculateNFI()`](https://floschuberth.github.io/cSEM/reference/fit_measures.md)
+  gain a `.saturated` argument, and
+  [`testOMF()`](https://floschuberth.github.io/cSEM/reference/testOMF.md)
+  now passes its `.saturated` argument to them. Before, both were always
+  computed for the estimated structural model, even with
+  `.saturated = TRUE`, although, unlike CFI, IFI, NNFI, and RMSEA, they
+  do not depend on the degrees of freedom. Moreover,
+  `calculateGFI(.saturated = TRUE)` silently ignored the argument.
+
 - Fix bug in the mixed approach for second-order constructs
   (`.approach_2ndorder = "mixed"`):
   [`assess()`](https://floschuberth.github.io/cSEM/reference/assess.md),

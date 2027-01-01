@@ -11,13 +11,18 @@ calculateChiSquareDf(.object)
 
 calculateCFI(.object)
 
-calculateGFI(.object, .type_gfi = c("ML", "GLS", "ULS"), ...)
+calculateGFI(
+  .object,
+  .type_gfi = c("ML", "GLS", "ULS"),
+  .saturated = FALSE,
+  ...
+)
 
 calculateCN(.object, .alpha = 0.05, ...)
 
 calculateIFI(.object)
 
-calculateNFI(.object)
+calculateNFI(.object, .saturated = FALSE, ...)
 
 calculateNNFI(.object)
 

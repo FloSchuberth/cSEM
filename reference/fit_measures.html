@@ -52,13 +52,18 @@
 <span></span>
 <span><span class="fu">calculateCFI</span><span class="op">(</span><span class="va">.object</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">calculateGFI</span><span class="op">(</span><span class="va">.object</span>, .type_gfi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ML"</span>, <span class="st">"GLS"</span>, <span class="st">"ULS"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">calculateGFI</span><span class="op">(</span></span>
+<span>  <span class="va">.object</span>,</span>
+<span>  .type_gfi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ML"</span>, <span class="st">"GLS"</span>, <span class="st">"ULS"</span><span class="op">)</span>,</span>
+<span>  .saturated <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">calculateCN</span><span class="op">(</span><span class="va">.object</span>, .alpha <span class="op">=</span> <span class="fl">0.05</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">calculateIFI</span><span class="op">(</span><span class="va">.object</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">calculateNFI</span><span class="op">(</span><span class="va">.object</span><span class="op">)</span></span>
+<span><span class="fu">calculateNFI</span><span class="op">(</span><span class="va">.object</span>, .saturated <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">calculateNNFI</span><span class="op">(</span><span class="va">.object</span><span class="op">)</span></span>
 <span></span>
