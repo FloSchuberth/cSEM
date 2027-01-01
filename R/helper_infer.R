@@ -351,7 +351,7 @@ BcaCIResample <- function(.object, .first_resample, .probs) {
 
 #' @rdname inference_helper
 # Acceleration of the BCa interval based on jackknife estimates, see 
-# Efron (1987), Eq. (6.6) and DiCiccio & Efron (1996), Eq. (6.7).
+# Efron (1987), Eq. (7.3) and DiCiccio & Efron (1996), Eq. (6.7).
 # Non-finite jackknife estimates (e.g., an HTMT2 that cannot be computed) are
 # dropped. For a quantity that does not vary across the jackknife samples 
 # (e.g., the diagonal of the HTMT matrix), the acceleration is set to 0.
