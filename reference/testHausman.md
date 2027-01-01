@@ -139,7 +139,6 @@ test_ha <- testHausman(res_2sls, .R = 200)
 #> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
 #> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
 #> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
-#> Warning: diag(V) had non-positive or NA entries; the non-finite result may be dubious
 test_ha
 #> ________________________________________________________________________________
 #> ───────────────────────── Regression-based Hausman test ────────────────────────
@@ -159,17 +158,17 @@ test_ha
 #>   Dependent construct: 'eta5'
 #> 
 #>  Independent construct    Estimate  Std. error   t-stat.   p-value
-#>  eta1                      -0.3000      0.1103   -2.7186    0.0066
-#>  eta2                       0.4999      0.0868    5.7579    0.0000
-#>  eta6                       0.2501      0.1307    1.9139    0.0556
-#>  Resid_eta6                 0.9784      0.2678    3.6533    0.0003
+#>  eta1                      -0.3000      0.1116   -2.6868    0.0072
+#>  eta2                       0.4999      0.0839    5.9578    0.0000
+#>  eta6                       0.2501      0.1202    2.0809    0.0374
+#>  Resid_eta6                 0.9784      0.2642    3.7029    0.0002
 #> 
 #>   Dependent construct: 'eta6'
 #> 
 #>  Independent construct    Estimate  Std. error   t-stat.   p-value
-#>  eta3                       0.4999      0.0580    8.6178    0.0000
-#>  eta4                       0.2501      0.0550    4.5435    0.0000
-#>  eta5                       0.5001      0.1102    4.5389    0.0000
-#>  Resid_eta5                -0.0056      0.1410   -0.0396    0.9684
+#>  eta3                       0.4999      0.0549    9.1106    0.0000
+#>  eta4                       0.2501      0.0527    4.7429    0.0000
+#>  eta5                       0.5001      0.0982    5.0942    0.0000
+#>  Resid_eta5                -0.0056      0.1215   -0.0459    0.9634
 #> ________________________________________________________________________________
 ```
