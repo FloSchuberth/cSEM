@@ -86,8 +86,7 @@ StandardCIResample <- function(
     lapply(.probs, function(z) {
       
       theta_star <- if(.bias_corrected) {
-        2*w$Original - colMeans(w$Resampled) 
-        # theta_hat - Bias = 2*theta_hat - mean_theta_hat_star
+        w$Original - BiasResample(list(w), .resample_method, .n)[[1]]
       } else {
         w$Original
       }
@@ -136,7 +135,13 @@ PercentilCIResample <- function(.first_resample, .probs) {
   })
 }
 #' @rdname inference_helper
-BasicCIResample <- function(.first_resample, .bias_corrected, .probs) {
+BasicCIResample <- function(
+  .first_resample, 
+  .bias_corrected,
+  .resample_method, 
+  .n,
+  .probs
+) {
   # Basic CI 
   # Estimate the distribution of delta_hat = theta_hat - theta by the bootstrap 
   # distribution delta_hat_star = theta_hat_star - theta_hat.
@@ -161,8 +166,7 @@ BasicCIResample <- function(.first_resample, .bias_corrected, .probs) {
     out <- t(matrixStats::colQuantiles(x$Resampled, probs = .probs, drop = FALSE))
     
     theta_star <- if(.bias_corrected) {
-      2*x$Original - colMeans(x$Resampled) 
-      # theta_hat - Bias = 2*theta_hat - mean_theta_hat_star
+      x$Original - BiasResample(list(x), .resample_method, .n)[[1]]
     } else {
       x$Original
     }
@@ -215,7 +219,8 @@ TStatCIResample <- function(
       qt_boot <- t(matrixStats::colQuantiles(boot_t_stat[[i]], probs = z, drop = FALSE))
       
       theta_star <- if(.bias_corrected) {
-        2*.first_resample[[i]]$Original - colMeans(.first_resample[[i]]$Resampled) # theta_hat - Bias = 2*theta_hat - mean_theta_hat_star
+        .first_resample[[i]]$Original - 
+          BiasResample(.first_resample[i], .resample_method, .n)[[1]]
       } else {
         .first_resample[[i]]$Original
       }

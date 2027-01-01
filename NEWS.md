@@ -327,6 +327,10 @@
   earlier versions. `assess()` is not affected. Thanks to M-Colley for this
   contribution (#648).
 
+- Fix bug in `infer()`: with `.resample_method = "jackknife"`, the
+  bias-corrected confidence intervals used the bias without the factor `n - 1`
+  (#667).
+
 - Fix bug in `calculateGFI()` for `.type_gfi = "ML"` (the default) and `"GLS"`:
   the traces in the GFI were computed as `trace(t(A) %*% A)` instead of 
   `trace(A %*% A)`. Since `A` is not symmetric, the two differ. The GFI is now 

@@ -216,6 +216,8 @@ infer <- function(
     out[["CI_basic"]] <- BasicCIResample(
       .first_resample = first_resample, 
       .bias_corrected = .bias_corrected,
+      .resample_method= info$Method, 
+      .n              = info$Number_of_observations,
       .probs          = probs
     )
   }
