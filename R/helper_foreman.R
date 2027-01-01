@@ -101,16 +101,37 @@ calculateCorrectionFactors <- function(
                 cf      <- sum(W_vect * S_vect * weights) / sum(W_vect^2 * weights)
               },
               "fisher_transformed"   = {
-                # Function to be minimized
-                temp_fun <- function(.c, .W_vect, .S_vect){
-                  sum((0.5*log((1 + .S_vect) / (1 - .S_vect)) -
-                         0.5*log((1 + .c*.W_vect) / (1 - .c*W_vect)))^2)
+                # Least squares on the Fisher z scale (cf = c^2):
+                # minimize sum_ij (atanh(s_ij) - atanh(cf * w_i * w_j))^2
+                if(any(abs(S_vect) >= 1)) {
+                  stop2("The following error occured while calculating the correction factor:\n",
+                        "`.PLS_approach_cf = 'fisher_transformed'` requires all indicator",
+                        " correlations of block `", j, "` to be smaller than 1 in absolute value.")
+                }
+                z_S      <- atanh(S_vect)
+                temp_fun <- function(.cf, .W_vect, .z_S) {
+                  sum((.z_S - atanh(.cf * .W_vect))^2)
+                }
+                # atanh() is only defined for |cf * w_i w_j| < 1
+                upper <- (1 - sqrt(.Machine$double.eps)) / max(abs(W_vect))
+                
+                
+                opt   <- optimize(temp_fun, interval = c(-upper, upper),
+                                  .W_vect = W_vect, .z_S = z_S, tol = 1e-10)
+                
+                cf  <- opt$minimum
+                # optimize() always returns a point in the interval. A minimum at the 
+                # boundary means that cf * max|w_i w_j| is close to 1, i.e., no interior
+                # minimum was found.
+                if(!is.finite(opt$objective) || upper - abs(cf) < 1e-6 * upper) {
+                  warning2(
+                    "The following warning occured while calculating the correction factor:\n",
+                    "`.PLS_approach_cf = 'fisher_transformed'`: no interior minimum found",
+                    " for block `", j, "`. The correction factor is at the boundary of its",
+                    " admissible range.")
                 }
                 
-                # Optimaziation
-                temp_optim <- optim(fn = temp_fun, par = 0.5, method = "BFGS",
-                                    .W_vect = W_vect, .S_vect = S_vect)
-                cf <- temp_optim$par
+                
               },
               "mean_geometric"       = {
                 cf <- exp(mean(log(abs(S_vect/W_vect))))

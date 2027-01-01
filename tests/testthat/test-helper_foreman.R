@@ -100,3 +100,28 @@ test_that("Croon's approach with Bartlett weights uses standardized loadings", {
                  tolerance = 1e-5)
   }
 })
+
+test_that("all .PLS_approach_cf options recover population loadings", {
+  lamA <- c(0.6, 0.7, 0.8, 0.9)
+  lamB <- c(0.9, 0.8, 0.7)
+  L    <- rbind(c(lamA, rep(0, 3)), c(rep(0, 4), lamB))
+  Phi  <- matrix(c(1, 0.4, 0.4, 1), 2)
+  Sig  <- t(L) %*% Phi %*% L
+  diag(Sig) <- 1
+  ind  <- c(paste0("x", 1:4), paste0("y", 1:3))
+  X    <- MASS::mvrnorm(300, rep(0, 7), Sig, empirical = TRUE)
+  colnames(X) <- ind
+  model <- "B ~ A\nA =~ x1 + x2 + x3 + x4\nB =~ y1 + y2 + y3"
+  
+  for(cf in c("dist_squared_euclid", "dist_euclid_weighted", "fisher_transformed",
+              "mean_geometric", "mean_arithmetic", "mean_harmonic", "geo_of_harmonic")) {
+    res  <- csem(X, model, .PLS_approach_cf = cf)
+    load <- res$Estimates$Loading_estimates
+    expect_equal(unname(load["A", paste0("x", 1:4)]), lamA, tolerance = 1e-6, label = cf)
+    expect_equal(unname(load["B", paste0("y", 1:3)]), lamB, tolerance = 1e-6, label = cf)
+    expect_equal(unname(res$Estimates$Path_estimates["B", "A"]), 0.4,
+                 tolerance = 1e-6, label = cf)
+  }
+})
+
+
