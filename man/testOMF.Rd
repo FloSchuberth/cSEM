@@ -86,7 +86,7 @@ If \code{.saturated = TRUE} the original structural model is ignored and replace
 a saturated model, i.e., a model in which all constructs are allowed to correlate freely.
 This is useful to test misspecification of the measurement model in isolation.
 
-#' If \code{.handle_inadmissibles = "replace"}, inadmissible bootstrap runs are
+If \code{.handle_inadmissibles = "replace"}, inadmissible bootstrap runs are
 repeated until \code{.R} admissible results are obtained. \code{testOMF()} stops with
 an error if more than \code{10 * .R} runs are inadmissible.
 }

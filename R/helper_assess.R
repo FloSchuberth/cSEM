@@ -2016,11 +2016,12 @@ calculateCFI <- function(.object) {
 #' @describeIn fit_measures The goodness of fit index (GFI).
 #' @export
 
-calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
+calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"),
+                         .saturated = FALSE,...) {
   .type_gfi <- match.arg(.type_gfi)
 
   if(inherits(.object, "cSEMResults_multi")) {
-    out <- lapply(.object, calculateGFI, .type_gfi = .type_gfi)
+    out <- lapply(.object, calculateGFI, .type_gfi = .type_gfi, .saturated = .saturated)
     return(out)
   }
   if(inherits(.object, "cSEMResults_default")) {
@@ -2034,7 +2035,7 @@ calculateGFI <- function(.object, .type_gfi = c("ML", "GLS", "ULS"), ...) {
     )
   }
   
-  Sigma_hat <- fit(.object)
+  Sigma_hat <- fit(.object, .saturated = .saturated)
   
   if(.type_gfi == "ML") {
     # If ML; See Mulaik (1989, p. 435)
@@ -2122,10 +2123,10 @@ calculateIFI <- function(.object) {
 #' @describeIn fit_measures The normed fit index (NFI).
 #' @export
 
-calculateNFI <- function(.object) {
+calculateNFI <- function(.object, .saturated = FALSE,...) {
   
   if(inherits(.object, "cSEMResults_multi")) {
-    out <- lapply(.object, calculateNFI)
+    out <- lapply(.object, calculateNFI, .saturated = .saturated)
     return(out)
   }
   if(inherits(.object, "cSEMResults_default")) {
@@ -2144,7 +2145,7 @@ calculateNFI <- function(.object) {
   F0 <- log(det(diag(nrow(S)))) + 
     sum(diag(S %*% solve(diag(nrow(S))))) - log(det(S)) - p
   
-  FT <- calculateDML(.object)
+  FT <- calculateDML(.object, .saturated = .saturated)
   
   (F0 - FT) / F0
 }

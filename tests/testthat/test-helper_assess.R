@@ -587,3 +587,25 @@ test_that("calculateGFI() uses tr(A^2) for ML and GLS", {
   expect_equal(calculateGFI(res, .type_gfi = "GLS"), gfi(S))
   expect_equal(calculateGFI(res, .type_gfi = "ULS"), gfi(diag(nrow(S))))
 })
+
+test_that("calculateGFI() and calculateNFI() respect .saturated", {
+  model <- "
+  EXPE ~ IMAG
+  QUAL ~ EXPE
+  IMAG =~ imag1 + imag2 + imag3
+  EXPE =~ expe1 + expe2 + expe3
+  QUAL =~ qual1 + qual2 + qual3
+  "
+  res <- csem(satisfaction, model)
+  S   <- res$Estimates$Indicator_VCV
+  Sig <- fit(res, .saturated = TRUE)
+  A   <- solve(Sig) %*% S - diag(nrow(S))
+  B   <- solve(Sig) %*% S
+  gfi_sat <- 1 - sum(diag(A %*% A)) / sum(diag(B %*% B))
+  
+  expect_equal(calculateGFI(res, .saturated = TRUE), gfi_sat)
+  expect_false(isTRUE(all.equal(calculateGFI(res, .saturated = TRUE),
+                                calculateGFI(res, .saturated = FALSE))))
+  expect_false(isTRUE(all.equal(calculateNFI(res, .saturated = TRUE),
+                                calculateNFI(res, .saturated = FALSE))))
+})
